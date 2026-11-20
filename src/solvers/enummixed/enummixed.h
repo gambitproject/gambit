@@ -23,13 +23,45 @@
 #ifndef GAMBIT_SOLVERS_ENUMMIXED_ENUMMIXED_H
 #define GAMBIT_SOLVERS_ENUMMIXED_ENUMMIXED_H
 
+#include <list>
 #include <utility>
+#include <vector>
 
 #include "solvers/nash.h"
 
 namespace Gambit::Nash {
 
+struct Biclique;
+
 template <class T> class EnumMixedStrategySolver;
+
+/// @brief A convex set of one player's mixed strategies, given by its vertices
+template <class T> struct StrategyPolytope {
+  GamePlayer player;
+  /// Mixed strategies, each indexed like the player's strategies
+  std::list<Vector<T>> vertices;
+};
+
+/// @brief A maximal convex set of Nash equilibria of a two-player game
+///
+/// The set is the product, over the players, of a convex set of each player's mixed strategies.
+template <class T> struct NashPolytope {
+  Game game;
+  /// One for each player, in the order of the game's players
+  std::vector<StrategyPolytope<T>> factors;
+
+  /// @brief The set of mixed strategies of player `p_player`
+  const StrategyPolytope<T> &GetFactor(const GamePlayer &p_player) const;
+  /// @brief The extreme equilibria: one profile for each choice of a vertex from each player's
+  ///        set
+  std::list<MixedStrategyProfile<T>> GetVertices() const;
+};
+
+/// @brief A connected component of the set of Nash equilibria of a two-player game, which is
+///        the union of the maximal convex sets it contains
+template <class T> struct NashComponent {
+  std::list<NashPolytope<T>> polytopes;
+};
 
 ///
 /// This encapsulates the data output by a run of enumeration of
@@ -46,30 +78,24 @@ public:
     return m_extremeEquilibria;
   }
 
-  Array<Array<Array<MixedStrategyProfile<T>>>> GetComponents() const;
+  /// The connected components of the set of equilibria
+  std::list<NashComponent<T>> GetComponents() const;
 
   Game m_game;
   std::list<MixedStrategyProfile<T>> m_extremeEquilibria;
   bool success{true};
 
-  /// Representation of the graph connecting the extreme equilibria
+  /// Representation of the graph connecting the extreme equilibria: the mixed strategy of each
+  /// node, and one edge (player 1's node, player 2's node) for each extreme equilibrium.
+  /// Nodes are numbered from 1, and index the keys.
   ///@{
   Array<Vector<T>> m_key1, m_key2;
-  Array<int> m_node1, m_node2; // IDs of each component of the extreme equilibria
-  int m_v1{0}, m_v2{0};
+  std::vector<std::pair<int, int>> m_edges;
   ///@}
 
-  /// Representation of the connectedness of the extreme equilibria
-  /// These are generated only on demand
-  mutable Array<Array<int>> m_cliques1, m_cliques2;
-  /// Indices into m_cliques1/m_cliques2 of the cliques in each connected component
-  mutable Array<Array<int>> m_components;
-
 private:
-  /// Populates m_cliques1/m_cliques2/m_components on first use.
-  void EnsureCliques() const;
-  /// Builds the vertex profiles for one maximal clique.
-  Array<MixedStrategyProfile<T>> BuildCliqueProfiles(size_t p_clique) const;
+  /// The polytope of equilibria corresponding to one maximal biclique of the graph
+  NashPolytope<T> BuildPolytope(const Biclique &p_biclique) const;
 };
 
 template <class T>

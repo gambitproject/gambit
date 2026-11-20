@@ -2,8 +2,12 @@
 
 ### Fixed
 - `MixedBehaviorProfile.agent_liap_value` is now the correct Lyapunov function of the agent normal form.
+- Removed fixed-size buffers in computing components of equilibrium set in `enummixed_solve`.
+- `enummixed_solve` no longer reports an extreme equilibrium more than once when a vertex of a
+  best-response polytope is degenerate.
 
 ### Changed
+- `NashPolytope` now gives the product structure of the polytope.
 - Extensive form canvas now responds to pointer context: highlights on hover, context menus offer operations
   relevant to the object being hovered over.
 - `liap_agent_solve` computes the gradient of the agent normal form's Lyapunov

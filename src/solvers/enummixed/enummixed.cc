@@ -40,60 +40,58 @@ bool EqZero(const double &x)
 
 bool EqZero(const Rational &x) { return x == Rational(0); }
 
-template <class T> void EnumMixedStrategySolution<T>::EnsureCliques() const
+template <class T>
+const StrategyPolytope<T> &NashPolytope<T>::GetFactor(const GamePlayer &p_player) const
 {
-  if (m_cliques1.empty()) {
-    // Cliques are generated on demand
-    const auto n = m_node1.size();
-    if (m_node2.size() != n) {
-      throw DimensionException();
-    }
-
-    Array<CliqueEnumerator::Edge> edgelist;
-    edgelist.reserve(n);
-    std::transform(m_node1.begin(), m_node1.end(), m_node2.begin(), std::back_inserter(edgelist),
-                   [](const int a, const int b) { return CliqueEnumerator::Edge(a, b); });
-
-    const CliqueEnumerator clique(edgelist, m_v2 + 1, m_v1 + 1);
-    m_cliques1 = clique.GetCliques1();
-    m_cliques2 = clique.GetCliques2();
-    m_components = clique.GetComponents();
+  const auto factor = std::ranges::find(factors, p_player, &StrategyPolytope<T>::player);
+  if (factor == factors.end()) {
+    throw MismatchException();
   }
+  return *factor;
 }
 
-template <class T>
-Array<MixedStrategyProfile<T>>
-EnumMixedStrategySolution<T>::BuildCliqueProfiles(size_t p_clique) const
+template <class T> std::list<MixedStrategyProfile<T>> NashPolytope<T>::GetVertices() const
 {
-  Array<MixedStrategyProfile<T>> profiles;
-  for (size_t i = 1; i <= m_cliques1[p_clique].size(); i++) {
-    for (size_t j = 1; j <= m_cliques2[p_clique].size(); j++) {
-      MixedStrategyProfile<T> profile(m_game->NewMixedStrategyProfile(T{0}));
-
-      for (size_t k = 1; k <= m_key1[m_cliques1[p_clique][i]].size(); k++) {
-        profile[k] = m_key1[m_cliques1[p_clique][i]][k];
+  std::list<MixedStrategyProfile<T>> profiles;
+  profiles.push_back(game->NewMixedStrategyProfile(T{0}));
+  for (const auto &factor : factors) {
+    std::list<MixedStrategyProfile<T>> extended;
+    for (const auto &profile : profiles) {
+      for (const auto &vertex : factor.vertices) {
+        auto &combined = extended.emplace_back(profile);
+        auto probability = vertex.begin();
+        for (const auto &strategy : factor.player->GetStrategies()) {
+          combined[strategy] = *probability++;
+        }
       }
-      for (size_t k = 1; k <= m_key2[m_cliques2[p_clique][j]].size(); k++) {
-        profile[k + m_key1[m_cliques1[p_clique][i]].size()] = m_key2[m_cliques2[p_clique][j]][k];
-      }
-      profiles.push_back(profile);
     }
+    profiles = std::move(extended);
   }
   return profiles;
 }
 
 template <class T>
-Array<Array<Array<MixedStrategyProfile<T>>>> EnumMixedStrategySolution<T>::GetComponents() const
+NashPolytope<T> EnumMixedStrategySolution<T>::BuildPolytope(const Biclique &p_biclique) const
 {
-  EnsureCliques();
+  StrategyPolytope<T> factor1{.player = m_game->GetPlayer(1), .vertices = {}};
+  for (const int node : p_biclique.left) {
+    factor1.vertices.push_back(m_key1[node]);
+  }
+  StrategyPolytope<T> factor2{.player = m_game->GetPlayer(2), .vertices = {}};
+  for (const int node : p_biclique.right) {
+    factor2.vertices.push_back(m_key2[node]);
+  }
+  return {.game = m_game, .factors = {std::move(factor1), std::move(factor2)}};
+}
 
-  Array<Array<Array<MixedStrategyProfile<T>>>> components;
-  for (const auto &group : m_components) {
-    Array<Array<MixedStrategyProfile<T>>> polytopes;
-    for (const auto cl : group) {
-      polytopes.push_back(BuildCliqueProfiles(cl));
+template <class T> std::list<NashComponent<T>> EnumMixedStrategySolution<T>::GetComponents() const
+{
+  std::list<NashComponent<T>> components;
+  for (const auto &bicliques : EnumerateBicliqueComponents(m_edges)) {
+    auto &component = components.emplace_back();
+    for (const auto &biclique : bicliques) {
+      component.polytopes.push_back(BuildPolytope(biclique));
     }
-    components.push_back(polytopes);
   }
   return components;
 }
@@ -122,19 +120,19 @@ EnumMixedStrategySolveDetailed(const Game &p_game, const StrategyCallbackType<T>
 
   const auto &verts1(poly1.vertices);
   const auto &verts2(poly2.vertices);
-  solution->m_v1 = verts1.size();
-  solution->m_v2 = verts2.size();
+  const int numVerts1 = verts1.size();
+  const int numVerts2 = verts2.size();
 
-  Array<int> vert1id(solution->m_v1);
-  Array<int> vert2id(solution->m_v2);
+  Array<int> vert1id(numVerts1);
+  Array<int> vert2id(numVerts2);
   std::ranges::fill(vert1id, 0);
   std::ranges::fill(vert2id, 0);
 
   int id1 = 0, id2 = 0;
 
-  for (int i2 = 2; i2 <= solution->m_v2; i2++) {
+  for (int i2 = 2; i2 <= numVerts2; i2++) {
     const BFS<T> &bfs1 = verts2[i2];
-    for (int i1 = 2; i1 <= solution->m_v1; i1++) {
+    for (int i1 = 2; i1 <= numVerts1; i1++) {
       p_cancel.Check();
       const BFS<T> &bfs2 = verts1[i1];
 
@@ -168,10 +166,7 @@ EnumMixedStrategySolveDetailed(const Game &p_game, const StrategyCallbackType<T>
         solution->m_extremeEquilibria.push_back(eqm);
         p_onEquilibrium(eqm);
 
-        // note: The keys give the mixed strategy associated with each node.
-        //       The keys should also keep track of the basis
-        //       As things stand now, two different bases could lead to
-        //       the same key... BAD!
+        // The keys give the mixed strategy associated with each node.
         if (vert1id[i1] == 0) {
           id1++;
           vert1id[i1] = id1;
@@ -182,8 +177,7 @@ EnumMixedStrategySolveDetailed(const Game &p_game, const StrategyCallbackType<T>
           vert2id[i2] = id2;
           solution->m_key1.push_back(eqm.GetStrategy(p_game->GetPlayer(1)));
         }
-        solution->m_node1.push_back(vert2id[i2]);
-        solution->m_node2.push_back(vert1id[i1]);
+        solution->m_edges.emplace_back(vert2id[i2], vert1id[i1]);
       }
     }
   }
@@ -192,6 +186,9 @@ EnumMixedStrategySolveDetailed(const Game &p_game, const StrategyCallbackType<T>
 
 template class EnumMixedStrategySolution<double>;
 template class EnumMixedStrategySolution<Rational>;
+
+template struct NashPolytope<double>;
+template struct NashPolytope<Rational>;
 
 template std::shared_ptr<EnumMixedStrategySolution<double>>
 EnumMixedStrategySolveDetailed(const Game &p_game,

@@ -1148,22 +1148,52 @@ def _enummixed_strategy_solve_rational(
     )
 
 
+@cython.cfunc
+def _convert_polytope_d(game: Game, polytope: c_NashPolytopeData[float]) -> NashPolytope:
+    factors: dict = {}
+    k: cython.size_t
+    for factor in polytope.factors:
+        player = factor.player.decode("utf-8")
+        strategies = game.get_strategies(player)
+        factors[player] = [
+            MixedStrategy.wrap(player, {s: vertex.probs[k] for k, s in enumerate(strategies)})
+            for vertex in factor.vertices
+        ]
+    return NashPolytope(factors, _convert_mspd(polytope.vertices))
+
+
+@cython.cfunc
+def _convert_polytope_r(game: Game, polytope: c_NashPolytopeData[c_Rational]) -> NashPolytope:
+    factors: dict = {}
+    k: cython.size_t
+    for factor in polytope.factors:
+        player = factor.player.decode("utf-8")
+        strategies = game.get_strategies(player)
+        factors[player] = [
+            MixedStrategy.wrap(
+                player, {s: rat_to_py(vertex.probs[k]) for k, s in enumerate(strategies)}
+            )
+            for vertex in factor.vertices
+        ]
+    return NashPolytope(factors, _convert_mspr(polytope.vertices))
+
+
 def _enummixed_strategy_solve_components_double(
         game: Game, nash_callback: _StrategyCallbackDouble = None
 ) -> EnumMixedResult:
-    result: pair[
-        c_EnumMixedStrategyResult[float],
-        stdlist[stdlist[stdlist[c_MixedStrategyProfile[float]]]]
-    ] = EnumMixedStrategySolveComponentsWrapper[double](
-        game.game, MakeStrategyCallback[double](nash_callback)
+    data: c_EnumMixedStrategyComponentsResult[float] = (
+        EnumMixedStrategySolveComponentsWrapper[double](
+            game.game, MakeStrategyCallback[double](nash_callback)
+        )
     )
     return EnumMixedResult(
         game=game, rational=False, use_strategic=True,
-        equilibria=_convert_mspd(result.first.equilibria),
-        success=result.first.success,
+        equilibria=_convert_mspd(data.result.equilibria),
+        success=data.result.success,
         components=[
-            NashComponent([NashPolytope(_convert_mspd(polytope)) for polytope in component])
-            for component in result.second
+            NashComponent([_convert_polytope_d(game, polytope)
+                           for polytope in component.polytopes])
+            for component in data.components
         ],
     )
 
@@ -1171,19 +1201,19 @@ def _enummixed_strategy_solve_components_double(
 def _enummixed_strategy_solve_components_rational(
         game: Game, nash_callback: _StrategyCallbackRational = None
 ) -> EnumMixedResult:
-    result: pair[
-        c_EnumMixedStrategyResult[c_Rational],
-        stdlist[stdlist[stdlist[c_MixedStrategyProfile[c_Rational]]]]
-    ] = EnumMixedStrategySolveComponentsWrapper[c_Rational](
-        game.game, MakeStrategyCallback[c_Rational](nash_callback)
+    data: c_EnumMixedStrategyComponentsResult[c_Rational] = (
+        EnumMixedStrategySolveComponentsWrapper[c_Rational](
+            game.game, MakeStrategyCallback[c_Rational](nash_callback)
+        )
     )
     return EnumMixedResult(
         game=game, rational=True, use_strategic=True,
-        equilibria=_convert_mspr(result.first.equilibria),
-        success=result.first.success,
+        equilibria=_convert_mspr(data.result.equilibria),
+        success=data.result.success,
         components=[
-            NashComponent([NashPolytope(_convert_mspr(polytope)) for polytope in component])
-            for component in result.second
+            NashComponent([_convert_polytope_r(game, polytope)
+                           for polytope in component.polytopes])
+            for component in data.components
         ],
     )
 
