@@ -43,24 +43,25 @@ def _random_table_game(shape: tuple[int, ...], seed: int) -> gbt.Game:
 
 
 CASES = {
-    "stripped_down_poker": GoldenCase(
+    "reiley2008_fig1": GoldenCase(
         lambda: games.create_stripped_down_poker_efg(), maxregret=1.0e-4
     ),
-    "stripped_down_poker_nonterm_outcomes": GoldenCase(
+    "reiley2008_fig1_nonterm_outcomes": GoldenCase(
         lambda: games.create_stripped_down_poker_efg(nonterm_outcomes=True), maxregret=1.0e-4
     ),
-    "kuhn_poker": GoldenCase(lambda: games.create_kuhn_poker_efg(), maxregret=1.0e-4),
+    "kuhn1950": GoldenCase(lambda: games.create_kuhn_poker_efg(), maxregret=1.0e-4),
     "chance_in_middle_nonterm_outcomes": GoldenCase(
-        lambda: games.read_from_file("chance_in_middle_with_nonterm_outcomes.efg"),
+        lambda: games.read_from_file("chance/chance_in_middle_nonterm_outcomes.efg"),
         maxregret=1.0e-4,
     ),
-    "nature_leaves_generic": GoldenCase(
-        lambda: games.read_from_file("nature_leaves_generic.efg"), maxregret=1.0e-4
+    "chance_last_generic": GoldenCase(
+        lambda: games.read_from_file("chance/chance_last_generic.efg"), maxregret=1.0e-4
     ),
-    "3_player_nonterm_outcomes": GoldenCase(
-        lambda: games.read_from_file("3_player_with_nonterm_outcomes.efg"), maxregret=1.0e-4
+    "three_player_nonterm_outcomes": GoldenCase(
+        lambda: games.read_from_file("equilibria/three_player_nonterm_outcomes.efg"),
+        maxregret=1.0e-4
     ),
-    "6x6_long_LH_paths": GoldenCase(
+    "savanivonstengel2006_6x6_unique_eq": GoldenCase(
         lambda: games.create_EFG_for_6x6_bimatrix_with_long_LH_paths_and_unique_eq(),
         maxregret=1.0e-4,
     ),
@@ -88,14 +89,14 @@ CASES = {
     "strategy_coordination_2x2_to_lambda_20": GoldenCase(
         lambda: games.create_2x2_symmetric_coordination_nfg(), lams=(20.0,), strategic=True
     ),
-    "strategy_stripped_down_poker": GoldenCase(
+    "strategy_reiley2008_fig1": GoldenCase(
         lambda: games.create_stripped_down_poker_efg(), maxregret=1.0e-4, strategic=True
     ),
     "strategy_agg_2x2": GoldenCase(
-        lambda: games.read_from_file("2x2.agg"), maxregret=1.0e-4, strategic=True
+        lambda: games.read_from_file("agg/2x2.agg"), maxregret=1.0e-4, strategic=True
     ),
-    "strategy_bagg_coffee_3_2_2_3": GoldenCase(
-        lambda: games.read_from_file("Bayesian-Coffee-3-2-2-3.bagg"), maxregret=1.0e-4,
+    "strategy_bayesian_coffee_3_2_2_3": GoldenCase(
+        lambda: games.read_from_file("bagg/bayesian_coffee_3_2_2_3.bagg"), maxregret=1.0e-4,
         strategic=True,
     ),
 }

@@ -1,5 +1,7 @@
-EFG 2 R "From GTE survey" { "1" "2" }
-"A reduction in pure strategies is possible for both players"
+EFG 2 R "Savani and von Stengel (2015), Figure 20" { "1" "2" }
+"An extensive game with perfect information for player 2 and no information for player 1,
+used to illustrate the reduced strategic form and the sequence form. Player 1 has 8 pure
+strategies and player 2 has 16; the reduced strategic form is 5 x 12."
 
 p "" 1 1 "" { "A" "B" "C" "D" } 0
 p "" 2 1 "" { "a" "b" } 0

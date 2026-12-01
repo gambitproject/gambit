@@ -9,70 +9,70 @@ from . import games
 
 def test_append_move_error_player_actions():
     """Test to ensure there are actions when appending with a player"""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.append_move(gbt.H.path(), "Player 1", [])
 
 
 def test_append_move_error_empty_label():
     """Test that an empty label in `actions` is rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.append_move(gbt.H.path(), "Player 1", ["a", ""])
 
 
 def test_append_move_error_duplicate_label():
     """Test that duplicated labels in `actions` are rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.append_move(gbt.H.path(), "Player 1", ["a", "a"])
 
 
 def test_insert_move_error_player_actions():
     """Test to ensure there are actions when inserting with a player"""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.insert_move(gbt.H.path(), "Player 1", [])
 
 
 def test_insert_move_error_empty_label():
     """Test that an empty label in `actions` is rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.insert_move(gbt.H.path(), "Player 1", ["a", ""])
 
 
 def test_insert_move_error_duplicate_label():
     """Test that duplicated labels in `actions` are rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.insert_move(gbt.H.path(), "Player 1", ["a", "a"])
 
 
 def test_node_delete_tree():
     """Test to ensure deleting every child of a node works"""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     game.delete_tree(gbt.H.path("U1"))
     assert not game.get_actions(gbt.H.path("U1"))
 
 
 def test_node_copy_nonterminal():
     """Test on copying to a nonterminal node."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.copy_tree(gbt.H.path(), gbt.H.path())
 
 
 def test_node_move_nonterminal():
     """Test on moving to a nonterminal node."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.move_tree(gbt.H.path(), gbt.H.path())
 
 
 def test_node_move_successor():
     """Test on moving a node to one of its successors."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.move_tree(gbt.H.path(), gbt.H.path("U1", "U2", "U3"))
 
@@ -80,7 +80,7 @@ def test_node_move_successor():
 def test_append_move_creates_single_infoset_list_of_nodes():
     """Test that appending a Selector matching several nodes creates a single
     infoset."""
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     matches = (("2", "1"), ("1", "1"), ("1", "2"))
     game.append_move(
@@ -92,7 +92,7 @@ def test_append_move_creates_single_infoset_list_of_nodes():
 
 def test_append_move_same_infoset_list_of_nodes():
     """Test that nodes matched by a Selector are resolved in the same infoset."""
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     matches = (("2", "1"), ("1", "1"))
     game.append_move(
@@ -106,7 +106,7 @@ def test_append_move_actions_list_of_nodes():
     """Test that nodes matched by a Selector that resolved in the same infoset
     have the same actions.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     matches = (("2", "1"), ("1", "1"))
     game.append_move(
@@ -120,7 +120,7 @@ def test_append_move_labels_list_of_nodes():
     """Test that nodes matched by a Selector that resolved in the same infoset
     have the same labels per action.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     matches = (("2", "1"), ("1", "1"))
     game.append_move(
@@ -135,7 +135,7 @@ def test_append_move_node_list_with_non_terminal_node():
     """Test that we get an UndefinedOperationError when a Selector passed to
     append_move matches a non-terminal node.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     with pytest.raises(gbt.UndefinedOperationError):
         game.append_move(gbt.H.path(...), "Player 3", ["B", "F"])
@@ -145,7 +145,7 @@ def test_append_move_node_list_is_empty():
     """Test that we get a ValueError when a Selector passed to append_move
     matches no nodes.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     with pytest.raises(ValueError):
         game.append_move(gbt.H.path(...).filter(lambda h: False), "Player 3", ["B", "F"])
@@ -155,7 +155,7 @@ def test_append_infoset_node_list_with_non_terminal_node():
     """Test that we get an UndefinedOperationError when a Selector passed to
     append_infoset matches a non-terminal node.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     game.append_move(gbt.H.path("1", "1"), "Player 3", ["B", "F"])
     with pytest.raises(gbt.UndefinedOperationError):
@@ -166,7 +166,7 @@ def test_append_infoset_node_list_is_empty():
     """Test that we get a ValueError when a Selector passed to append_infoset
     matches no nodes.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     game.append_move(gbt.H.path("1", "1"), "Player 3", ["B", "F"])
     with pytest.raises(ValueError):
@@ -175,7 +175,7 @@ def test_append_infoset_node_list_is_empty():
 
 def test_append_infoset_error_infoset_not_a_selector():
     """Test that we get a TypeError when `infoset` is not a Selector."""
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     game.append_move(gbt.H.path("1", "1"), "Player 3", ["B", "F"])
     with pytest.raises(TypeError):
@@ -185,7 +185,7 @@ def test_append_infoset_error_infoset_not_a_selector():
 def test_append_infoset_error_infoset_terminal():
     """Test that we get an UndefinedOperationError when `infoset` resolves to a
     terminal node."""
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.set_players(game.get_players() + ["Player 3"])
     with pytest.raises(gbt.UndefinedOperationError):
         game.append_infoset(gbt.H.path("1", "2"), gbt.H.path("1", "1"))
@@ -202,7 +202,7 @@ def test_append_infoset_error_infoset_chance():
 def test_append_event_creates_single_event_list_of_nodes():
     """Test that appending a Selector matching several nodes creates a single
     chance event."""
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     matches = (("2", "1"), ("1", "1"))
     game.append_event(
         gbt.H.path(..., ...).filter(lambda h: (h[0].action, h[1].action) in matches),
@@ -214,7 +214,7 @@ def test_append_event_creates_single_event_list_of_nodes():
 
 def test_append_event_sets_distribution():
     """Test that the new event's actions carry the given probabilities."""
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.append_event(gbt.H.path("1", "1"), {"a": gbt.Rational(1, 4), "b": gbt.Rational(3, 4)})
     assert list(game.get_action_probs(gbt.H.path("1", "1")).values()) == [
         gbt.Rational(1, 4), gbt.Rational(3, 4)
@@ -223,14 +223,14 @@ def test_append_event_sets_distribution():
 
 def test_append_event_error_actions_empty():
     """Test to ensure there are actions when appending an event."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.append_event(gbt.H.path("U1", "U2", "U3"), {})
 
 
 def test_append_event_error_empty_label():
     """Test that an empty label in `actions` is rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.append_event(
             gbt.H.path("U1", "U2", "U3"), {"a": gbt.Rational(1, 2), "": gbt.Rational(1, 2)}
@@ -241,7 +241,7 @@ def test_append_event_error_node_list_with_non_terminal_node():
     """Test that we get an UndefinedOperationError when a Selector passed to
     append_event matches a non-terminal node.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.append_event(gbt.H.path(...), {"a": gbt.Rational(1, 2), "b": gbt.Rational(1, 2)})
 
@@ -250,7 +250,7 @@ def test_append_event_error_node_list_is_empty():
     """Test that we get a ValueError when a Selector passed to append_event
     matches no nodes.
     """
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     with pytest.raises(ValueError):
         game.append_event(
             gbt.H.path(...).filter(lambda h: False),
@@ -260,7 +260,7 @@ def test_append_event_error_node_list_is_empty():
 
 def test_append_event_error_invalid_distribution():
     """Test that a distribution which does not sum to one is rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.append_event(
             gbt.H.path("U1", "U2", "U3"), {"a": gbt.Rational(1, 2), "b": gbt.Rational(1, 3)}
@@ -277,7 +277,7 @@ def test_insert_event_actions_labeled():
 
 def test_insert_event_sets_distribution():
     """Test that the inserted event's actions carry the given probabilities."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     game.insert_event(gbt.H.path(), {"a": gbt.Rational(1, 4), "b": gbt.Rational(3, 4)})
     assert list(game.get_action_probs(gbt.H.path()).values()) == [
         gbt.Rational(1, 4), gbt.Rational(3, 4)
@@ -286,21 +286,21 @@ def test_insert_event_sets_distribution():
 
 def test_insert_event_error_actions_empty():
     """Test to ensure there are actions when inserting an event."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.insert_event(gbt.H.path(), {})
 
 
 def test_insert_event_error_empty_label():
     """Test that an empty label in `actions` is rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.insert_event(gbt.H.path(), {"a": gbt.Rational(1, 2), "": gbt.Rational(1, 2)})
 
 
 def test_insert_event_error_invalid_distribution():
     """Test that a distribution which does not sum to one is rejected."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.insert_event(gbt.H.path(), {"a": gbt.Rational(1, 2), "b": gbt.Rational(1, 3)})
 
@@ -466,7 +466,7 @@ def test_len_after_copy_tree():
 def test_make_infoset_change_player_keeps_membership():
     """Re-forming an information set under a different player retains its
     membership."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     _, p2, *_ = game.get_players()
     members = game.get_members(gbt.H.path())
     game.make_infoset(games.selector_for_histories(members), p2)
@@ -476,14 +476,14 @@ def test_make_infoset_change_player_keeps_membership():
 
 def test_make_infoset_terminal_node_raises():
     """All nodes must be decision nodes."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(gbt.UndefinedOperationError):
         game.make_infoset(gbt.H.path("U1", "U2", "U3"), game.get_player(gbt.H.path()))
 
 
 def test_make_infoset_converts_chance_node():
     """A chance node becomes a personal decision node, discarding its probabilities."""
-    game = games.read_from_file("stripped_down_poker.efg")   # the deal is a chance move
+    game = games.create_stripped_down_poker_efg()   # the deal is a chance move
     personal_history = next(
         h for h in game.get_histories(gbt.H.after())
         if game.get_actions(gbt.H.path(*h.actions))
@@ -508,7 +508,7 @@ def test_make_infoset_requires_matching_action_labels(node_actions):
 
 def test_make_infoset_empty_nodes_raises():
     """`nodes` must be nonempty."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.make_infoset(
             gbt.H.path(...).filter(lambda h: False), game.get_player(gbt.H.path())
@@ -525,7 +525,7 @@ def test_make_infoset_strategic_game_raises():
 def test_set_move_actions_add_preserves_existing_action_order():
     """New actions may be declared at any position; the existing actions' relative
     order is preserved."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     labels = list(game.get_actions(gbt.H.path()))
     game.set_move_actions(gbt.H.path(), labels + ["end"])
     assert game.get_actions(gbt.H.path())[:-1] == labels
@@ -545,7 +545,7 @@ def test_make_event_sets_probabilities(inprobs, outprobs):
     """Probabilities are given as a mapping from action label to probability,
     which may be sparse: an omitted action is assigned probability zero.
     """
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     game.make_event(gbt.H.path(), inprobs, "Deal")
     probs = game.get_action_probs(gbt.H.path())
     for action, prob in zip(game.get_actions(gbt.H.path()), outprobs, strict=True):
@@ -555,26 +555,26 @@ def test_make_event_sets_probabilities(inprobs, outprobs):
 @pytest.mark.parametrize("probs", [["1/4", "3/4"], [0.75, 0.25]])
 def test_make_event_probs_not_a_mapping_raises_typeerror(probs):
     """A positional sequence of probabilities is no longer accepted."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(TypeError):
         game.make_event(gbt.H.path(), probs, "Deal")
 
 
 def test_make_event_pools_nodes_from_different_infosets():
     """Nodes in distinct information sets are formed into a single event."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     king, queen = ("King",), ("Queen",)
     game.make_event(gbt.H.path(...), {"Bet": "1/4", "Fold": "3/4"}, "Coin")
     assert king in [m.actions for m in game.get_members(gbt.H.path(*queen))]
     assert list(game.get_action_probs(gbt.H.path(*king)).values()) == [
         gbt.Rational("1/4"), gbt.Rational("3/4")
     ]
-    assert not game.get_infosets("Alice")
+    assert not game.get_infosets("Professor")
 
 
 def test_make_event_requires_matching_action_labels():
     """Nodes must have the same actions, with the same labels in the same order."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     # King node has actions Bet, Fold; its own Bet-child has actions Call, Fold.
     with pytest.raises(ValueError):
         game.make_event(
@@ -585,7 +585,7 @@ def test_make_event_requires_matching_action_labels():
 
 def test_make_event_converts_personal_node():
     """A personal decision node becomes a chance node carrying the probabilities given."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     game.make_event(gbt.H.path("King"), {"Bet": "1/4", "Fold": "3/4"})
     assert game.get_player(gbt.H.path("King")) == "Chance"
     assert list(game.get_action_probs(gbt.H.path("King")).values()) == [
@@ -594,7 +594,7 @@ def test_make_event_converts_personal_node():
 
 
 def test_make_event_terminal_node_raises():
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(gbt.UndefinedOperationError):
         game.make_event(gbt.H.path("King", "Fold"), {"a": "1/2", "b": "1/2"})
 
@@ -607,14 +607,14 @@ def test_make_event_strategic_game_raises():
 
 
 def test_make_event_empty_nodes_raises():
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(ValueError):
         game.make_event(gbt.H.path(...).filter(lambda h: False), {"a": "1/2", "b": "1/2"})
 
 
 def test_make_event_label_held_by_rump_raises():
     """A label may be reused only if all members of the event holding it are absorbed."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     game.make_event(gbt.H.path(...), {"Bet": "1/2", "Fold": "1/2"}, "Coin")
     before = game.to_efg()
     with pytest.raises(ValueError):
@@ -626,7 +626,7 @@ def test_make_event_label_reused_when_fully_absorbed():
     """A label held by an existing event may be reused once all of that
     event's members are absorbed into the new one; the old event is not left behind.
     """
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     king, queen = ("King",), ("Queen",)
     game.make_event(gbt.H.path(...), {"Bet": "1/2", "Fold": "1/2"}, "Coin")
     game.make_event(gbt.H.path(...), {"Bet": "1/4", "Fold": "3/4"}, "Coin")
@@ -642,14 +642,14 @@ def test_make_event_label_reused_when_fully_absorbed():
 )
 def test_make_event_invalid_probs_raises(probs):
     """Values must be numbers, non-negative, and sum to exactly one."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(ValueError):
         game.make_event(gbt.H.path(), probs)
 
 
 def test_make_event_malformed_probs_raises():
     """An unknown action label as a mapping key raises KeyError."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(KeyError):
         game.make_event(gbt.H.path(), {"Jack": 1})
 
@@ -809,13 +809,13 @@ def _infoset_history(game: gbt.Game, player: str, label: str) -> tuple:
 
 
 def test_relabel_actions_scope_is_the_information_set():
-    """Action labels are unique within an information set, not within a player: Alice's
+    """Action labels are unique within an information set, not within a player: the Professor's
     two information sets both offer "Bet", and relabelling one leaves the other untouched
     and free to take the same new label.
     """
     game = games.create_stripped_down_poker_efg()
-    king = _infoset_history(game, "Alice", "Alice has King")
-    queen = _infoset_history(game, "Alice", "Alice has Queen")
+    king = _infoset_history(game, "Professor", "Professor has King")
+    queen = _infoset_history(game, "Professor", "Professor has Queen")
     game.relabel_actions(gbt.H.path(*king), {"Bet": "Raise"})
     assert game.get_actions(gbt.H.path(*king)) == ["Raise", "Fold"]
     assert game.get_actions(gbt.H.path(*queen)) == ["Bet", "Fold"]
@@ -838,7 +838,7 @@ def test_relabel_actions_non_str_label_raises_typeerror(labels: dict):
 
 def test_set_move_actions_drop_shrinks_actions_and_children():
     game = games.create_stripped_down_poker_efg()
-    king = _infoset_history(game, "Alice", "Alice has King")
+    king = _infoset_history(game, "Professor", "Professor has King")
     action_count = len(game.get_actions(gbt.H.path(*king)))
     remaining = game.get_actions(gbt.H.path(*king))[1:]
     game.set_move_actions(gbt.H.path(*king), remaining, drop=True)
@@ -848,7 +848,7 @@ def test_set_move_actions_drop_shrinks_actions_and_children():
 
 def test_set_move_actions_cannot_remove_the_only_action():
     game = games.create_stripped_down_poker_efg()
-    king = _infoset_history(game, "Alice", "Alice has King")
+    king = _infoset_history(game, "Professor", "Professor has King")
     last = next(iter(game.get_actions(gbt.H.path(*king))))
     selector = gbt.H.path(*king)
     game.set_move_actions(selector, [last], drop=True)
@@ -882,20 +882,20 @@ def test_set_move_actions_reorder_carries_subtrees():
 
 def test_set_move_actions_add_drop_and_reorder_together():
     game = games.create_stripped_down_poker_efg()
-    king = _infoset_history(game, "Alice", "Alice has King")
+    king = _infoset_history(game, "Professor", "Professor has King")
     nodes_before = _n_nodes(game)
     game.set_move_actions(gbt.H.path(*king), ["Raise", "Fold"], drop=True)
     assert game.get_actions(gbt.H.path(*king)) == ["Raise", "Fold"]
-    # "Bet" and its subtree (Bob's node and its two terminals) go; "Raise" adds one.
+    # "Bet" and its subtree (the Student's node and its two terminals) go; "Raise" adds one.
     assert _n_nodes(game) == nodes_before - 3 + 1
-    # Bob's response infoset survives, now with only its Queen-side member: the
+    # The Student's response infoset survives, now with only its Queen-side member: the
     # King-side member (found via the removed "Bet" action) is gone with the subtree.
     assert len(game.get_members(gbt.H.path("Queen", "Bet"))) == 1
 
 
 def test_set_move_actions_unconfirmed_drop_and_disabled_add_raise():
     game = games.create_stripped_down_poker_efg()
-    king = _infoset_history(game, "Alice", "Alice has King")
+    king = _infoset_history(game, "Professor", "Professor has King")
     before = game.to_efg()
     selector = gbt.H.path(*king)
     with pytest.raises(ValueError):
@@ -918,7 +918,7 @@ def test_set_move_actions_bad_labels_raise_and_leave_game_unchanged(bad_labels):
     """Duplicate, empty, and invalid labels in `actions` are rejected in C++,
     after the Python guards pass; the game must be unmodified by the failure."""
     game = games.create_stripped_down_poker_efg()
-    king = _infoset_history(game, "Alice", "Alice has King")
+    king = _infoset_history(game, "Professor", "Professor has King")
     before = game.to_efg()
     with pytest.raises(ValueError):
         game.set_move_actions(gbt.H.path(*king), bad_labels, drop=True)
@@ -981,7 +981,7 @@ def test_set_event_actions_raises_at_a_move():
     """`set_event_actions` is only for an event; `set_move_actions` is the corresponding
     operation for a personal player's move."""
     game = games.create_stripped_down_poker_efg()
-    king = _infoset_history(game, "Alice", "Alice has King")
+    king = _infoset_history(game, "Professor", "Professor has King")
     with pytest.raises(ValueError):
         game.set_event_actions(gbt.H.path(*king), {"Bet": 1})
 

@@ -1,0 +1,10 @@
+NFG 1 R "Herings and Peeters (2001), Figure 1" { "1" "2" }
+
+{ { "1" "2" }
+{ "1" "2" }
+}
+"A 2x2 coordination game with two pure equilibria, used to illustrate a differentiable
+homotopy for computing Nash equilibria; the paper takes the game from :cite:p:`HS88`.
+It has a third, mixed, equilibrium."
+
+2 1 0 0 0 0 1 4

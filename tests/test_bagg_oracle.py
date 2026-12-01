@@ -1,6 +1,6 @@
 """Tests of the extensive-game oracle for BAGGs against hand-derived constants.
 
-The test game is ``bayesian_2p2t_shared_node.bagg``.  Writing nodes as n0..n5:
+The test game is ``bagg/two_player_two_type_shared_node.bagg``.  Writing nodes as n0..n5:
 
 * player 1 type 1 (prior 1/3) chooses between n0 and n1; type 2 (prior 2/3) between n1 and n2;
 * player 2 type 1 (prior 1/4) chooses between n3 and n4; type 2 (prior 3/4) between n4 and n5.
@@ -21,7 +21,7 @@ import pygambit as gbt
 from . import bagg_oracle
 
 R = gbt.Rational
-GAME = "bayesian_2p2t_shared_node.bagg"
+GAME = "bagg/two_player_two_type_shared_node.bagg"
 
 PURE_NASH = {(1, 1): [1, 0], (1, 2): [0, 1], (2, 1): [1, 0], (2, 2): [0, 1]}
 FIRST_ACTIONS = {(1, 1): [1, 0], (1, 2): [1, 0], (2, 1): [1, 0], (2, 2): [1, 0]}

@@ -83,7 +83,7 @@ ENUMPURE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=functools.partial(gbt.nash.enumpure_solve),
             expected=[
@@ -148,7 +148,7 @@ ENUMPURE_CASES = [
     # 3-player game
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "mixed_behavior_game.efg"),
+            factory=functools.partial(games.read_from_file, "profiles/three_player_reference.efg"),
             solver=functools.partial(gbt.nash.enumpure_solve),
             expected=[
                 [d(1, 0), d(1, 0), d(1, 0)],
@@ -164,7 +164,7 @@ ENUMPURE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"
+                games.read_from_file, "profiles/local_max_cut_2x2x2.nfg"
             ),
             solver=functools.partial(gbt.nash.enumpure_solve),
             expected=[
@@ -178,7 +178,7 @@ ENUMPURE_CASES = [
     # Action graph games
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2x2.agg"),
+            factory=functools.partial(games.read_from_file, "agg/2x2.agg"),
             solver=gbt.nash.enumpure_solve,
             expected=[
                 [d(1, 0), d(1, 0)],
@@ -190,7 +190,7 @@ ENUMPURE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2x2_small_payoffs.agg"),
+            factory=functools.partial(games.read_from_file, "agg/2x2_small_payoffs.agg"),
             solver=gbt.nash.enumpure_solve,
             expected=[
                 [d(1, 0), d(1, 0)],
@@ -207,7 +207,7 @@ ENUMMIXED_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=functools.partial(gbt.nash.enummixed_solve, rational=True),
             expected=[
@@ -499,7 +499,7 @@ ENUMMIXED_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=functools.partial(gbt.nash.enummixed_solve, rational=False),
             expected=[
@@ -574,7 +574,7 @@ ENUMMIXED_DOUBLE_CASES = [
     # Action graph games
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2x2.agg"),
+            factory=functools.partial(games.read_from_file, "agg/2x2.agg"),
             solver=functools.partial(gbt.nash.enummixed_solve, rational=False),
             expected=[
                 [d(1, 0), d(1, 0)],
@@ -592,7 +592,7 @@ ENUMMIXED_DOUBLE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2x2_small_payoffs.agg"),
+            factory=functools.partial(games.read_from_file, "agg/2x2_small_payoffs.agg"),
             solver=functools.partial(gbt.nash.enummixed_solve, rational=False),
             expected=[
                 [d(1, 0), d(1, 0)],
@@ -930,7 +930,7 @@ ENUMPOLY_STRATEGY_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"
+                games.read_from_file, "profiles/local_max_cut_2x2x2.nfg"
             ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
@@ -1427,7 +1427,7 @@ LCP_STRATEGY_DOUBLE_CASES = [
     # Action graph game, solved exactly (Rational arithmetic throughout).
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2x2.agg"),
+            factory=functools.partial(games.read_from_file, "agg/2x2.agg"),
             solver=functools.partial(
                 gbt.nash.lcp_solve, rational=True, use_strategic=True, stop_after=None
             ),
@@ -1451,7 +1451,7 @@ LCP_STRATEGY_DOUBLE_CASES = [
 LOGIT_STRATEGY_CASES = [
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=functools.partial(gbt.nash.logit_solve, use_strategic=True),
             expected=[[d("0.334", "0.667", 0, 0), d("0.667", "0.3324")]],
             # expected=[[d("1/3", "2/3", 0, 0), d("2/3", "1/3")]],
@@ -1466,7 +1466,7 @@ LOGIT_STRATEGY_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "Bayesian-Coffee-3-2-2-3.bagg"),
+            factory=functools.partial(games.read_from_file, "bagg/bayesian_coffee_3_2_2_3.bagg"),
             solver=gbt.nash.logit_solve,
             expected=[
                 [
@@ -1490,7 +1490,7 @@ LOGIT_STRATEGY_CASES = [
 IPA_STRATEGY_CASES = [
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=gbt.nash.ipa_solve,
             expected=[[d("1/3", "2/3", 0, 0), d("2/3", "1/3")]],
             regret_tol=TOL,
@@ -1515,7 +1515,7 @@ def _gnm_from_first_actions(game: gbt.Game):
 GNM_STRATEGY_CASES = [
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=gbt.nash.gnm_solve,
             expected=[[d("1/3", "2/3", 0, 0), d("2/3", "1/3")]],
             prob_tol=TOL_LARGE,
@@ -1526,7 +1526,7 @@ GNM_STRATEGY_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2x2.agg"),
+            factory=functools.partial(games.read_from_file, "agg/2x2.agg"),
             solver=gbt.nash.gnm_solve,
             expected=[[d(1, 0), d(1, 0)]],
             prob_tol=TOL_LARGE,
@@ -1537,7 +1537,7 @@ GNM_STRATEGY_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2x2.bagg"),
+            factory=functools.partial(games.read_from_file, "bagg/2x2.bagg"),
             solver=_gnm_from_first_actions,
             expected=[[d(1, 0), d(1, 0)]],
             prob_tol=TOL_LARGE,
@@ -1548,7 +1548,7 @@ GNM_STRATEGY_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "Bayesian-Coffee-3-2-2-3.bagg"),
+            factory=functools.partial(games.read_from_file, "bagg/bayesian_coffee_3_2_2_3.bagg"),
             solver=_gnm_from_first_actions,
             expected=[
                 [
@@ -1631,7 +1631,7 @@ def test_nash_strategy_solver_accepts_rational_perturbation(solver, subtests) ->
     result as passing the equivalent floating-point perturbation directly.
     (gambitproject/gambit#721, #458)
     """
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
 
     def _one_hot_perturbation(rational: bool) -> gbt.MixedStrategyProfile:
         one = gbt.Rational(1) if rational else 1.0
@@ -1672,7 +1672,7 @@ def test_nash_strategy_solver_accepts_rational_perturbation(solver, subtests) ->
 LIAP_STRATEGY_CASES = [
     pytest.param(
         EquilibriumTestCaseWithStart(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=gbt.nash.liap_solve,
             start_data=dict(data=None, rational=False),
             expected=[[d(Q("1/3"), Q("2/3"), 0, 0), d(Q("2/3"), Q("1/3"))]],
@@ -1684,7 +1684,7 @@ LIAP_STRATEGY_CASES = [
     ),
     pytest.param(
         EquilibriumTestCaseWithStart(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=gbt.nash.liap_solve,
             start_data=dict(data=None, rational=True),
             expected=[[d(Q("1/3"), Q("2/3"), 0, 0), d(Q("2/3"), Q("1/3"))]],
@@ -1700,7 +1700,7 @@ LIAP_STRATEGY_CASES = [
 HP_STRATEGY_CASES = [
     pytest.param(
         EquilibriumTestCaseWithStart(
-            factory=games.create_hs1988_base_game,
+            factory=functools.partial(games.load_catalog, "journals/et/heringspeeters2001/fig1"),
             solver=gbt.nash.hp_solve,
             start_data=dict(data=[[0.5, 0.5], [2.0 / 3.0, 1.0 / 3.0]], rational=False),
             expected=[[d(0.0, 1.0), d(0.0, 1.0)]],
@@ -1712,7 +1712,7 @@ HP_STRATEGY_CASES = [
     ),
     pytest.param(
         EquilibriumTestCaseWithStart(
-            factory=games.create_hs1988_base_game,
+            factory=functools.partial(games.load_catalog, "journals/et/heringspeeters2001/fig1"),
             solver=gbt.nash.hp_solve,
             start_data=dict(
                 data=[[1.0 / 3.0, 2.0 / 3.0], [1.0 / 6.0, 5.0 / 6.0]], rational=False
@@ -1730,7 +1730,7 @@ HP_STRATEGY_CASES = [
 SIMPDIV_CASES = [
     pytest.param(
         EquilibriumTestCaseWithStart(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=functools.partial(gbt.nash.simpdiv_solve),
             start_data=dict(data=None, rational=True),
             expected=[
@@ -1787,7 +1787,7 @@ def test_hp_degenerate_t0_prior_raises_error() -> None:
     """hp_solve() rejects a prior without a unique best response for some player at t=0,
     rather than picking one of the tied best responses arbitrarily.
     """
-    game = games.create_hs1988_base_game()
+    game = games.load_catalog("journals/et/heringspeeters2001/fig1")
     prior = game.mixed_strategy_profile(
         data=[[2.0 / 3.0, 1.0 / 3.0], [1.0 / 3.0, 2.0 / 3.0]], rational=False
     )
@@ -1807,7 +1807,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=gbt.nash.lp_solve,
             expected=[[[d(0, 1), d(1, 0)], [d(1, 0), d(1, 0)]]],
@@ -1818,7 +1818,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose_with_nonterm_outcomes.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info_nonterm_outcomes.efg"
             ),
             solver=gbt.nash.lp_solve,
             expected=[[[d(0, 1), d(1, 0)], [d(1, 0), d(1, 0)]]],
@@ -1918,7 +1918,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "zerosum_efg_from_sequence_form_STOC94_paper.efg"
+                games.load_catalog, "conf/stoc/kollermegiddovonstengel1994/fig1"
             ),
             solver=gbt.nash.lp_solve,
             expected=[
@@ -1933,7 +1933,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "perfect_info_with_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/perfect_info_with_chance.efg"),
             solver=gbt.nash.lp_solve,
             expected=[
                 [
@@ -1947,7 +1947,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2_player_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/two_player_chance.efg"),
             solver=gbt.nash.lp_solve,
             expected=[
                 [
@@ -1963,7 +1963,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "2_player_chance_nonterm_outcomes_and_missing_term_outcomes.efg",
+                "chance/two_player_chance_nonterm_outcomes_missing_term_outcomes.efg",
             ),
             solver=gbt.nash.lp_solve,
             expected=[
@@ -1978,7 +1978,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "large_payoff_game.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/large_payoffs.efg"),
             solver=gbt.nash.lp_solve,
             expected=[
                 [
@@ -1995,7 +1995,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "chance_in_middle.efg"),
+            factory=functools.partial(games.read_from_file, "chance/chance_in_middle.efg"),
             solver=gbt.nash.lp_solve,
             expected=[
                 [
@@ -2010,7 +2010,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "chance_in_middle_with_nonterm_outcomes.efg"
+                games.read_from_file, "chance/chance_in_middle_nonterm_outcomes.efg"
             ),
             solver=gbt.nash.lp_solve,
             expected=[
@@ -2027,7 +2027,7 @@ LP_BEHAVIOR_RATIONAL_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "2_player_PI_2_dev_off_eq_path_const_sum.efg",
+                "equilibria/off_path_deviations_const_sum.efg",
             ),
             solver=gbt.nash.lp_solve,
             expected=[
@@ -2046,7 +2046,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[[[d(0, 1), d(1, 0)], [d(1, 0), d(1, 0)]]],
@@ -2057,7 +2057,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose_with_nonterm_outcomes.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info_nonterm_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[[[d(0, 1), d(1, 0)], [d(1, 0), d(1, 0)]]],
@@ -2165,7 +2165,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "zerosum_efg_from_sequence_form_STOC94_paper.efg"
+                games.load_catalog, "conf/stoc/kollermegiddovonstengel1994/fig1"
             ),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[
@@ -2182,7 +2182,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "perfect_info_with_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/perfect_info_with_chance.efg"),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[
                 [
@@ -2196,7 +2196,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2_player_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/two_player_chance.efg"),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[
                 [
@@ -2214,7 +2214,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "2_player_chance_nonterm_outcomes_and_missing_term_outcomes.efg",
+                "chance/two_player_chance_nonterm_outcomes_missing_term_outcomes.efg",
             ),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[
@@ -2231,7 +2231,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     ),
     # pytest.param(
     # EquilibriumTestCase(
-    # factory=functools.partial(games.read_from_file, "large_payoff_game.efg"),
+    # factory=functools.partial(games.read_from_file, "equilibria/large_payoffs.efg"),
     # solver=functools.partial(gbt.nash.lp_solve, rational=False),
     # expected=[
     # [
@@ -2253,7 +2253,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     # ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "chance_in_middle.efg"),
+            factory=functools.partial(games.read_from_file, "chance/chance_in_middle.efg"),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[
                 [
@@ -2270,7 +2270,7 @@ LP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "chance_in_middle_with_nonterm_outcomes.efg"
+                games.read_from_file, "chance/chance_in_middle_nonterm_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.lp_solve, rational=False),
             expected=[
@@ -2360,7 +2360,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "perfect_info_with_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/perfect_info_with_chance.efg"),
             solver=gbt.nash.lcp_solve,
             expected=[[[d(0, 1)], [d(0, 1), d(0, 1)]]],
         ),
@@ -2370,7 +2370,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=gbt.nash.lcp_solve,
             expected=[[[d(0, 1), d(1, 0)], [d(0, 1), d("1/2", "1/2")]]],
@@ -2382,7 +2382,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose_with_nonterm_outcomes.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info_nonterm_outcomes.efg"
             ),
             solver=gbt.nash.lcp_solve,
             expected=[[[d(0, 1), d(1, 0)], [d(0, 1), d("1/2", "1/2")]]],
@@ -2392,7 +2392,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2_player_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/two_player_chance.efg"),
             solver=gbt.nash.lcp_solve,
             expected=[
                 [
@@ -2408,7 +2408,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "2_player_chance_nonterm_outcomes_and_missing_term_outcomes.efg",
+                "chance/two_player_chance_nonterm_outcomes_missing_term_outcomes.efg",
             ),
             solver=gbt.nash.lcp_solve,
             expected=[
@@ -2423,7 +2423,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "large_payoff_game.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/large_payoffs.efg"),
             solver=gbt.nash.lcp_solve,
             expected=[
                 [
@@ -2440,7 +2440,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "chance_in_middle.efg"),
+            factory=functools.partial(games.read_from_file, "chance/chance_in_middle.efg"),
             solver=gbt.nash.lcp_solve,
             expected=[
                 [
@@ -2455,7 +2455,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "chance_in_middle_with_nonterm_outcomes.efg"
+                games.read_from_file, "chance/chance_in_middle_nonterm_outcomes.efg"
             ),
             solver=gbt.nash.lcp_solve,
             expected=[
@@ -2472,7 +2472,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "2_player_PI_2_dev_off_eq_path_const_sum.efg",
+                "equilibria/off_path_deviations_const_sum.efg",
             ),
             solver=gbt.nash.lcp_solve,
             expected=[
@@ -2486,7 +2486,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "reduction_both_players_payoff_ties_GTE_survey.efg"
+                games.load_catalog, "journals/cms/savanivonstengel2015/fig20"
             ),
             solver=gbt.nash.lcp_solve,
             expected=[[[d(0, 0, 1, 0), d(1, 0)], [d(0, 1), d(0, 1), d(0, 1), d(0, 1)]]],
@@ -2528,7 +2528,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "entry_accommodation.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/entry_accommodation.efg"),
             solver=gbt.nash.lcp_solve,
             expected=[[[d("2/3", "1/3"), d(1, 0), d(1, 0)], [d("2/3", "1/3")]]],
         ),
@@ -2538,7 +2538,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "entry_accommodation_with_nonterm_outcomes.efg"
+                games.read_from_file, "equilibria/entry_accommodation_nonterm_outcomes.efg"
             ),
             solver=gbt.nash.lcp_solve,
             expected=[[[d("2/3", "1/3"), d(1, 0), d(1, 0)], [d("2/3", "1/3")]]],
@@ -2548,7 +2548,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2_player_non_zero_sum.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/non_const_sum.efg"),
             solver=gbt.nash.lcp_solve,
             expected=[[[d("1/3", "2/3")], [d("1/2", "1/2")]]],
         ),
@@ -2558,7 +2558,7 @@ LCP_BEHAVIOR_RATIONAL_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "2_player_non_zero_sum_missing_term_outcome.efg"
+                games.read_from_file, "equilibria/non_const_sum_missing_term_outcomes.efg"
             ),
             solver=gbt.nash.lcp_solve,
             expected=[[[d("1/3", "2/3")], [d("1/2", "1/2")]]],
@@ -2653,7 +2653,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "perfect_info_with_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/perfect_info_with_chance.efg"),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d(0, 1)], [d(0, 1), d(0, 1)]]],
         ),
@@ -2663,7 +2663,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d(0, 1), d(1, 0)], [d(0, 1), d("1/2", "1/2")]]],
@@ -2675,7 +2675,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose_with_nonterm_outcomes.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info_nonterm_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d(0, 1), d(1, 0)], [d(0, 1), d("1/2", "1/2")]]],
@@ -2685,7 +2685,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2_player_chance.efg"),
+            factory=functools.partial(games.read_from_file, "chance/two_player_chance.efg"),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[
                 [
@@ -2703,7 +2703,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "2_player_chance_nonterm_outcomes_and_missing_term_outcomes.efg",
+                "chance/two_player_chance_nonterm_outcomes_missing_term_outcomes.efg",
             ),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[
@@ -2720,7 +2720,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     ),
     # pytest.param(
     # EquilibriumTestCase(
-    # factory=functools.partial(games.read_from_file, "large_payoff_game.efg"),
+    # factory=functools.partial(games.read_from_file, "equilibria/large_payoffs.efg"),
     # solver=functools.partial(gbt.nash.lcp_solve, rational=False),
     # expected=[
     # [
@@ -2742,7 +2742,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     # ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "chance_in_middle.efg"),
+            factory=functools.partial(games.read_from_file, "chance/chance_in_middle.efg"),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[
                 [
@@ -2759,7 +2759,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "chance_in_middle_with_nonterm_outcomes.efg"
+                games.read_from_file, "chance/chance_in_middle_nonterm_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[
@@ -2778,7 +2778,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "reduction_both_players_payoff_ties_GTE_survey.efg"
+                games.load_catalog, "journals/cms/savanivonstengel2015/fig20"
             ),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d(0, 0, 1, 0), d(1, 0)], [d(0, 1), d(0, 1), d(0, 1), d(0, 1)]]],
@@ -2822,7 +2822,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "entry_accommodation.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/entry_accommodation.efg"),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d("2/3", "1/3"), d(1, 0), d(1, 0)], [d("2/3", "1/3")]]],
             regret_tol=TOL,
@@ -2834,7 +2834,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "entry_accommodation_with_nonterm_outcomes.efg"
+                games.read_from_file, "equilibria/entry_accommodation_nonterm_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d("2/3", "1/3"), d(1, 0), d(1, 0)], [d("2/3", "1/3")]]],
@@ -2846,7 +2846,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2_player_non_zero_sum.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/non_const_sum.efg"),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d("1/3", "2/3")], [d("1/2", "1/2")]]],
             regret_tol=TOL,
@@ -2858,7 +2858,7 @@ LCP_BEHAVIOR_DOUBLE_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "2_player_non_zero_sum_missing_term_outcome.efg"
+                games.read_from_file, "equilibria/non_const_sum_missing_term_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.lcp_solve, rational=False),
             expected=[[[d("1/3", "2/3")], [d("1/2", "1/2")]]],
@@ -2915,7 +2915,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "2_player_non_zero_sum.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/non_const_sum.efg"),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=1),
             expected=[
                 [[d("1/3", "2/3")], [d("1/2", "1/2")]],
@@ -2929,7 +2929,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "2_player_non_zero_sum_missing_term_outcome.efg"
+                games.read_from_file, "equilibria/non_const_sum_missing_term_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=1),
             expected=[
@@ -2943,7 +2943,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "chance_in_middle.efg"),
+            factory=functools.partial(games.read_from_file, "chance/chance_in_middle.efg"),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=1),
             expected=[
                 [
@@ -2962,7 +2962,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "chance_in_middle_with_nonterm_outcomes.efg"
+                games.read_from_file, "chance/chance_in_middle_nonterm_outcomes.efg"
             ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=1),
             expected=[
@@ -3071,7 +3071,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
     # 3-player games
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "3_player.efg"),
+            factory=functools.partial(games.read_from_file, "equilibria/three_player.efg"),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
                 [[d(1, 0), d(1, 0)], [d(1, 0), d(1, 0)], [d(1, 0), d(1, 0)]],
@@ -3084,7 +3084,9 @@ ENUMPOLY_BEHAVIOR_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "3_player_with_nonterm_outcomes.efg"),
+            factory=functools.partial(
+                games.read_from_file, "equilibria/three_player_nonterm_outcomes.efg"
+            ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
                 [[d(1, 0), d(1, 0)], [d(1, 0), d(1, 0)], [d(1, 0), d(1, 0)]],
@@ -3098,7 +3100,9 @@ ENUMPOLY_BEHAVIOR_CASES = [
     # 3-player perfect info game to test behavior two off equilibrium path
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "3_player_PI_2_dev_off_eq_path.efg"),
+            factory=functools.partial(
+                games.read_from_file, "equilibria/off_path_deviations_three_player.efg"
+            ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
                 # candidate,10,10,1000,10000
@@ -3114,7 +3118,9 @@ ENUMPOLY_BEHAVIOR_CASES = [
     ),
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "3_player_PI_2_dev_off_eq_path.efg"),
+            factory=functools.partial(
+                games.read_from_file, "equilibria/off_path_deviations_three_player.efg"
+            ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
                 [[d(1, 0)], [d(1, 0), d(1, 0, 0, 0)], [d(1, 0, 0, 0, 0)]],
@@ -3134,7 +3140,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "3_player_PI_2_dev_off_eq_path_strict_dom_for_p1.efg",
+                "equilibria/off_path_deviations_three_player_strict_dominance.efg",
             ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
@@ -3154,7 +3160,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
         EquilibriumTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "2_player_PI_2_dev_off_eq_path_const_sum.efg",
+                "equilibria/off_path_deviations_const_sum.efg",
             ),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
@@ -3171,7 +3177,7 @@ ENUMPOLY_BEHAVIOR_CASES = [
     # to run-to-run variation in the order equilibria were found (see #589)
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "mixed_behavior_game.efg"),
+            factory=functools.partial(games.read_from_file, "profiles/three_player_reference.efg"),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=None),
             expected=[
                 [[d("1/2", "1/2")], [d("2/5", "3/5")], [d("1/4", "3/4")]],
@@ -3210,7 +3216,7 @@ LOGIT_BEHAVIOR_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "chance_root_5_moves_no_nonterm_player_nodes.efg"
+                games.read_from_file, "chance/chance_only.efg"
             ),
             solver=gbt.nash.logit_solve,
             expected=[
@@ -3273,7 +3279,7 @@ def test_nash_behavior_solver(test_case: EquilibriumTestCase, subtests) -> None:
 ENUMPOLY_BEHAVIOR_UNORDERED_CASES = [
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "mixed_behavior_game.efg"),
+            factory=functools.partial(games.read_from_file, "profiles/three_player_reference.efg"),
             solver=functools.partial(gbt.nash.enumpoly_solve, stop_after=9),
             expected=[
                 [[["2/5", "3/5"]], [["1/2", "1/2"]], [["1/3", "2/3"]]],
@@ -3352,7 +3358,7 @@ ENUMPURE_AGENT_CASES = [
     pytest.param(
         EquilibriumTestCase(
             factory=functools.partial(
-                games.read_from_file, "two_player_perfect_info_win_lose.efg"
+                games.read_from_file, "equilibria/win_lose_perfect_info.efg"
             ),
             solver=functools.partial(gbt.nash.enumpure_agent_solve),
             expected=[
@@ -3425,7 +3431,7 @@ ENUMPURE_AGENT_CASES = [
     # 3-player games
     pytest.param(
         EquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "mixed_behavior_game.efg"),
+            factory=functools.partial(games.read_from_file, "profiles/three_player_reference.efg"),
             solver=functools.partial(gbt.nash.enumpure_agent_solve),
             expected=[
                 [[d(1, 0)], [d(1, 0)], [d(1, 0)]],
@@ -3495,7 +3501,7 @@ def test_nash_agent_solver(test_case: EquilibriumTestCase, subtests) -> None:
 LIAP_AGENT_CASES = [
     pytest.param(
         EquilibriumTestCaseWithStart(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=gbt.nash.liap_agent_solve,
             start_data=dict(data=None, rational=False),
             expected=[[[d(1, 0), d("1/3", "2/3")], [d("2/3", "1/3")]]],
@@ -3507,7 +3513,7 @@ LIAP_AGENT_CASES = [
     ),
     pytest.param(
         EquilibriumTestCaseWithStart(
-            factory=functools.partial(games.read_from_file, "stripped_down_poker.efg"),
+            factory=games.create_stripped_down_poker_efg,
             solver=gbt.nash.liap_agent_solve,
             start_data=dict(data=None, rational=True),
             expected=[[[d(1, 0), d("1/3", "2/3")], [d("2/3", "1/3")]]],
@@ -3573,7 +3579,7 @@ def test_liap_agent_start_with_unreached_infoset() -> None:
 def test_liap_agent_equilibrium_with_unreached_infoset() -> None:
     """From near (Exit, Bad), an agent Nash equilibrium which leaves the second information
     set unreached, minimization ends there instead of running away to (Continue, Good)."""
-    game = games.read_from_file("exit_or_continue.efg")
+    game = games.read_from_file("equilibria/exit_or_continue.efg")
     start = game.mixed_behavior_profile(data=[[[0.999, 0.001], [0.001, 0.999]]])
     result = gbt.nash.liap_agent_solve(start)
     equilibria = _equilibria(result)
@@ -3590,7 +3596,7 @@ def test_liap_agent_equilibrium_with_unreached_infoset() -> None:
 LOGIT_BRANCH_CASES = [
     pytest.param(
         QREquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "const_sum_game.nfg"),
+            factory=functools.partial(games.read_from_file, "equilibria/const_sum_2x2.nfg"),
             solver=functools.partial(
                 gbt.qre.logit_solve_branch, maxregret=0.2, first_step=0.2, max_accel=1
             ),
@@ -3607,7 +3613,7 @@ LOGIT_BRANCH_CASES = [
 LOGIT_LAMBDA_CASES = [
     pytest.param(
         QREquilibriumTestCase(
-            factory=functools.partial(games.read_from_file, "const_sum_game.nfg"),
+            factory=functools.partial(games.read_from_file, "equilibria/const_sum_2x2.nfg"),
             solver=functools.partial(
                 gbt.qre.logit_solve_lambda, lam=[1, 2, 3], first_step=0.2, max_accel=1
             ),
@@ -3663,7 +3669,7 @@ def test_qre_solver(test_case: QREquilibriumTestCase, subtests) -> None:
 
 
 def test_enumpoly_solve_error_with_invalid_stop_after():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     with pytest.raises(ValueError, match="must be a positive integer"):
         gbt.nash.enumpoly_solve(game, stop_after=0)
     with pytest.raises(ValueError, match="must be a positive integer"):
@@ -3683,7 +3689,7 @@ def test_enumpoly_solve_error_with_invalid_stop_after():
 
 
 def test_lcp_solve_error_with_invalid_stop_after():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     with pytest.raises(ValueError, match="must be a positive integer"):
         gbt.nash.lcp_solve(game, stop_after=0)
     with pytest.raises(ValueError, match="must be a positive integer"):
@@ -3703,7 +3709,7 @@ def test_lcp_solve_error_with_invalid_stop_after():
 
 
 def test_logit_solve_branch_error_with_invalid_maxregret():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     with pytest.raises(ValueError, match="must be positive"):
         gbt.qre.logit_solve_branch(game=game, maxregret=0)
     with pytest.raises(ValueError, match="must be positive"):
@@ -3711,7 +3717,7 @@ def test_logit_solve_branch_error_with_invalid_maxregret():
 
 
 def test_logit_solve_branch_error_with_invalid_first_step():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     with pytest.raises(ValueError, match="must be positive"):
         gbt.qre.logit_solve_branch(game=game, first_step=0)
     with pytest.raises(ValueError, match="must be positive"):
@@ -3719,7 +3725,7 @@ def test_logit_solve_branch_error_with_invalid_first_step():
 
 
 def test_logit_solve_branch_error_with_invalid_max_accel():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     with pytest.raises(ValueError, match="at least 1.0"):
         gbt.qre.logit_solve_branch(game=game, max_accel=0)
     with pytest.raises(ValueError, match="at least 1.0"):
@@ -3727,7 +3733,7 @@ def test_logit_solve_branch_error_with_invalid_max_accel():
 
 
 def test_logit_solve_lambda_error_with_invalid_first_step():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     with pytest.raises(ValueError, match="must be positive"):
         gbt.qre.logit_solve_lambda(game=game, lam=[1, 2, 3], first_step=0)
     with pytest.raises(ValueError, match="must be positive"):
@@ -3735,7 +3741,7 @@ def test_logit_solve_lambda_error_with_invalid_first_step():
 
 
 def test_logit_solve_lambda_error_with_invalid_max_accel():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     with pytest.raises(ValueError, match="at least 1.0"):
         gbt.qre.logit_solve_lambda(game=game, lam=[1, 2, 3], max_accel=0)
     with pytest.raises(ValueError, match="at least 1.0"):
@@ -3787,7 +3793,7 @@ def test_lp_solve_reports_use_strategic_for_native_strategic_game():
     the strategic representation, regardless of the `use_strategic` argument -- the
     reported `use_strategic` on the result must reflect that, not just echo the
     argument as passed."""
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     assert not isinstance(game, gbt.ExtensiveGame)
     res = gbt.nash.lp_solve(game, use_strategic=False)
     assert res.use_strategic is True

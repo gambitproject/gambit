@@ -40,27 +40,47 @@ def _set_action_probs(profile: gbt.MixedStrategyProfile, probs: list, rational_f
         ###############################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[0, 0, 0, 0], ["1/3", "1/3", "1/3", 0]],
             True,
         ),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), [[1, 0, 0, 0], [0, 0, 0, 0]], True),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
+            [[1, 0, 0, 0], [0, 0, 0, 0]],
+            True,
+        ),
+        (
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[0, 0, 0, 0], [1.0, 1.0, 1.0, 1.0]],
             False,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1.0, 1.0, 1.0, 1.0], [0, 0, 0, 0]],
             False,
         ),
         ###############################################################################
         # centipede with chance efg
-        (games.read_from_file("cent3.efg"), [[0, 0, 0, 0], [1, 0, 0, 0]], True),
-        (games.read_from_file("cent3.efg"), [[1, 0, 0, 0], [0, 0, 0, 0]], True),
-        (games.read_from_file("cent3.efg"), [[0, 0, 0, 0], [1, 0, 0, 0]], False),
-        (games.read_from_file("cent3.efg"), [[1, 0, 0, 0], [0, 0, 0, 0]], False),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[0, 0, 0, 0], [1, 0, 0, 0]],
+            True,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[1, 0, 0, 0], [0, 0, 0, 0]],
+            True,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[0, 0, 0, 0], [1, 0, 0, 0]],
+            False,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[1, 0, 0, 0], [0, 0, 0, 0]],
+            False,
+        ),
     ],
 )
 def test_normalize_zero_value_error(game, profile_data, rational_flag):
@@ -77,29 +97,45 @@ def test_normalize_zero_value_error(game, profile_data, rational_flag):
         ###############################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 1, 0, -1], ["1/3", "1/3", "1/3", 0]],
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[0, 0, 0, -1.0], [1.0, 1.0, 1.0, 1.0]],
             False,
         ),
         ###############################################################################
         # zero matrix nfg
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), [[1, 0], [0, -1]], True),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), [[1, 0], [0, -1]], True),
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [[1.0, 1.0], [0, -1.0]],
             False,
         ),
         ###############################################################################
         # centipede with chance efg
-        (games.read_from_file("cent3.efg"), [[-1, 0, 0, 0], [1, 0, 0, 0]], True),
-        (games.read_from_file("cent3.efg"), [[1, 0, 0, 0], [-1, 0, 0, 0]], True),
-        (games.read_from_file("cent3.efg"), [[-1, 0, 0, 0], [1, 0, 0, 0]], False),
-        (games.read_from_file("cent3.efg"), [[1, 0, 0, 0], [-1, 0, 0, 0]], False),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[-1, 0, 0, 0], [1, 0, 0, 0]],
+            True,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[1, 0, 0, 0], [-1, 0, 0, 0]],
+            True,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[-1, 0, 0, 0], [1, 0, 0, 0]],
+            False,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            [[1, 0, 0, 0], [-1, 0, 0, 0]],
+            False,
+        ),
     ],
 )
 def test_normalize_neg_entry_value_error(game, profile_data, rational_flag):
@@ -116,13 +152,13 @@ def test_normalize_neg_entry_value_error(game, profile_data, rational_flag):
         ###############################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 2, 3, 14], [1, 1, 1, 1]],
             [["1/20", "2/20", "3/20", "14/20"], ["1/4", "1/4", "1/4", "1/4"]],
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1.0, 2.0, 3.0, 14.0], [1, 1, 1, 1]],
             [[1 / 20, 2 / 20, 3 / 20, 14 / 20], [0.25, 0.25, 0.25, 0.25]],
             False,
@@ -130,13 +166,13 @@ def test_normalize_neg_entry_value_error(game, profile_data, rational_flag):
         ###############################################################################
         # centipede with chance efg
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [[1, 2, 3, 14], [1, 1, 1, 1]],
             [["1/20", "2/20", "3/20", "14/20"], ["1/4", "1/4", "1/4", "1/4"]],
             True,
         ),
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [[1.0, 2.0, 3.0, 14.0], [1, 1, 1, 1]],
             [[1 / 20, 2 / 20, 3 / 20, 14 / 20], [0.25, 0.25, 0.25, 0.25]],
             False,
@@ -154,12 +190,12 @@ def test_normalize(game, profile_data, expected_data, rational_flag):
     [
         ##############################################################################
         # zero matrix nfg
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), "cooperate", False, 0.72),
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), "cooperate", True, "7/9"),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), "cooperate", False, 0.72),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), "cooperate", True, "7/9"),
         ###############################################################################
         # coordination 4x4 nfg outcome version with strategy labels
-        (games.read_from_file("coordination_4x4_outcome.nfg"), "1-1", False, 0.25),
-        (games.read_from_file("coordination_4x4_outcome.nfg"), "1-1", True, "1/4"),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), "1-1", False, 0.25),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), "1-1", True, "1/4"),
     ],
 )
 def test_set_and_get_probability_by_strategy_label(
@@ -182,18 +218,18 @@ def test_set_and_get_probability_by_strategy_label(
     [
         ##############################################################################
         # zero matrix nfg
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), "Joe", False, [0.72, 0.28]),
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), "Joe", True, ["7/9", "2/9"]),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), "Joe", False, [0.72, 0.28]),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), "Joe", True, ["7/9", "2/9"]),
         ##############################################################################
         # coordination 4x4 nfg outcome version with strategy labels
-        (games.read_from_file("coordination_4x4_payoff.nfg"), P1, False, [0.25, 0, 0, 0.75]),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), P1, True, ["1/4", 0, 0, "3/4"]),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), P1, False, [0.25, 0, 0, 0.75]),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), P1, True, ["1/4", 0, 0, "3/4"]),
         ##############################################################################
         # stripped-down poker efg
-        (games.create_stripped_down_poker_efg(), "Alice", False, [0.25, 0.75, 0, 0]),
-        (games.create_stripped_down_poker_efg(), "Bob", False, [1, 0]),
-        (games.create_stripped_down_poker_efg(), "Alice", True, ["1/4", "3/4", 0, 0]),
-        (games.create_stripped_down_poker_efg(), "Bob", True, [1, 0]),
+        (games.create_stripped_down_poker_efg(), "Professor", False, [0.25, 0.75, 0, 0]),
+        (games.create_stripped_down_poker_efg(), "Student", False, [1, 0]),
+        (games.create_stripped_down_poker_efg(), "Professor", True, ["1/4", "3/4", 0, 0]),
+        (games.create_stripped_down_poker_efg(), "Student", True, [1, 0]),
     ],
 )
 def test_set_and_get_probabilities_by_player_label(
@@ -207,14 +243,14 @@ def test_set_and_get_probabilities_by_player_label(
 
 
 def test_setitem_allows_sparse_distribution():
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     profile[P1] = {"1": 1}
     assert profile[P1] == {"1": 1, "2": 0, "3": 0, "4": 0}
 
 
 def test_set_strategy_sparse_matches_setitem():
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     sparse_profile = game.mixed_strategy_profile()
     sparse_profile.set_mixed_strategy(P1, {"1": 1}, sparse=True)
     setitem_profile = game.mixed_strategy_profile()
@@ -223,7 +259,7 @@ def test_set_strategy_sparse_matches_setitem():
 
 
 def test_set_strategy_defaults_to_requiring_every_label():
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     with pytest.raises(ValueError, match="exactly one weight"):
         profile.set_mixed_strategy(P1, {"1": 1})
@@ -231,7 +267,7 @@ def test_set_strategy_defaults_to_requiring_every_label():
 
 @pytest.mark.parametrize("sparse", [False, True])
 def test_setitem_and_set_strategy_reject_unknown_strategy_label(sparse: bool):
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     with pytest.raises(ValueError, match="not a strategy label"):
         profile.set_mixed_strategy(P1, {"not-a-strategy": 1}, sparse=sparse)
@@ -240,7 +276,7 @@ def test_setitem_and_set_strategy_reject_unknown_strategy_label(sparse: bool):
 
 
 def test_setitem_empty_distribution_is_all_zero_error():
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     with pytest.raises(ValueError, match="zero"):
         profile[P1] = {}
@@ -248,7 +284,7 @@ def test_setitem_empty_distribution_is_all_zero_error():
 
 @pytest.mark.parametrize("sparse", [False, True])
 def test_setitem_and_set_strategy_reject_non_mapping(sparse: bool):
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     with pytest.raises(TypeError, match="Mapping"):
         profile.set_mixed_strategy(P1, [1, 0, 0, 0], sparse=sparse)
@@ -258,7 +294,7 @@ def test_setitem_and_set_strategy_reject_non_mapping(sparse: bool):
 
 @pytest.mark.parametrize("sparse", [False, True])
 def test_setitem_and_set_strategy_reject_uncoercible_weight(sparse: bool):
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     full_distribution = {"1": "abc", "2": 0, "3": 0, "4": 0}
     with pytest.raises(ValueError, match="convert"):
@@ -269,7 +305,7 @@ def test_setitem_and_set_strategy_reject_uncoercible_weight(sparse: bool):
 
 def test_setitem_sparse_rejects_negative_weight():
     """Negativity is checked even for weights given under a sparse distribution."""
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     with pytest.raises(ValueError, match="negative"):
         profile[P1] = {"1": -1}
@@ -278,7 +314,7 @@ def test_setitem_sparse_rejects_negative_weight():
 @pytest.mark.parametrize("sparse", [False, True])
 def test_indexing_rejects_non_string_player(sparse: bool):
     """MixedStrategyProfile's indexing accepts only str player labels."""
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     player = 42
     with pytest.raises(TypeError):
@@ -291,7 +327,7 @@ def test_indexing_rejects_non_string_player(sparse: bool):
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 def test_copy_mutating_copy_does_not_affect_original(rational_flag: bool):
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     original = game.mixed_strategy_profile(rational=rational_flag)
     original_before = dict(original[P1])
     copy = original.copy()
@@ -302,7 +338,7 @@ def test_copy_mutating_copy_does_not_affect_original(rational_flag: bool):
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 def test_copy_mutating_original_does_not_affect_copy(rational_flag: bool):
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     original = game.mixed_strategy_profile(rational=rational_flag)
     copy = original.copy()
     copy_before = dict(copy[P1])
@@ -317,23 +353,23 @@ def test_copy_mutating_original_does_not_affect_copy(rational_flag: bool):
         ##############################################################################
         # stripped-down poker efg
         # Player 1
-        (games.create_stripped_down_poker_efg(), "Alice", "1", 0.25, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "2", 0.25, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "3", 0.25, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "4", 0.25, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "1", "1/4", True),
-        (games.create_stripped_down_poker_efg(), "Alice", "2", "1/4", True),
-        (games.create_stripped_down_poker_efg(), "Alice", "3", "1/4", True),
-        (games.create_stripped_down_poker_efg(), "Alice", "4", "1/4", True),
+        (games.create_stripped_down_poker_efg(), "Professor", "1", 0.25, False),
+        (games.create_stripped_down_poker_efg(), "Professor", "2", 0.25, False),
+        (games.create_stripped_down_poker_efg(), "Professor", "3", 0.25, False),
+        (games.create_stripped_down_poker_efg(), "Professor", "4", 0.25, False),
+        (games.create_stripped_down_poker_efg(), "Professor", "1", "1/4", True),
+        (games.create_stripped_down_poker_efg(), "Professor", "2", "1/4", True),
+        (games.create_stripped_down_poker_efg(), "Professor", "3", "1/4", True),
+        (games.create_stripped_down_poker_efg(), "Professor", "4", "1/4", True),
         # Player 2
-        (games.create_stripped_down_poker_efg(), "Bob", "1", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Bob", "2", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Bob", "1", "1/2", True),
-        (games.create_stripped_down_poker_efg(), "Bob", "2", "1/2", True),
+        (games.create_stripped_down_poker_efg(), "Student", "1", 0.5, False),
+        (games.create_stripped_down_poker_efg(), "Student", "2", 0.5, False),
+        (games.create_stripped_down_poker_efg(), "Student", "1", "1/2", True),
+        (games.create_stripped_down_poker_efg(), "Student", "2", "1/2", True),
         ##############################################################################
         # coordination 4x4 nfg outcome version with strategy labels
-        (games.read_from_file("coordination_4x4_outcome.nfg"), P1, "1-1", "1/4", True),
-        (games.read_from_file("coordination_4x4_outcome.nfg"), P2, "2-1", "1/4", True),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), P1, "1-1", "1/4", True),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), P2, "2-1", "1/4", True),
     ],
 )
 def test_profile_indexing_by_player_and_strategy_label_reference(
@@ -349,16 +385,16 @@ def test_profile_indexing_by_player_and_strategy_label_reference(
     [
         ##############################################################################
         # stripped-down poker efg
-        (games.create_stripped_down_poker_efg(), "Bob", "11", True),
-        (games.create_stripped_down_poker_efg(), "Bob", "11", False),
-        (games.create_stripped_down_poker_efg(), "Alice", "99", True),
-        (games.create_stripped_down_poker_efg(), "Alice", "99", False),
-        (games.create_stripped_down_poker_efg(), "Bob", "99", True),
-        (games.create_stripped_down_poker_efg(), "Bob", "99", False),
+        (games.create_stripped_down_poker_efg(), "Student", "11", True),
+        (games.create_stripped_down_poker_efg(), "Student", "11", False),
+        (games.create_stripped_down_poker_efg(), "Professor", "99", True),
+        (games.create_stripped_down_poker_efg(), "Professor", "99", False),
+        (games.create_stripped_down_poker_efg(), "Student", "99", True),
+        (games.create_stripped_down_poker_efg(), "Student", "99", False),
         ##############################################################################
         # coordination 4x4 nfg outcome version with strategy labels
-        (games.read_from_file("coordination_4x4_outcome.nfg"), P1, "2-1", True),
-        (games.read_from_file("coordination_4x4_outcome.nfg"), P2, "1-1", True),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), P1, "2-1", True),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), P2, "1-1", True),
     ],
 )
 def test_profile_indexing_by_player_and_invalid_strategy_label(
@@ -378,8 +414,8 @@ def test_profile_indexing_by_player_and_invalid_strategy_label(
         (games.create_stripped_down_poker_efg(), "13", False),
         ##############################################################################
         # coordination 4x4 nfg outcome version: a strategy label, not a player label
-        (games.read_from_file("coordination_4x4_outcome.nfg"), "1-1", True),
-        (games.read_from_file("coordination_4x4_outcome.nfg"), "1-1", False),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), "1-1", True),
+        (games.read_from_file("profiles/coordination_4x4_outcomes.nfg"), "1-1", False),
     ],
 )
 def test_profile_indexing_by_invalid_player_label(
@@ -397,30 +433,40 @@ def test_profile_indexing_by_invalid_player_label(
     [
         ############################################################################
         # mixed behav efg
-        (games.read_from_file("mixed_behavior_game.efg"), P1, [0.5, 0.5], False),
-        (games.read_from_file("mixed_behavior_game.efg"), P2, [0.5, 0.5], False),
-        (games.read_from_file("mixed_behavior_game.efg"), P3, [0.5, 0.5], False),
-        (games.read_from_file("mixed_behavior_game.efg"), P1, ["1/2", "1/2"], True),
-        (games.read_from_file("mixed_behavior_game.efg"), P2, ["1/2", "1/2"], True),
-        (games.read_from_file("mixed_behavior_game.efg"), P3, ["1/2", "1/2"], True),
+        (games.read_from_file("profiles/three_player_reference.efg"), P1, [0.5, 0.5], False),
+        (games.read_from_file("profiles/three_player_reference.efg"), P2, [0.5, 0.5], False),
+        (games.read_from_file("profiles/three_player_reference.efg"), P3, [0.5, 0.5], False),
+        (games.read_from_file("profiles/three_player_reference.efg"), P1, ["1/2", "1/2"], True),
+        (games.read_from_file("profiles/three_player_reference.efg"), P2, ["1/2", "1/2"], True),
+        (games.read_from_file("profiles/three_player_reference.efg"), P3, ["1/2", "1/2"], True),
         ############################################################################
         # stripped-down poker efg
-        (games.create_stripped_down_poker_efg(), "Alice", [0.25, 0.25, 0.25, 0.25], False),
-        (games.create_stripped_down_poker_efg(), "Bob", [0.5, 0.5], False),
-        (games.create_stripped_down_poker_efg(), "Alice", ["1/4", "1/4", "1/4", "1/4"], True),
-        (games.create_stripped_down_poker_efg(), "Bob", ["1/2", "1/2"], True),
+        (games.create_stripped_down_poker_efg(), "Professor", [0.25, 0.25, 0.25, 0.25], False),
+        (games.create_stripped_down_poker_efg(), "Student", [0.5, 0.5], False),
+        (games.create_stripped_down_poker_efg(), "Professor", ["1/4", "1/4", "1/4", "1/4"], True),
+        (games.create_stripped_down_poker_efg(), "Student", ["1/2", "1/2"], True),
         ############################################################################
         # coordination 4x4 nfg
-        (games.read_from_file("coordination_4x4_payoff.nfg"), P1, [0.25, 0.25, 0.25, 0.25], False),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), P2, [0.25, 0.25, 0.25, 0.25], False),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
+            P1,
+            [0.25, 0.25, 0.25, 0.25],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/coordination_4x4.nfg"),
+            P2,
+            [0.25, 0.25, 0.25, 0.25],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             P1,
             ["1/4", "1/4", "1/4", "1/4"],
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             P2,
             ["1/4", "1/4", "1/4", "1/4"],
             True,
@@ -440,10 +486,10 @@ def test_profile_indexing_by_player_label_reference(
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
-        (games.read_from_file("cent3.efg"), False),
-        (games.read_from_file("cent3.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
+        (gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"), False),
+        (gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"), True),
     ],
 )
 def test_as_behavior_roundtrip(game: gbt.Game, rational_flag: bool):
@@ -455,10 +501,10 @@ def test_as_behavior_roundtrip(game: gbt.Game, rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
-        (games.read_from_file("cent3.efg"), False),
-        (games.read_from_file("cent3.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
+        (gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"), False),
+        (gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"), True),
     ],
 )
 def test_as_behavior_requires_normalized(game: gbt.Game, rational_flag: bool):
@@ -477,10 +523,10 @@ def test_as_behavior_requires_normalized(game: gbt.Game, rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), False),
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), True),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), False),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), True),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), False),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), True),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), False),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), True),
     ],
 )
 def test_as_behavior_error(game: gbt.Game, rational_flag: bool):
@@ -490,13 +536,13 @@ def test_as_behavior_error(game: gbt.Game, rational_flag: bool):
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 def test_as_float_returns_double(rational_flag: bool):
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     result = game.mixed_strategy_profile(rational=rational_flag).as_float()
     assert isinstance(result, gbt.MixedStrategyProfileDouble)
 
 
 def test_as_float_converts_rational_probabilities():
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile(rational=True)
     profile[P1] = {"1": "1/3", "2": "2/3", "3": 0, "4": 0}
     result = profile.as_float()
@@ -506,7 +552,7 @@ def test_as_float_converts_rational_probabilities():
 
 
 def test_as_float_is_independent_copy():
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile(rational=False)
     result = profile.as_float()
     assert result == profile
@@ -519,44 +565,44 @@ def test_as_float_is_independent_copy():
     [
         ###############################################################################
         # zero matrix nfg
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), None, False, (0, 0)),
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), None, True, (0, 0)),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), None, False, (0, 0)),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), None, True, (0, 0)),
         ###############################################################################
         # 4x4 coordination nfg
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, False, (0.25, 0.25)),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, True, ("1/4", "1/4")),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, False, (0.25, 0.25)),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, True, ("1/4", "1/4")),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/3", "1/3", "1/3", 0], ["1/3", "1/3", "1/3", 0]],
             True,
             ("1/3", "1/3"),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/3", "1/3", 0, "1/3"], ["1/3", "1/3", "1/3", 0]],
             True,
             ("2/9", "2/9"),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [1, 0, 0, 0]],
             False,
             (1, 1),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [1, 0, 0, 0]],
             True,
             (1, 1),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [0, 1, 0, 0]],
             False,
             (0, 0),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [0, 1, 0, 0]],
             True,
             (0, 0),
@@ -564,25 +610,25 @@ def test_as_float_is_independent_copy():
         ###############################################################################
         # 2x2x2 nfg
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             True,
             ("4/8", "16/8", "4/8"),
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             True,
             (0, 0, 0),
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [1, 0], [1, 0]],
             True,
             (1, 2, -1),
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [["1/2", "1/2"], [1, 0], [1, 0]],
             True,
             ("1/2", 1, "-1/2"),
@@ -606,8 +652,13 @@ def test_as_float_is_independent_copy():
         ),
         ###############################################################################
         # mixed behavior efg (3 players)
-        (games.read_from_file("mixed_behavior_game.efg"), None, False, (3.0, 3.0, 3.25)),
-        (games.read_from_file("mixed_behavior_game.efg"), None, True, (3, 3, "13/4")),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            None,
+            False,
+            (3.0, 3.0, 3.25),
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), None, True, (3, 3, "13/4")),
     ],
 )
 def test_payoffs_reference(
@@ -624,30 +675,30 @@ def test_payoffs_reference(
     [
         ###############################################################################
         # zero matrix nfg
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), None, False, ([0, 0], [0, 0])),
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), None, True, ([0, 0], [0, 0])),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), None, False, ([0, 0], [0, 0])),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), None, True, ([0, 0], [0, 0])),
         ###############################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             None,
             False,
             ([0.25, 0.25, 0.25, 0.25], [0.25, 0.25, 0.25, 0.25]),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             None,
             True,
             ([0.25, 0.25, 0.25, 0.25], [0.25, 0.25, 0.25, 0.25]),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1", "0", "0", "0"], ["1", "0", "0", "0"]],
             True,
             (["1", "0", "0", "0"], ["1", "0", "0", "0"]),
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["3/7", "0", "0", "4/7"], ["1/3", "1/3", "1/3", "0"]],
             True,
             (["1/3", "1/3", "1/3", "0"], ["3/7", "0", "0", "4/7"]),
@@ -655,13 +706,13 @@ def test_payoffs_reference(
         ###############################################################################
         # 2x2x2 nfg
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             True,
             (["1/2", "1/2"], [2, 2], ["1/2", "1/2"]),
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             True,
             ([0, 1], [0, 4], [0, 1]),
@@ -669,13 +720,13 @@ def test_payoffs_reference(
         ###############################################################################
         # coordination 4x4 nfg, outcome-mapped version
         (
-            games.read_from_file("coordination_4x4_outcome.nfg"),
+            games.read_from_file("profiles/coordination_4x4_outcomes.nfg"),
             None,
             False,
             ([0.25, 0.25, 0.25, 0.25], [0.25, 0.25, 0.25, 0.25]),
         ),
         (
-            games.read_from_file("coordination_4x4_outcome.nfg"),
+            games.read_from_file("profiles/coordination_4x4_outcomes.nfg"),
             None,
             True,
             (["1/4", "1/4", "1/4", "1/4"], ["1/4", "1/4", "1/4", "1/4"]),
@@ -710,28 +761,28 @@ def test_strategy_value_reference(
         ##############################################################################
         # Zero matrix nfg, all liap_values are zero
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [["3/4", "1/4"], ["2/5", "3/5"]],
             0,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [["1/2", "1/2"], ["1/2", "1/2"]],
             0,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [[1, 0], [1, 0]],
             0,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [[1 / 4, 3 / 4], [2 / 5, 3 / 5]],
             0,
             TOL,
@@ -739,45 +790,45 @@ def test_strategy_value_reference(
         ),
         ##############################################################################
         # 4x4 coordination nfg
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, 0, ZERO, True),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, 0, TOL, False),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, 0, ZERO, True),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, 0, TOL, False),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [1, 0, 0, 0]],
             0,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [1, 0, 0, 0]],
             0,
             TOL,
             False,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/3", "1/2", "1/12", "1/12"], ["3/8", "1/8", "1/4", "1/4"]],
             "245/2304",
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 3, 1 / 2, 1 / 12, 1 / 12], [3 / 8, 1 / 8, 1 / 4, 1 / 4]],
             245 / 2304,
             TOL,
             False,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/3", 0, 0, "2/3"], [1, 0, 0, 0]],
             "5/9",
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 3, 0, 0, 2 / 3], [1, 0, 0, 0]],
             5 / 9,
             TOL,
@@ -786,14 +837,14 @@ def test_strategy_value_reference(
         ##############################################################################
         # El Farol bar game efg
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [["1/2", "1/2"], ["1/2", "1/2"], ["1/2", "1/2"], ["1/2", "1/2"], ["1/2", "1/2"]],
             0,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [[1, 0], [1, 0], [0, 1], [0, 1], [0, 1]],
             0,
             ZERO,
@@ -803,35 +854,35 @@ def test_strategy_value_reference(
         # # 2x2x2 nfg with 2 pure and 1 mixed eq
         # Pure non-Nash eq:
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             18,
             ZERO,
             True,
         ),  # 4^2+1+1
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [0, 1], [0, 1]],
             18,
             ZERO,
             True,
         ),  # 4^2+1+1
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [0, 1], [0, 1]],
             9,
             ZERO,
             True,
         ),  # 3^2
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [1, 0], [1, 0]],
             9,
             ZERO,
             True,
         ),  # 3^2
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [0, 1], [0, 1]],
             9,
             ZERO,
@@ -839,21 +890,21 @@ def test_strategy_value_reference(
         ),  # 3^2
         # Non-pure non-Nash eq:
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [["1/2", "1/2"], [1, 0], [1, 0]],
             "33/4",
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], ["1/2", "1/2"], [1, 0]],
             4,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], ["1/2", "1/2"]],
             "33/4",
             ZERO,
@@ -861,21 +912,21 @@ def test_strategy_value_reference(
         ),
         # Nash eq:
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [0, 1], [1, 0]],
             0,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [1, 0], [0, 1]],
             0,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             0,
             ZERO,
@@ -901,28 +952,28 @@ def test_liap_value_reference(
         ##############################################################################
         # Zero matrix nfg, all liap_values are zero
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [["3/4", "1/4"], ["2/5", "3/5"]],
             [0] * 2,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [["1/2", "1/2"], ["1/2", "1/2"]],
             [0] * 2,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [[1, 0], [1, 0]],
             [0] * 2,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [[1 / 4, 3 / 4], [2 / 5, 3 / 5]],
             [0] * 2,
             TOL,
@@ -930,45 +981,45 @@ def test_liap_value_reference(
         ),
         ##############################################################################
         # 4x4 coordination nfg
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, [0] * 2, ZERO, True),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, [0] * 2, TOL, False),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, [0] * 2, ZERO, True),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, [0] * 2, TOL, False),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [1, 0, 0, 0]],
             [0] * 2,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1, 0, 0, 0], [1, 0, 0, 0]],
             [0] * 2,
             TOL,
             False,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/3", "1/2", "1/12", "1/12"], ["3/8", "1/8", "1/4", "1/4"]],
             ["7/48", "13/48"],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 3, 1 / 2, 1 / 12, 1 / 12], [3 / 8, 1 / 8, 1 / 4, 1 / 4]],
             [7 / 48, 13 / 48],
             TOL,
             False,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/3", 0, 0, "2/3"], [1, 0, 0, 0]],
             ["2/3", "1/3"],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 3, 0, 0, 2 / 3], [1, 0, 0, 0]],
             [2 / 3, 1 / 3],
             TOL,
@@ -977,14 +1028,14 @@ def test_liap_value_reference(
         ##############################################################################
         # El Farol bar game efg
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [["1/2", "1/2"], ["1/2", "1/2"], ["1/2", "1/2"], ["1/2", "1/2"], ["1/2", "1/2"]],
             [0] * 5,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [[1, 0], [1, 0], [0, 1], [0, 1], [0, 1]],
             [0] * 5,
             ZERO,
@@ -994,42 +1045,42 @@ def test_liap_value_reference(
         # 2x2x2 nfg with 2 pure and 1 mixed eq
         # Pure non-Nash
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             [1, 4, 1],
             ZERO,
             True,
         ),  # 111
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [0, 1], [0, 1]],
             [1, 4, 1],
             ZERO,
             True,
         ),  # 000
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [0, 1], [0, 1]],
             [0, 0, 3],
             ZERO,
             True,
         ),  # 100
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [1, 0], [1, 0]],
             [0, 0, 3],
             ZERO,
             True,
         ),  # 011
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [0, 1], [1, 0]],
             [3, 0, 0],
             ZERO,
             True,
         ),  # 001
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [0, 1]],
             [3, 0, 0],
             ZERO,
@@ -1037,21 +1088,21 @@ def test_liap_value_reference(
         ),  # 110
         # Mixed non-Nash
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [["1/2", "1/2"], [1, 0], [1, 0]],
             ["1/2", 2, 2],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], ["1/2", "1/2"], [1, 0]],
             [0, 2, 0],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], ["1/2", "1/2"]],
             [2, 2, "1/2"],
             ZERO,
@@ -1059,21 +1110,21 @@ def test_liap_value_reference(
         ),
         # Nash eq:
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [0, 1], [1, 0]],
             [0] * 3,
             ZERO,
             True,
         ),  # 101
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[0, 1], [1, 0], [0, 1]],
             [0] * 3,
             ZERO,
             True,
         ),  # 010
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             [0] * 3,
             ZERO,
@@ -1102,24 +1153,24 @@ def test_player_regret_max_regret_reference(
     [
         #################################################################################
         # 4x4 coordination nfg
-        (games.read_from_file("coordination_4x4_payoff.nfg"), False),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), True),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), False),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), True),
         #################################################################################
         # Zero matrix nfg
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), False),
-        (games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"), True),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), False),
+        (games.read_from_file("profiles/zero_payoffs_2x2.nfg"), True),
         #################################################################################
         # El Farol bar game efg
-        (games.read_from_file("el_farol_bar.efg"), False),
-        (games.read_from_file("el_farol_bar.efg"), True),
+        (games.read_from_file("profiles/el_farol_bar.efg"), False),
+        (games.read_from_file("profiles/el_farol_bar.efg"), True),
         #################################################################################
         # Centipede with chance efg
-        (games.read_from_file("cent3.efg"), False),
-        (games.read_from_file("cent3.efg"), True),
+        (gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"), False),
+        (gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"), True),
         #################################################################################
         # 2x2x2 nfg
-        (games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"), False),
-        (games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"), True),
+        (games.read_from_file("profiles/local_max_cut_2x2x2.nfg"), False),
+        (games.read_from_file("profiles/local_max_cut_2x2x2.nfg"), True),
     ],
 )
 def test_strategy_regret_consistency(game: gbt.Game, rational_flag: bool):
@@ -1146,13 +1197,13 @@ def test_strategy_regret_consistency(game: gbt.Game, rational_flag: bool):
         #################################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/5", "2/5", "0/5", "2/5"], ["3/8", "1/4", "3/8", "0/4"]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 3, 1 / 3, 0 / 3, 1 / 3], [1 / 4, 1 / 4, 3 / 8, 1 / 8]],
             TOL,
             False,
@@ -1160,13 +1211,13 @@ def test_strategy_regret_consistency(game: gbt.Game, rational_flag: bool):
         #################################################################################
         # Centipede with chance efg
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [["1/3", "1/3", "1/3", "0/1"], ["1/10", "3/5", "3/10", 0]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [[1 / 3, 1 / 3, 1 / 3, 0], [0.10, 3 / 5, 0.3, 0]],
             TOL,
             False,
@@ -1174,13 +1225,13 @@ def test_strategy_regret_consistency(game: gbt.Game, rational_flag: bool):
         #################################################################################
         # El Farol bar game efg
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [[1, 0], ["1/2", "1/2"], ["1/3", "2/3"], ["1/5", "4/5"], ["1/8", "7/8"]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [[1, 0], [1 / 2, 1 / 2], [1 / 3, 2 / 3], [1 / 5, 4 / 5], [1 / 8, 7 / 8]],
             TOL,
             False,
@@ -1188,25 +1239,25 @@ def test_strategy_regret_consistency(game: gbt.Game, rational_flag: bool):
         #################################################################################
         # 2x2x2 nfg with 2 pure and 1 mixed eq
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             TOL,
             False,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             TOL,
             False,
@@ -1242,13 +1293,13 @@ def test_liap_value_consistency(
         #################################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/5", "2/5", "0/5", "2/5"], ["3/8", "1/4", "3/8", "0/4"]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 3, 1 / 3, 0 / 3, 1 / 3], [1 / 4, 1 / 4, 3 / 8, 1 / 8]],
             TOL,
             False,
@@ -1256,13 +1307,13 @@ def test_liap_value_consistency(
         #################################################################################
         # Centipede with chance efg
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [["1/3", "1/3", "1/3", "0/1"], ["1/10", "3/5", "3/10", 0]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [[1 / 3, 1 / 3, 1 / 3, 0], [0.10, 3 / 5, 0.3, 0]],
             TOL,
             False,
@@ -1270,13 +1321,13 @@ def test_liap_value_consistency(
         #################################################################################
         # El Farol bar game efg
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [[1, 0], ["1/2", "1/2"], ["1/3", "2/3"], ["1/5", "4/5"], ["1/8", "7/8"]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [[1, 0], [1 / 2, 1 / 2], [1 / 3, 2 / 3], [1 / 5, 4 / 5], [1 / 8, 7 / 8]],
             TOL,
             False,
@@ -1284,25 +1335,25 @@ def test_liap_value_consistency(
         #################################################################################
         # 2x2x2 nfg with 2 pure and 1 mixed eq
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             None,
             TOL,
             False,
         ),
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [[1, 0], [1, 0], [1, 0]],
             TOL,
             False,
@@ -1334,7 +1385,7 @@ def test_player_regret_max_regret_consistency(
         #################################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/5", "2/5", "0/5", "2/5"], ["3/8", "1/4", "3/8", "0/4"]],
             [["1/5", "2/5", "0/5", "2/5"], ["1/4", "3/8", "0/4", "3/8"]],
             gbt.Rational("3/5"),
@@ -1342,7 +1393,7 @@ def test_player_regret_max_regret_consistency(
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 5, 2 / 5, 0 / 5, 2 / 5], [3 / 8, 1 / 4, 3 / 8, 0 / 4]],
             [[1 / 5, 2 / 5, 0 / 5, 2 / 5], [1 / 4, 3 / 8, 0 / 4, 3 / 8]],
             3 / 5,
@@ -1352,7 +1403,7 @@ def test_player_regret_max_regret_consistency(
         #################################################################################
         # Zero matrix nfg
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [["1/4", "3/4"], ["3/5", "2/5"]],
             [["1/2", "1/2"], ["3/5", "2/5"]],
             gbt.Rational("5/6"),
@@ -1362,7 +1413,7 @@ def test_player_regret_max_regret_consistency(
         #################################################################################
         # Centipede game with chance
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [["1/3", "1/3", "1/3", "0/1"], ["1/10", "3/5", "3/10", "0/1"]],
             [["1/3", "1/3", "1/3", "0/1"], ["1/5", "2/5", "1/5", "1/5"]],
             gbt.Rational("1/12"),
@@ -1370,7 +1421,7 @@ def test_player_regret_max_regret_consistency(
             True,
         ),
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [[1 / 3, 1 / 3, 1 / 3, 0 / 1], [1 / 10, 3 / 5, 3 / 10, 0 / 1]],
             [[1 / 3, 1 / 3, 1 / 3, 0 / 1], [1 / 5, 2 / 5, 1 / 5, 1 / 5]],
             1 / 12,
@@ -1390,7 +1441,7 @@ def test_player_regret_max_regret_consistency(
         #################################################################################
         # El Farol bar game
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [["4/9", "5/9"], ["1/3", "2/3"], ["1/2", "1/2"], ["11/12", "1/12"], ["1/2", "1/2"]],
             [["4/9", "5/9"], ["1/3", "2/3"], ["1/2", "1/2"], ["1/12", "11/12"], ["1/2", "1/2"]],
             gbt.Rational("1/2"),
@@ -1440,13 +1491,13 @@ def test_linearity_payoff_property(
         #################################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/5", "2/5", "0/5", "2/5"], ["1/4", "3/8", "0/4", "3/8"]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[0.2, 0.4, 0, 0.4], [1 / 4, 3 / 8, 0, 3 / 8]],
             TOL,
             False,
@@ -1460,7 +1511,7 @@ def test_linearity_payoff_property(
         #################################################################################
         # Zero matrix nfg
         (
-            games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg"),
+            games.read_from_file("profiles/zero_payoffs_2x2.nfg"),
             [["4/5", "1/5"], ["4/7", "3/7"]],
             ZERO,
             True,
@@ -1468,13 +1519,13 @@ def test_linearity_payoff_property(
         #################################################################################
         # Centipede game with chance
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [["1/5", "2/5", "1/5", "1/5"], ["1/10", "3/5", "3/10", "0/1"]],
             ZERO,
             True,
         ),
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [[1 / 3, 1 / 3, 1 / 3, 0 / 1], [1 / 10, 3 / 5, 3 / 10, 0 / 1]],
             TOL,
             False,
@@ -1496,7 +1547,7 @@ def test_linearity_payoff_property(
         #################################################################################
         # El Farol bar game
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             [["4/9", "5/9"], ["1/3", "2/3"], ["0/1", "1/1"], ["11/12", "1/12"], ["1/3", "2/3"]],
             ZERO,
             True,
@@ -1529,8 +1580,8 @@ def test_payoff_and_strategy_value_consistency(
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("coordination_4x4_payoff.nfg"), False),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), True),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), False),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
     ],
@@ -1550,7 +1601,7 @@ def test_len_matches_iter_count(game: gbt.Game, rational_flag: bool):
 
 def test_mixed_strategy_equality():
     # both players are uniform over 4 strategies: numerically identical, but distinct players
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile()
     p1_strategy = profile[P1]
     p2_strategy = profile[P2]
@@ -1565,8 +1616,8 @@ def test_mixed_strategy_equality():
 @pytest.mark.parametrize(
     "game,profile_data,rational_flag",
     [
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, False),
-        (games.read_from_file("coordination_4x4_payoff.nfg"), None, True),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, False),
+        (games.read_from_file("profiles/coordination_4x4.nfg"), None, True),
         (games.create_stripped_down_poker_efg(), None, False),
         (games.create_stripped_down_poker_efg(), None, True),
     ],
@@ -1619,7 +1670,7 @@ def test_vectorized_quantities_consistency(game: gbt.Game, profile_data, rationa
 
 def test_repr_and_repr_latex_smoke():
     """Smoke test against silent formatting regressions, not a public API guarantee."""
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile(rational=True)
 
     assert repr(profile) == (
@@ -1662,7 +1713,7 @@ def test_repr_and_repr_latex_smoke():
         #################################################################################
         # 4x4 coordination nfg
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [["1/1111", "10/1111", "100/1111", "1000/1111"], ["1/4", "1/8", "3/8", "1/4"]],
             [["1/1111", "10/1111", "99/1111", "1001/1111"], ["1/4", "1/8", "3/8", "1/4"]],
             "1/2",
@@ -1670,7 +1721,7 @@ def test_repr_and_repr_latex_smoke():
             ZERO,
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             [[1 / 1111, 10 / 1111, 100 / 1111, 1000 / 1111], [1 / 4, 1 / 8, 3 / 8, 1 / 4]],
             [[1 / 1111, 10 / 1111, 99 / 1111, 1001 / 1111], [1 / 4, 1 / 8, 3 / 8, 1 / 4]],
             1 / 2,
@@ -1680,7 +1731,7 @@ def test_repr_and_repr_latex_smoke():
         #################################################################################
         # centipede game with chance
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [["1/3", "1/3", "1/3", "0"], ["1/10", "3/5", "3/10", "0"]],
             [["1/3", "1/3", "1/3", "0"], ["1/10", "3/5", "3/10", "0"]],
             "82943/62500",
@@ -1688,7 +1739,7 @@ def test_repr_and_repr_latex_smoke():
             ZERO,
         ),
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [[1 / 3, 1 / 3, 1 / 3, 0], [1 / 10, 3 / 5, 3 / 10, 0]],
             [[1 / 3, 1 / 3, 1 / 3, 0], [1 / 10, 3 / 5, 3 / 10, 0]],
             82943 / 62500,
@@ -1794,7 +1845,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         #######################
         # 4x4 coordination nfg
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1803,7 +1854,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="payoffs_coord_doub",
         ),
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1813,7 +1864,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         ),
         # 2x2x2 nfg
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_doub,
             PROBS_2B_doub,
             False,
@@ -1822,7 +1873,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="payoffs_2x2x2_doub",
         ),
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_rat,
             PROBS_2B_rat,
             True,
@@ -1853,7 +1904,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         # regret (for strategies)
         # 4x4 coordination nfg
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1862,7 +1913,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="regret_coord_doub",
         ),
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1872,7 +1923,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         ),
         # 2x2x2 nfg
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_doub,
             PROBS_2B_doub,
             False,
@@ -1881,7 +1932,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="regret_2x2x2_doub",
         ),
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_rat,
             PROBS_2B_rat,
             True,
@@ -1912,7 +1963,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         # strategy_value (for strategies)
         # 4x4 coordination nfg
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1921,7 +1972,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="strat_value_coord_doub",
         ),
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1931,7 +1982,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         ),
         # 2x2x2 nfg
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_doub,
             PROBS_2B_doub,
             False,
@@ -1940,7 +1991,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="strat_value_2x2x2_doub",
         ),
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_rat,
             PROBS_2B_rat,
             True,
@@ -1971,7 +2022,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         # liap_value (of profile, hence [1] for objects_to_test, any singleton collection would do)
         # 4x4 coordination nfg
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1980,7 +2031,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="liap_value_coord_doub",
         ),
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1990,7 +2041,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         ),
         # 2x2x2 nfg
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_doub,
             PROBS_2B_doub,
             False,
@@ -1999,7 +2050,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="liap_value_2x2x2_doub",
         ),
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_rat,
             PROBS_2B_rat,
             True,
@@ -2030,7 +2081,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         # max_regret (of profile, hence [1] for objects_to_test, any singleton collection would do)
         # 4x4 coordination nfg
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -2039,7 +2090,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="max_regret_coord_doub",
         ),
         pytest.param(
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -2049,7 +2100,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
         ),
         # 2x2x2 nfg
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_doub,
             PROBS_2B_doub,
             False,
@@ -2058,7 +2109,7 @@ PROBS_2B_rat = ("1", "0", "1", "0", "1", "0")
             id="max_regret_2x2x2_doub",
         ),
         pytest.param(
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             PROBS_1B_rat,
             PROBS_2B_rat,
             True,

@@ -12,6 +12,8 @@ import pytest
 
 import pygambit as gbt
 
+from . import games
+
 
 @pytest.fixture(scope="module")
 def all_games():
@@ -632,3 +634,11 @@ def test_gamut_games_known_classes():
 
 def test_gamut_games_players_values():
     assert set(gbt.catalog.gamut_games()["Players"]) == {"2", "n"}
+
+
+@pytest.mark.parametrize("slug", games.catalog_extension_slugs())
+def test_catalog_extension_entry(slug, game_slugs):
+    """Each game in the test suite's extension to the catalog loads and is not yet in
+    the pinned catalog; once a release adds it, delete it from the extension."""
+    assert slug not in game_slugs, f"{slug} is in the pinned catalog; remove it from the extension"
+    assert isinstance(games.load_catalog(slug), gbt.Game)

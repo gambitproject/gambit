@@ -100,18 +100,18 @@ def test_from_dict():
 def test_get_players_returns_list_of_labels():
     game = games.create_stripped_down_poker_efg()
     players = game.get_players()
-    assert players == ["Alice", "Bob"]
+    assert players == ["Professor", "Student"]
     players.append("Carol")
-    assert game.get_players() == ["Alice", "Bob"]
+    assert game.get_players() == ["Professor", "Student"]
 
 
 @pytest.mark.parametrize(
     "game,class_name",
     [
-        (gbt.read_nfg("tests/test_games/2x2_bimatrix_all_zero_payoffs.nfg"), "StrategicGame"),
-        (gbt.read_efg("tests/test_games/2_player_chance.efg"), "ExtensiveGame"),
-        (gbt.read_agg("tests/test_games/2x2.agg"), "ActionGraphGame"),
-        (gbt.read_bagg("tests/test_games/2x2.bagg"), "BayesianActionGraphGame"),
+        (gbt.read_nfg("tests/test_games/profiles/zero_payoffs_2x2.nfg"), "StrategicGame"),
+        (gbt.read_efg("tests/test_games/chance/two_player_chance.efg"), "ExtensiveGame"),
+        (gbt.read_agg("tests/test_games/agg/2x2.agg"), "ActionGraphGame"),
+        (gbt.read_bagg("tests/test_games/bagg/2x2.bagg"), "BayesianActionGraphGame"),
     ],
 )
 def test_repr_names_concrete_class(game, class_name):

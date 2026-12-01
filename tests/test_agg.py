@@ -10,14 +10,14 @@ import pygambit as gbt
 from . import games
 
 AGG_BAGG_GAME_PATHS = [
-    "2x2.agg",
-    "2x2_small_payoffs.agg",
-    "2x2.bagg",
-    "Bayesian-Coffee-3-2-2-3.bagg",
+    "agg/2x2.agg",
+    "agg/2x2_small_payoffs.agg",
+    "bagg/2x2.bagg",
+    "bagg/bayesian_coffee_3_2_2_3.bagg",
 ]
 
 
-@pytest.mark.parametrize("game_path", ["2x2.agg", "2x2_small_payoffs.agg"])
+@pytest.mark.parametrize("game_path", ["agg/2x2.agg", "agg/2x2_small_payoffs.agg"])
 def test_agg_is_const_sum(game_path):
     game = games.read_from_file(game_path)
     assert not game.is_const_sum()
@@ -26,9 +26,9 @@ def test_agg_is_const_sum(game_path):
 @pytest.mark.parametrize(
     "game_path,exp_min,exp_max",
     [
-        ("2x2.agg", -10, 95),
-        ("2x2.bagg", -10, 95),
-        ("Bayesian-Coffee-3-2-2-3.bagg", 0, 99),
+        ("agg/2x2.agg", -10, 95),
+        ("bagg/2x2.bagg", -10, 95),
+        ("bagg/bayesian_coffee_3_2_2_3.bagg", 0, 99),
     ],
 )
 def test_agg_bagg_get_min_max_payoff(game_path, exp_min, exp_max):
@@ -37,7 +37,7 @@ def test_agg_bagg_get_min_max_payoff(game_path, exp_min, exp_max):
     assert game.get_max_payoff() == exp_max
 
 
-@pytest.mark.parametrize("game_path", ["2x2.agg", "2x2_small_payoffs.agg"])
+@pytest.mark.parametrize("game_path", ["agg/2x2.agg", "agg/2x2_small_payoffs.agg"])
 def test_agg_to_nfg(game_path):
     game = games.read_from_file(game_path)
     serialized_game = game.to_nfg()
@@ -74,7 +74,7 @@ def test_agg_bagg_missing_extensive_and_strategic_only_attrs(game_path, attr):
     assert not hasattr(game, attr)
 
 
-@pytest.mark.parametrize("game_path", ["2x2.bagg", "Bayesian-Coffee-3-2-2-3.bagg"])
+@pytest.mark.parametrize("game_path", ["bagg/2x2.bagg", "bagg/bayesian_coffee_3_2_2_3.bagg"])
 @pytest.mark.parametrize(
     "name,call", STRATEGIC_FORM_MEMBERS, ids=[n for n, _ in STRATEGIC_FORM_MEMBERS]
 )
@@ -85,7 +85,7 @@ def test_bagg_has_no_strategic_form_members(game_path, name, call):
         call(game)
 
 
-@pytest.mark.parametrize("game_path", ["2x2.bagg", "Bayesian-Coffee-3-2-2-3.bagg"])
+@pytest.mark.parametrize("game_path", ["bagg/2x2.bagg", "bagg/bayesian_coffee_3_2_2_3.bagg"])
 @pytest.mark.parametrize("name", ["get_min_payoff", "get_max_payoff"])
 def test_bagg_payoff_bounds_are_game_wide_only(game_path, name):
     game = games.read_from_file(game_path)
@@ -102,7 +102,7 @@ def test_agg_bagg_have_strategic_form_members_exactly_when_they_have_one(game_pa
         assert hasattr(type(game), name) == isinstance(game, gbt.ActionGraphGame)
 
 
-@pytest.mark.parametrize("game_path", ["2x2.bagg", "Bayesian-Coffee-3-2-2-3.bagg"])
+@pytest.mark.parametrize("game_path", ["bagg/2x2.bagg", "bagg/bayesian_coffee_3_2_2_3.bagg"])
 def test_bagg_every_player_has_perfect_recall(game_path):
     game = games.read_from_file(game_path)
     assert game.is_perfect_recall()
@@ -126,10 +126,10 @@ def test_agg_fraction_and_long_decimal_payoffs_parsed_exactly():
     Rationals (via Number, agg::AGG::exactPayoffs), not silently rounded through a bare
     `istream >> double` read.
 
-    2x2_fraction_payoffs.agg is 2x2.agg with two of its four payoffs replaced: 35 -> 1/3 and
-    95 -> 0.123456789012345.
+    agg/2x2_fraction_payoffs.agg is agg/2x2.agg with two of its four payoffs replaced:
+    35 -> 1/3 and 95 -> 0.123456789012345.
     """
-    game = games.read_from_file("2x2_fraction_payoffs.agg")
+    game = games.read_from_file("agg/2x2_fraction_payoffs.agg")
     assert game.get_max_payoff() == gbt.Rational(1, 3)
     assert game.get_min_payoff() == -10
     for player in game.get_players():
@@ -160,9 +160,9 @@ def test_bagg_fraction_type_distribution_parsed_exactly():
     (agg::BAGG::exactIndepTypeDist) and the exact weighted-sum payoff computation over them
     (agg::BAGG::getMixedPayoff<Rational>) agrees with the double engine on the same profile.
 
-    2x2_fraction_types.bagg: player 1 has two types (weights 1/3, 2/3), player 2 has one.
+    bagg/2x2_fraction_types.bagg: player 1 has two types (weights 1/3, 2/3), player 2 has one.
     """
-    game = games.read_from_file("2x2_fraction_types.bagg")
+    game = games.read_from_file("bagg/2x2_fraction_types.bagg")
     assert game.mixed_behavior_profile(rational=True).infoset_probs["1"] == {
         "1": gbt.Rational(1, 3), "2": gbt.Rational(2, 3)
     }
@@ -179,8 +179,8 @@ def test_bagg_fraction_type_distribution_parsed_exactly():
 @pytest.mark.parametrize(
     "game_path",
     [
-        "2x2.agg",
-        "2x2.bagg",
+        "agg/2x2.agg",
+        "bagg/2x2.bagg",
     ],
 )
 def test_agg_bagg_mixed_strategy_profile_rational_exact_payoff(game_path):
@@ -188,7 +188,7 @@ def test_agg_bagg_mixed_strategy_profile_rational_exact_payoff(game_path):
     algorithm (agg::AGG::getMixedPayoff et al.) is generic in its numeric type, so it also runs
     with Rational arithmetic throughout (agg::AGG::getMixedPayoff<Rational>), not just double.
 
-    2x2.agg has a known mixed equilibrium at (10/11, 1/11) for both players, with payoff
+    agg/2x2.agg has a known mixed equilibrium at (10/11, 1/11) for both players, with payoff
     exactly -5/11 to each -- computed here directly (not via a solver), confirming the exact
     engine reproduces it with zero regret.
     """
@@ -211,11 +211,11 @@ def test_agg_bagg_mixed_strategy_profile_rational_exact_payoff(game_path):
 
 def test_agg_rational_algorithms_find_exact_mixed_equilibrium():
     """lcp_solve(rational=True) and enummixed_solve(rational=True) find the (10/11, 1/11)
-    mixed equilibrium of 2x2.agg exactly.  A BAGG is rejected by both; see
+    mixed equilibrium of agg/2x2.agg exactly.  A BAGG is rejected by both; see
     test_bagg_solvers.py. See test_nash.py::test_lcp_strategy_double_12 for the
     equivalent full-precision check via the standard solver-test harness.
     """
-    game = games.read_from_file("2x2.agg")
+    game = games.read_from_file("agg/2x2.agg")
     results = [
         gbt.nash.lcp_solve(game, rational=True, use_strategic=True),
         gbt.nash.enummixed_solve(game, rational=True),
@@ -255,7 +255,7 @@ def _assert_exact_pure_payoffs_match_double(game, contingencies):
             assert float(exact.payoffs[player]) == pytest.approx(dbl.payoffs[player])
 
 
-@pytest.mark.parametrize("game_path", ["2x2.bagg", "2x2_fraction_types.bagg"])
+@pytest.mark.parametrize("game_path", ["bagg/2x2.bagg", "bagg/2x2_fraction_types.bagg"])
 def test_bagg_pure_strategy_payoff_matches_degenerate_mixed_profile(game_path):
     """The exact payoff of every pure behavior profile (agg::BAGG::getMixedPayoff<Rational>
     at a degenerate profile) agrees with the double engine on the same profile, and the
@@ -276,7 +276,7 @@ def test_bagg_pure_strategy_payoff_with_multiple_players_and_types():
     with several players each holding several types, to exercise the exact payoff's
     handling of more than one other player's type distribution at once.
     """
-    game = games.read_from_file("Bayesian-Coffee-3-2-2-3.bagg")
+    game = games.read_from_file("bagg/bayesian_coffee_3_2_2_3.bagg")
     slots = [(p, t) for p in game.get_players() for t in game.get_infosets(p)]
     sizes = [len(game.mixed_behavior_profile()[p, t]) for p, t in slots]
     choices = [

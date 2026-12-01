@@ -31,22 +31,22 @@ def test_game_behav_profile_error():
 
 
 def test_game_is_const_sum():
-    game = games.read_from_file("const_sum_game.nfg")
+    game = games.read_from_file("equilibria/const_sum_2x2.nfg")
     assert game.is_const_sum()
 
 
 def test_game_is_not_const_sum():
-    game = games.read_from_file("non_const_sum_game.nfg")
+    game = gbt.catalog.load("journals/aer/seltenchmura2008/game10")
     assert not game.is_const_sum()
 
 
 def test_game_get_min_payoff():
-    game = games.read_from_file("mixed_strategy.nfg")
+    game = gbt.catalog.load("journals/ijgt/selten1975/fig2")
     assert game.get_min_payoff() == 0
 
 
 def test_game_get_max_payoff():
-    game = games.read_from_file("mixed_strategy.nfg")
+    game = gbt.catalog.load("journals/ijgt/selten1975/fig2")
     assert game.get_max_payoff() == 3
 
 

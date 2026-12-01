@@ -12,13 +12,13 @@ from . import games
 def test_get_outcome():
     """A tree game's `get_outcome` resolves a `Selector` to a single node and
     returns the label of the outcome attached there, or `None` if it has none."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     assert game.get_outcome(gbt.H.path("U1", "D2", "U3")) == "Outcome 1"
     assert game.get_outcome(gbt.H.path()) is None
 
 
 def test_get_outcome_requires_selector():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(TypeError):
         game.get_outcome(())
     with pytest.raises(TypeError):
@@ -26,7 +26,7 @@ def test_get_outcome_requires_selector():
 
 
 def test_get_outcome_requires_single_match():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.get_outcome(gbt.H.path(...))
     with pytest.raises(ValueError):
@@ -36,14 +36,14 @@ def test_get_outcome_requires_single_match():
 def test_get_actions():
     """A personal or chance node's actions, in order; a terminal node has none --
     a node is terminal exactly when this is empty."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     assert game.get_actions(gbt.H.path()) == ["U1", "D1"]
     assert game.get_actions(gbt.H.path("U1")) == ["U2", "D2"]
     assert game.get_actions(gbt.H.path("U1", "D2", "U3")) == []
 
 
 def test_get_actions_requires_selector():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(TypeError):
         game.get_actions(())
     with pytest.raises(TypeError):
@@ -51,7 +51,7 @@ def test_get_actions_requires_selector():
 
 
 def test_get_actions_requires_single_match():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.get_actions(gbt.H.path(...))
     with pytest.raises(ValueError):
@@ -62,7 +62,7 @@ def test_get_action_probs():
     """A chance node's action probabilities, keyed by label; empty for a
     personal node or a terminal node -- a node currently belongs to a chance
     event exactly when this is nonempty."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     assert game.get_action_probs(gbt.H.path()) == {
         "King": gbt.Rational(1, 2), "Queen": gbt.Rational(1, 2)
     }
@@ -71,7 +71,7 @@ def test_get_action_probs():
 
 
 def test_get_action_probs_requires_selector():
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(TypeError):
         game.get_action_probs(())
     with pytest.raises(TypeError):
@@ -79,7 +79,7 @@ def test_get_action_probs_requires_selector():
 
 
 def test_get_action_probs_requires_single_match():
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(ValueError):
         game.get_action_probs(gbt.H.path(...))
     with pytest.raises(ValueError):
@@ -90,7 +90,7 @@ def test_get_members():
     """The Histories of the nodes sharing a node's current information set or
     event, including a shared infoset across the members of different chance
     outcomes; empty for a terminal node."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     assert [h.actions for h in game.get_members(gbt.H.path())] == [()]
     assert [h.actions for h in game.get_members(gbt.H.path("King", "Bet"))] == [
         ("King", "Bet"), ("Queen", "Bet")
@@ -99,7 +99,7 @@ def test_get_members():
 
 
 def test_get_members_requires_selector():
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(TypeError):
         game.get_members(())
     with pytest.raises(TypeError):
@@ -107,7 +107,7 @@ def test_get_members_requires_selector():
 
 
 def test_get_members_requires_single_match():
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(ValueError):
         game.get_members(gbt.H.path(...))
     with pytest.raises(ValueError):
@@ -116,19 +116,19 @@ def test_get_members_requires_single_match():
 
 def test_get_player():
     """A personal node's player; a terminal node has none."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     assert game.get_player(gbt.H.path()) == "Player 1"
     assert game.get_player(gbt.H.path("U1", "D2", "U3")) is None
 
 
 def test_get_player_resolves_chance():
     """At a chance node, the player label is the chance player's."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     assert game.get_player(gbt.H.path()) == "Chance"
 
 
 def test_get_player_requires_selector():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(TypeError):
         game.get_player(())
     with pytest.raises(TypeError):
@@ -136,7 +136,7 @@ def test_get_player_requires_selector():
 
 
 def test_get_player_requires_single_match():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     with pytest.raises(ValueError):
         game.get_player(gbt.H.path(...))
     with pytest.raises(ValueError):
@@ -209,7 +209,9 @@ SUBGAME_ROOTS_CASES = [
     ),
     pytest.param(
         SubgameRootsTestCase(
-            factory=functools.partial(games.read_from_file, "binary_3_levels_generic_payoffs.efg"),
+            factory=functools.partial(
+                games.read_from_file, "reduced_strategic_form/binary_tree_3_levels.efg"
+            ),
             expected_paths=[[]]
         ),
         id="binary_3_levels_no_nontrivial_subgames"
@@ -218,7 +220,7 @@ SUBGAME_ROOTS_CASES = [
         SubgameRootsTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "subgame_roots_finder_small_subgames_and_overplapping_infosets.efg"),
+                "subgames/small_subgames_overlapping_infosets.efg"),
             expected_paths=[[], ["1"], ["2"], ["1", "2", "2"], ["2", "1", "2"],
                             ["1", "1", "1", "2", "2"], ["2", "2", "2"]]
         ),
@@ -228,7 +230,7 @@ SUBGAME_ROOTS_CASES = [
         SubgameRootsTestCase(
             factory=functools.partial(
                 games.read_from_file,
-                "subgame_roots_finder_overplapping_infosets_with_Nature.efg"),
+                "subgames/overlapping_infosets_with_chance.efg"),
             expected_paths=[[], ["1_2"], ["1_2", "1_3", "1_2"], ["1_3", "1_2"]]
         ),
         id="overlapping_infosets_inside_subgames_and_Nature_move"
@@ -238,28 +240,32 @@ SUBGAME_ROOTS_CASES = [
     # ------------------------------------------------------------------------
     pytest.param(
         SubgameRootsTestCase(
-            factory=functools.partial(games.read_from_file, "AM-subgames.efg"),
+            factory=functools.partial(games.read_from_file, "subgames/absent_minded.efg"),
             expected_paths=[[], ["2"], ["1", "1"], ["2", "1"]]
         ),
         id="Absent-minded-game-with-paths-intersecting-infoset-two-times"
     ),
     pytest.param(
         SubgameRootsTestCase(
-            factory=functools.partial(games.read_from_file, "noPR-action-AM-two-hops.efg"),
+            factory=functools.partial(games.read_from_file, "absent_mindedness/two_hops.efg"),
             expected_paths=[[], ["2", "1", "1"]]
         ),
         id="Absent-minded-game-with-paths-intersecting-infoset-three-times"
     ),
     pytest.param(
         SubgameRootsTestCase(
-            factory=functools.partial(games.read_from_file, "AM-unary-hops.efg"),
+            factory=functools.partial(
+                games.read_from_file, "subgames/absent_minded_unary_hops.efg"
+            ),
             expected_paths=[[], ["1", "1"], ["T", "1", "1", "1", "1", "1"]]
         ),
         id="Absent-minded-game-with-paths-intersecting-infoset-two-times"
     ),
     pytest.param(
         SubgameRootsTestCase(
-            factory=functools.partial(games.read_from_file, "AM-unary-branches.efg"),
+            factory=functools.partial(
+                games.read_from_file, "subgames/absent_minded_unary_branches.efg"
+            ),
             expected_paths=[[], ["1", "1", "1", "T"]]
         ),
         id="Absent-minded-game-with-paths-intersecting-infoset-two-times"
@@ -317,7 +323,7 @@ SUBGAME_STRUCTURE_CASES = [
     # ------------------------------------------------------------------------
     pytest.param(
         SubgameStructureTestCase(
-            factory=functools.partial(games.read_from_file, "subgame-8-roots.efg"),
+            factory=functools.partial(games.read_from_file, "subgames/eight_roots.efg"),
             roots=[
                 ("L", "L", "L", "L", "L"),
                 ("L", "L", "L", "L", "R"),
@@ -377,17 +383,17 @@ def test_minimal_subgame_for_each_infoset(test_case: SubgameStructureTestCase):
 @pytest.mark.parametrize("game_file, expected_unreachable_paths", [
     # Games without absent-mindedness, where all nodes are reachable
     (gbt.catalog.load("journals/geb/wichardt2008"), []),
-    ("subgames.efg", []),
+    ("subgames/minimal_subgames.efg", []),
 
     # An absent-minded driver game with an unreachable terminal node
     (
-        "AM-driver-one-infoset.efg",
-        [["T", "S"]]
+        gbt.catalog.load("journals/geb/gilboa1997/fig1"),
+        [["E", "B"]]
     ),
 
     # An absent-minded driver game with an unreachable subtree
     (
-        "AM-driver-subgame.efg",
+        "subgames/absent_minded_driver.efg",
         [["T", "S"], ["r", "T", "S"], ["l", "T", "S"]]
     ),
 ])
@@ -420,12 +426,24 @@ def test_get_strategy_unreachable(game_file: str, expected_unreachable_paths: li
         (gbt.catalog.load("journals/ijgt/selten1975/fig2"), "Player 1", "2", [], "L"),
         (gbt.catalog.load("journals/ijgt/selten1975/fig2"), "Player 2", "1", ["L"], "R"),
         (gbt.catalog.load("journals/ijgt/selten1975/fig2"), "Player 2", "2", ["L"], "L"),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 1", "1", [], "U1"),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 1", "2", [], "D1"),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 2", "1", ["U1"], "U2"),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 2", "2", ["U1"], "D2"),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 3", "1", ["U1", "U2"], "U3"),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 3", "2", ["U1", "U2"], "D3"),
+        (games.read_from_file("mutation/three_player_tree.efg"), "Player 1", "1", [], "U1"),
+        (games.read_from_file("mutation/three_player_tree.efg"), "Player 1", "2", [], "D1"),
+        (games.read_from_file("mutation/three_player_tree.efg"), "Player 2", "1", ["U1"], "U2"),
+        (games.read_from_file("mutation/three_player_tree.efg"), "Player 2", "2", ["U1"], "D2"),
+        (
+            games.read_from_file("mutation/three_player_tree.efg"),
+            "Player 3",
+            "1",
+            ["U1", "U2"],
+            "U3",
+        ),
+        (
+            games.read_from_file("mutation/three_player_tree.efg"),
+            "Player 3",
+            "2",
+            ["U1", "U2"],
+            "D3",
+        ),
     ],
 )
 def test_get_behavior_prescribed_action_defined(
@@ -443,12 +461,48 @@ def test_get_behavior_prescribed_action_defined(
     "game, player_label, strategy_label, infoset_label, infoset_path",
     [
         (gbt.catalog.load("journals/ijgt/selten1975/fig2"), "Player 1", "1", None, ["L", "L"]),
-        (games.read_from_file("cent3.efg"), "Player 1", "1", "(1,3)", None),
-        (games.read_from_file("cent3.efg"), "Player 1", "1", "(1,5)", None),
-        (games.read_from_file("cent3.efg"), "Player 1", "2", "(1,5)", None),
-        (games.read_from_file("cent3.efg"), "Player 2", "1", "(2,4)", None),
-        (games.read_from_file("cent3.efg"), "Player 2", "1", "(2,4)", None),
-        (games.read_from_file("cent3.efg"), "Player 2", "2", "(2,5)", None),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            "Player 1",
+            "1",
+            "(1,3)",
+            None,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            "Player 1",
+            "1",
+            "(1,5)",
+            None,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            "Player 1",
+            "2",
+            "(1,5)",
+            None,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            "Player 2",
+            "1",
+            "(2,4)",
+            None,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            "Player 2",
+            "1",
+            "(2,4)",
+            None,
+        ),
+        (
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
+            "Player 2",
+            "2",
+            "(2,5)",
+            None,
+        ),
     ],
 )
 def test_get_behavior_prescribed_action_undefined_returns_none(
@@ -474,9 +528,9 @@ def test_get_behavior_prescribed_action_undefined_returns_none(
         (gbt.catalog.load("journals/ijgt/selten1975/fig1"), "Player 2", []),
         (gbt.catalog.load("journals/ijgt/selten1975/fig2"), "Player 1", ["L"]),
         (gbt.catalog.load("journals/ijgt/selten1975/fig2"), "Player 2", []),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 1", ["U1"]),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 2", ["U1", "U2"]),
-        (games.read_from_file("basic_extensive_game.efg"), "Player 3", []),
+        (games.read_from_file("mutation/three_player_tree.efg"), "Player 1", ["U1"]),
+        (games.read_from_file("mutation/three_player_tree.efg"), "Player 2", ["U1", "U2"]),
+        (games.read_from_file("mutation/three_player_tree.efg"), "Player 3", []),
     ],
 )
 def test_get_behavior_raises_value_error_for_wrong_player(
@@ -496,12 +550,12 @@ def test_get_behavior_raises_value_error_for_wrong_player(
 @pytest.mark.parametrize(
     "game_obj",
     [
-        pytest.param(games.read_from_file("basic_extensive_game.efg")),
-        pytest.param(games.read_from_file("binary_3_levels_generic_payoffs.efg")),
-        pytest.param(games.read_from_file("cent3.efg")),
+        pytest.param(games.read_from_file("mutation/three_player_tree.efg")),
+        pytest.param(games.read_from_file("reduced_strategic_form/binary_tree_3_levels.efg")),
+        pytest.param(gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move")),
         pytest.param(gbt.catalog.load("journals/ijgt/selten1975/fig1")),
         pytest.param(gbt.catalog.load("journals/ijgt/selten1975/fig2")),
-        pytest.param(games.read_from_file("stripped_down_poker.efg")),
+        pytest.param(games.create_stripped_down_poker_efg()),
         pytest.param(gbt.ExtensiveGame()),
     ],
 )
@@ -521,7 +575,7 @@ def test_get_histories_after_iteration_order(game_obj: gbt.Game):
 def test_layout_tree():
     """`layout_tree` returns a `TreeLayout`, keyed by History, with one
     `TreeLayoutCoordinates` entry per node of the game."""
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     layout = gbt.layout_tree(game)
 
     assert len(layout) == len(game.get_histories(gbt.H.after()))

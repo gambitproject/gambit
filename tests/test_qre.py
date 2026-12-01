@@ -99,15 +99,15 @@ def _logit_strategy_path(game: gbt.Game, lam: float) -> tuple[np.ndarray, list[t
 @pytest.mark.parametrize(
     "game",
     [
-        pytest.param(games.create_stripped_down_poker_efg(), id="stripped_down_poker"),
+        pytest.param(games.create_stripped_down_poker_efg(), id="reiley2008_fig1"),
         pytest.param(games.create_stripped_down_poker_efg(nonterm_outcomes=True),
-                     id="stripped_down_poker_nonterm_outcomes"),
-        pytest.param(games.read_from_file("3_player_with_nonterm_outcomes.efg"),
-                     id="3_player_with_nonterm_outcomes"),
-        pytest.param(games.read_from_file("chance_in_middle_with_nonterm_outcomes.efg"),
-                     id="chance_in_middle_with_nonterm_outcomes"),
-        pytest.param(games.read_from_file("nature_leaves_generic.efg"),
-                     id="nature_leaves_generic"),
+                     id="reiley2008_fig1_nonterm_outcomes"),
+        pytest.param(games.read_from_file("equilibria/three_player_nonterm_outcomes.efg"),
+                     id="three_player_nonterm_outcomes"),
+        pytest.param(games.read_from_file("chance/chance_in_middle_nonterm_outcomes.efg"),
+                     id="chance_in_middle_nonterm_outcomes"),
+        pytest.param(games.read_from_file("chance/chance_last_generic.efg"),
+                     id="chance_last_generic"),
     ],
 )
 def test_logit_strategy_tree_matches_table_form(game: gbt.Game):
@@ -126,7 +126,7 @@ def test_logit_strategy_tree_matches_table_form(game: gbt.Game):
 def test_logit_solve_lambda_requires_perfect_recall(use_strategic: bool):
     """logit_solve_lambda() rejects a game with imperfect recall, raising the same exception
     as logit_solve_branch() does on that game."""
-    game = games.read_from_file("not_perfect_recall.efg")
+    game = gbt.catalog.load("journals/geb/gilboa1997/fig1")
     with pytest.raises(Exception, match="imperfect recall") as branch:
         gbt.qre.logit_solve_branch(game, use_strategic=use_strategic)
     with pytest.raises(Exception, match="imperfect recall") as at_lambda:
@@ -137,7 +137,7 @@ def test_logit_solve_lambda_requires_perfect_recall(use_strategic: bool):
 def test_logit_estimate_behavior_requires_perfect_recall():
     """logit_estimate() on a MixedBehaviorProfile rejects a game with imperfect recall, raising
     the same exception as logit_solve_branch() does on that game."""
-    game = games.read_from_file("not_perfect_recall.efg")
+    game = gbt.catalog.load("journals/geb/gilboa1997/fig1")
     with pytest.raises(Exception, match="imperfect recall") as branch:
         gbt.qre.logit_solve_branch(game)
     with pytest.raises(Exception, match="imperfect recall") as estimate:
@@ -147,7 +147,7 @@ def test_logit_estimate_behavior_requires_perfect_recall():
 
 @pytest.mark.parametrize("use_strategic", [False, True])
 def test_logit_solve_lambda_rejects_negative(use_strategic: bool):
-    game = games.read_from_file("2_player_chance.efg")
+    game = games.read_from_file("chance/two_player_chance.efg")
     for lam in (-1.0, [1.0, -1e-9]):
         with pytest.raises(ValueError, match="non-negative"):
             gbt.qre.logit_solve_lambda(game, lam, use_strategic=use_strategic)

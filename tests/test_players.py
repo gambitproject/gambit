@@ -306,11 +306,11 @@ def test_strategy_label_duplicate_within_player_raises_valueerror():
     [
         # NFGs
         (
-            games.read_from_file("2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"),
+            games.read_from_file("profiles/local_max_cut_2x2x2.nfg"),
             [-1, 0, -1],
             [2, 4, 2]
         ),
-        (games.read_from_file("mixed_strategy.nfg"), [0, 0], [2, 3]),
+        (gbt.catalog.load("journals/ijgt/selten1975/fig2"), [0, 0], [2, 3]),
         # EFGs only terminal outcomes
         (games.create_kuhn_poker_efg(), [-2, -2], [2, 2]),
         (games.create_stripped_down_poker_efg(), [-2, -2], [2, 2]),
@@ -318,7 +318,7 @@ def test_strategy_label_duplicate_within_player_raises_valueerror():
         (games.create_kuhn_poker_efg(nonterm_outcomes=True), [-2, -2], [2, 2]),
         (games.create_stripped_down_poker_efg(nonterm_outcomes=True), [-2, -2], [2, 2]),
         # AGGs (per-player payoff bounds raise on a BAGG; see test_agg.py)
-        (games.read_from_file("2x2.agg"), [-10, -10], [95, 95]),
+        (games.read_from_file("agg/2x2.agg"), [-10, -10], [95, 95]),
     ],
 )
 def test_player_get_min_max_payoff(game: gbt.Game, exp_min_payoffs: list, exp_max_payoffs: list):
@@ -333,12 +333,12 @@ def test_player_get_min_payoff_nonterminal_outcomes():
     """Test whether `get_min_payoff` correctly reports minimum payoffs
     when there are non-terminal outcomes.
     """
-    game = games.read_from_file("stripped_down_poker.efg")
-    assert game.get_min_payoff("Alice") == -2
-    assert game.get_min_payoff("Bob") == -2
-    game.make_outcome(gbt.H.path(), {"Alice": -1, "Bob": -1}, "outcome")
-    assert game.get_min_payoff("Alice") == -3
-    assert game.get_min_payoff("Bob") == -3
+    game = games.create_stripped_down_poker_efg()
+    assert game.get_min_payoff("Professor") == -2
+    assert game.get_min_payoff("Student") == -2
+    game.make_outcome(gbt.H.path(), {"Professor": -1, "Student": -1}, "outcome")
+    assert game.get_min_payoff("Professor") == -3
+    assert game.get_min_payoff("Student") == -3
 
 
 def test_player_get_min_payoff_null_outcome():
@@ -359,12 +359,12 @@ def test_player_get_max_payoff_nonterminal_outcomes():
     """Test whether `get_max_payoff` correctly reports maximum payoffs
     when there are non-terminal outcomes.
     """
-    game = games.read_from_file("stripped_down_poker.efg")
-    assert game.get_max_payoff("Alice") == 2
-    assert game.get_max_payoff("Bob") == 2
-    game.make_outcome(gbt.H.path(), {"Alice": -1, "Bob": -1}, "outcome")
-    assert game.get_max_payoff("Alice") == 1
-    assert game.get_max_payoff("Bob") == 1
+    game = games.create_stripped_down_poker_efg()
+    assert game.get_max_payoff("Professor") == 2
+    assert game.get_max_payoff("Student") == 2
+    game.make_outcome(gbt.H.path(), {"Professor": -1, "Student": -1}, "outcome")
+    assert game.get_max_payoff("Professor") == 1
+    assert game.get_max_payoff("Student") == 1
 
 
 def test_player_get_max_payoff_null_outcome():
@@ -432,7 +432,7 @@ def test_set_players_drop_requires_deletable_player():
         game.set_players([a], drop=True)
     tree = games.create_stripped_down_poker_efg()
     with pytest.raises(gbt.UndefinedOperationError):
-        tree.set_players(["Bob"], drop=True)
+        tree.set_players(["Student"], drop=True)
 
 
 def test_set_players_unconfirmed_drop_and_disabled_add_raise():

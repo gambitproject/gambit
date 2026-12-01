@@ -139,7 +139,7 @@ def test_the_noun_and_owner_text_appear_in_messages():
 
 
 def _strategic_setters(rational):
-    game = games.read_from_file("coordination_4x4_payoff.nfg")
+    game = games.read_from_file("profiles/coordination_4x4.nfg")
     profile = game.mixed_strategy_profile(rational=rational)
     return (
         "mixed strategy",
@@ -153,7 +153,7 @@ def _strategic_setters(rational):
 
 
 def _behavior_setters(rational):
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile(rational=rational)
     selector = gbt.H.path(*games.player_infosets(game, "Player 1")[0].actions)
     labels = [label for label, _ in profile[selector]]
@@ -169,7 +169,7 @@ def _behavior_setters(rational):
 
 
 def _bagg_setters(rational):
-    game = games.read_from_file("bayesian_2p2t_shared_node.bagg")
+    game = games.read_from_file("bagg/two_player_two_type_shared_node.bagg")
     profile = game.mixed_behavior_profile(rational=rational)
     labels = [label for label, _ in profile["1", "1"]]
     return (

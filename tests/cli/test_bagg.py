@@ -25,7 +25,12 @@ from pygambit.cli import (
 )
 from pygambit.cli.common import render_profile_csv, render_profile_detail
 
-BAGG_FILE = pathlib.Path(__file__).parent.parent / "test_games" / "bayesian_2p2t_shared_node.bagg"
+BAGG_FILE = (
+    pathlib.Path(__file__).parent.parent
+    / "test_games"
+    / "bagg"
+    / "two_player_two_type_shared_node.bagg"
+)
 
 SLOT_VALUES = 8
 CSV_FIELDS = SLOT_VALUES + 1

@@ -27,7 +27,7 @@ def _branching_game() -> gbt.Game:
 
 
 def test_getitem_by_selector():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     support = profile[_find_selector(game, "Infoset 1:1")]
     assert set(support) == {"U1", "D1"}
@@ -37,7 +37,7 @@ def test_getitem_by_selector():
 
 
 def test_getitem_by_player_label():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     support = profile["Player 1"]
     assert support.player == "Player 1"
@@ -45,14 +45,14 @@ def test_getitem_by_player_label():
 
 
 def test_getitem_unknown_player():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     with pytest.raises(KeyError):
         profile["not-a-player"]
 
 
 def test_getitem_rejects_other_types():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     with pytest.raises(TypeError):
         profile[0]
@@ -71,7 +71,7 @@ def test_getitem_setitem_reject_history():
 
 
 def test_predicate_construction():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile(lambda history, a: a != "D1")
     assert set(profile[_find_selector(game, "Infoset 1:1")]) == {"U1"}
 
@@ -79,13 +79,13 @@ def test_predicate_construction():
 def test_predicate_construction_error():
     """A predicate that excludes every action at some information set (here, the
     root's) triggers "attempted to remove the last action"."""
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     with pytest.raises(ValueError):
         game.behavior_support_profile(lambda history, a: len(history) > 0)
 
 
 def test_iter_yields_one_support_per_player():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     supports = list(profile)
     assert len(supports) == len(game.get_players())
@@ -93,7 +93,7 @@ def test_iter_yields_one_support_per_player():
 
 
 def test_behaviorsupport_iter():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     support = profile["Player 1"]
     action_supports = list(support)
@@ -102,7 +102,7 @@ def test_behaviorsupport_iter():
 
 
 def test_setitem_replaces_support():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     selector = _find_selector(game, "Infoset 1:1")
     profile[selector] = ["U1"]
@@ -110,28 +110,28 @@ def test_setitem_replaces_support():
 
 
 def test_setitem_unknown_label():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     with pytest.raises(ValueError):
         profile[_find_selector(game, "Infoset 1:1")] = ["not-a-label"]
 
 
 def test_setitem_empty():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     with pytest.raises(ValueError):
         profile[_find_selector(game, "Infoset 1:1")] = []
 
 
 def test_setitem_rejects_non_selector():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     with pytest.raises(TypeError):
         profile["Infoset 1:1"] = ["U1"]
 
 
 def test_copy_is_independent():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     original = game.behavior_support_profile()
     copy = original.copy()
     selector = _find_selector(game, "Infoset 1:1")
@@ -141,7 +141,7 @@ def test_copy_is_independent():
 
 
 def test_actionsupport_is_snapshot():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.behavior_support_profile()
     selector = _find_selector(game, "Infoset 1:1")
     snapshot = profile[selector]

@@ -66,7 +66,7 @@ def test_computed_payoffs_carry_no_text():
 
 
 def test_chance_probabilities_keep_entered_text():
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     game.append_event(gbt.H.path("1", "1"), {"a": gbt.Decimal("0.5"), "b": gbt.Rational(1, 2)})
     probs = game.get_action_probs(gbt.H.path("1", "1"))
     assert all(type(p) is gbt.Rational for p in probs.values())

@@ -68,7 +68,9 @@ def test_strategic_flag_switches_tree_game_to_strategy_representation(
 
 
 def test_imperfect_recall_is_rejected(cli_runner):
-    imperfect_recall_efg = pathlib.Path("tests/test_games/gilboa_two_agents.efg").read_text()
+    imperfect_recall_efg = pathlib.Path(
+        "tests/test_games/imperfect_recall/gilboa1997_fig2_two_players.efg"
+    ).read_text()
     result = cli_runner.invoke(enumpoly.main, ["-q"], input=imperfect_recall_efg)
     assert result.exit_code == 1
     assert result.stderr == (

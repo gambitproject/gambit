@@ -16,7 +16,7 @@ from . import bagg_oracle, games
 from .test_bagg_oracle import FIRST_ACTIONS, MIXED, PROFILES, PURE_NASH, SAME_NODES, UNIFORM
 
 R = gbt.Rational
-GAME = "bayesian_2p2t_shared_node.bagg"
+GAME = "bagg/two_player_two_type_shared_node.bagg"
 PLAYERS = ["1", "2"]
 TYPES = ["1", "2"]
 
@@ -82,7 +82,7 @@ def _conditional_regrets(desc, strategies) -> dict:
 
 
 @pytest.mark.parametrize("rational", [False, True])
-@pytest.mark.parametrize("game_path", [GAME, "Bayesian-Coffee-3-2-2-3.bagg", "2x2.bagg"])
+@pytest.mark.parametrize("game_path", [GAME, "bagg/bayesian_coffee_3_2_2_3.bagg", "bagg/2x2.bagg"])
 def test_construction_is_uniform(game_path, rational):
     game = games.read_from_file(game_path)
     profile = game.mixed_behavior_profile(rational=rational)
@@ -98,7 +98,7 @@ def test_construction_is_uniform(game_path, rational):
                 assert probability == pytest.approx(1 / len(action))
 
 
-@pytest.mark.parametrize("game_path", [GAME, "Bayesian-Coffee-3-2-2-3.bagg"])
+@pytest.mark.parametrize("game_path", [GAME, "bagg/bayesian_coffee_3_2_2_3.bagg"])
 def test_random_profiles(game_path):
     game = games.read_from_file(game_path)
     double = game.random_behavior_profile()
@@ -330,7 +330,7 @@ def test_normalize(game):
 
 
 def test_coffee_game_ex_ante_payoffs():
-    game = games.read_from_file("Bayesian-Coffee-3-2-2-3.bagg")
+    game = games.read_from_file("bagg/bayesian_coffee_3_2_2_3.bagg")
     assert game.get_players() == ["1", "2", "3"]
     exact = game.mixed_behavior_profile(rational=True)
     double = game.mixed_behavior_profile()

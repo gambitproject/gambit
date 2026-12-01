@@ -1,10 +1,10 @@
-EFG 2 R "Two-player zero-sum EFG from sequence form STOC'94 paper" { "1" "2" }
-"
-Example from
+EFG 2 R "Koller et al. (1994), Figure 1" { "1" "2" }
+"A two-player zero-sum game with a chance move at the root, used to introduce the sequence
+form. Payoffs are to player 1. Player 1 has an information set spanning two chance
+branches, and another reached after player 2 moves.
 
-Fast Algorithms for Finding Randomized Strategies in Game Trees (STOC 1994)
-Koller, Megiddo, von Stengel
-"
+The authors' revised copy of the paper notes that rows of the normal form in their Figure 2
+were printed wrongly in the original STOC paper; the game tree is not affected."
 
 c "" 1 "" { "1" 0.2 "2" 0.2 "3" 0.2 "4" 0.4 } 0
 p "" 1 1 "0" { "l" "r" } 0

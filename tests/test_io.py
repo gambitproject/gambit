@@ -9,42 +9,44 @@ import pygambit as gbt
 from . import games
 
 
-@pytest.mark.parametrize("game_path", glob(os.path.join("tests", "test_games", "*.efg")))
+@pytest.mark.parametrize(
+    "game_path", glob(os.path.join("tests", "test_games", "**", "*.efg"), recursive=True)
+)
 def test_read_efg(game_path):
     game = gbt.read_efg(game_path)
     assert isinstance(game, gbt.Game)
 
 
 def test_read_efg_invalid():
-    game_path = os.path.join(
-        "tests", "test_games", "2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"
-    )
+    game_path = os.path.join("tests", "test_games", "profiles", "local_max_cut_2x2x2.nfg")
     with pytest.raises(ValueError):
         gbt.read_efg(game_path)
 
 
-@pytest.mark.parametrize("game_path", glob(os.path.join("tests", "test_games", "*.nfg")))
+@pytest.mark.parametrize(
+    "game_path", glob(os.path.join("tests", "test_games", "**", "*.nfg"), recursive=True)
+)
 def test_read_nfg(game_path):
     game = gbt.read_nfg(game_path)
     assert isinstance(game, gbt.Game)
 
 
 def test_read_nfg_invalid():
-    game_path = os.path.join("tests", "test_games", "cent3.efg")
+    game_path = os.path.join("tests", "test_games", "mutation", "three_player_tree.efg")
     with pytest.raises(ValueError):
         gbt.read_nfg(game_path)
 
 
-@pytest.mark.parametrize("game_path", glob(os.path.join("tests", "test_games", "*.agg")))
+@pytest.mark.parametrize(
+    "game_path", glob(os.path.join("tests", "test_games", "**", "*.agg"), recursive=True)
+)
 def test_read_agg(game_path):
     game = gbt.read_agg(game_path)
     assert isinstance(game, gbt.Game)
 
 
 def test_read_agg_invalid():
-    game_path = os.path.join(
-        "tests", "test_games", "2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"
-    )
+    game_path = os.path.join("tests", "test_games", "profiles", "local_max_cut_2x2x2.nfg")
     with pytest.raises(ValueError):
         gbt.read_agg(game_path)
 
@@ -55,15 +57,13 @@ def test_read_agg_zero_header():
 
 
 def test_read_bagg():
-    game_path = os.path.join("tests", "test_games", "Bayesian-Coffee-3-2-2-3.bagg")
+    game_path = os.path.join("tests", "test_games", "bagg", "bayesian_coffee_3_2_2_3.bagg")
     game = gbt.read_bagg(game_path)
     assert isinstance(game, gbt.Game)
 
 
 def test_read_bagg_invalid():
-    game_path = os.path.join(
-        "tests", "test_games", "2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"
-    )
+    game_path = os.path.join("tests", "test_games", "profiles", "local_max_cut_2x2x2.nfg")
     with pytest.raises(ValueError):
         gbt.read_bagg(game_path)
 
@@ -74,7 +74,7 @@ def test_read_bagg_zero_header():
 
 
 def _two_type_bagg(p1_dist, p2_dist):
-    """2x2_fraction_types.bagg (player 1 has two types, player 2 one) with the given type
+    """bagg/2x2_fraction_types.bagg (player 1 has two types, player 2 one) with the given type
     distributions."""
     return (
         f"#BAGG\n2\n2\n0\n2 1\n{p1_dist}\n{p2_dist}\n2 2 2\n0 1\n0 1\n0 1\n"
@@ -117,9 +117,7 @@ def test_read_bagg_player_without_types():
 
 
 def test_read_gbt_invalid():
-    game_path = os.path.join(
-        "tests", "test_games", "2x2x2_nfg_from_local_max_cut_2_pure_1_mixed_eq.nfg"
-    )
+    game_path = os.path.join("tests", "test_games", "profiles", "local_max_cut_2x2x2.nfg")
     with pytest.raises(ValueError):
         gbt.read_gbt(game_path)
 
@@ -169,32 +167,36 @@ def test_write_nfg():
 
 
 def test_write_efg_as_nfg():
-    result = """
-NFG 1 R "Centipede game. Three inning with probability of altruism.  " { "Player 1" "Player 2" }
+    game = gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move")
+    result = f"""
+NFG 1 R "{game.title}" {{ "Player 1" "Player 2" }}
 
-{ { "1" "2" "3" "4" }
-{ "1" "2" "3" "4" }
-}
-""
+{{ {{ "1" "2" "3" "4" }}
+{{ "1" "2" "3" "4" }}
+}}
+"The 6-move centipede game, extended with the incomplete-information
+altruism model: each player is independently a rational payoff-maximizer with probability
+99/100, or an altruist who always chooses PASS with probability 1/100. This
+fixed parameterization is kept as an illustrative example, since Gambit's file
+formats do not yet support symbolic payoffs or probabilities."
 
-20027/25000 2689/12500
-541/1250 3983/2500
-3299/6250 5053/3125
-227/250 214/125
-5081/6250 3283/12500
-19931/6250 2677/3125
-5362/3125 19903/3125
-262/125 808/125
-2689/3125 5659/12500
-10114/3125 3271/3125
-39814/3125 10696/3125
-856/125 3184/125
-163/125 163/500
-92/25 23/25
-1648/125 412/125
-256/5 64/5
+20027/50000 2689/25000
+541/2500 3983/5000
+3299/12500 5053/6250
+227/500 107/125
+5081/12500 3283/25000
+19931/12500 2677/6250
+2681/3125 19903/6250
+131/125 404/125
+2689/6250 5659/25000
+5057/3125 3271/6250
+19907/3125 5348/3125
+428/125 1592/125
+163/250 163/1000
+46/25 23/50
+824/125 206/125
+128/5 32/5
 """
-    game = gbt.read_efg("tests/test_games/cent3.efg")
     assert game.to_nfg().strip() == result.strip()
 
 
@@ -227,7 +229,7 @@ def test_read_write_efg():
 
 
 def test_read_write_nfg():
-    nfg_game = games.read_from_file("2x2_bimatrix_all_zero_payoffs.nfg")
+    nfg_game = games.read_from_file("profiles/zero_payoffs_2x2.nfg")
     serialized_nfg_game = nfg_game.to_nfg()
     deserialized_nfg_game = gbt.read_nfg(io.BytesIO(serialized_nfg_game.encode()))
     double_serialized_nfg_game = deserialized_nfg_game.to_nfg()
