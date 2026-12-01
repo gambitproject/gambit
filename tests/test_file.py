@@ -144,8 +144,8 @@ def test_efg_payoffs_too_many():
 
 
 def test_nfg_title_missing():
-    file_text = gbt.catalog.load("journals/ijgt/selten1975/fig2").to_nfg()
-    file_text = file_text.replace('"Selten (IJGT 1975) Figure 2"', "")
+    game = gbt.catalog.load("journals/ijgt/selten1975/fig2")
+    file_text = game.to_nfg().replace(f'"{game.title}"', "")
     with pytest.raises(ValueError) as excinfo:
         _parse_nfg(file_text)
     assert "Parse error in game file: line 1:11: Game title missing" in str(excinfo)

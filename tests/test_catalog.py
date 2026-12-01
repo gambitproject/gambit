@@ -223,11 +223,10 @@ def test_catalog_read_from_zip(tmp_path, monkeypatch):
             if path.is_file():
                 zf.write(path, "games/" + path.relative_to(root).as_posix())
     expected = gbt.catalog.games()
+    title = gbt.catalog.load("journals/geb/bagwell1995").title
     monkeypatch.setattr(gbt.catalog, "_catalog_root", lambda: zipfile.Path(archive, "games/"))
     pd.testing.assert_frame_equal(gbt.catalog.games(), expected)
-    assert gbt.catalog.load("journals/geb/bagwell1995").title == (
-        "Bagwell (GEB 1995) commitment and (un)observability"
-    )
+    assert gbt.catalog.load("journals/geb/bagwell1995").title == title
 
 
 # ---------------------------------------------------------------------------
@@ -238,7 +237,7 @@ _SLUG = "journals/geb/bagwell1995"
 _SHA = "b" * 40
 
 
-def _manifest_of(version, schema=0):
+def _manifest_of(version, schema=1):
     """A manifest holding one game of the installed catalog, as a catalog *version*."""
     entry = next(e for e in gbt.catalog._manifest()[1]["games"] if e["slug"] == _SLUG)
     return {"schema_version": schema, "catalog_version": version, "games": [entry]}
@@ -343,9 +342,14 @@ def test_catalog_dir_from_environment_has_no_ref(tmp_path, monkeypatch):
     assert gbt.catalog.Catalog().ref is None
 
 
-def test_catalog_of_unsupported_schema(tmp_path):
-    root = _write_catalog(tmp_path / "checkout", _manifest_of("0.0.1", schema=99))
-    with pytest.raises(gbt.catalog.CatalogError, match="schema version 99.*upgrade pygambit"):
+@pytest.mark.parametrize("schema,advice", [(0, "use a newer catalog"), (2, "upgrade pygambit")])
+def test_catalog_of_unsupported_schema(tmp_path, schema, advice):
+    root = _write_catalog(tmp_path / "checkout", _manifest_of("0.0.1", schema=schema))
+    with pytest.raises(
+        gbt.catalog.CatalogError,
+        match=f"schema version {schema}, but this version of pygambit reads schema version 1.*"
+        + advice,
+    ):
         gbt.catalog.Catalog(path=root)
 
 

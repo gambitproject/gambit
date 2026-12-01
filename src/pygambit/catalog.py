@@ -25,7 +25,7 @@ READERS = {
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _REPO_PIN = _REPO_ROOT / "build_support" / "catalog.toml"
 
-_MANIFEST_SCHEMA_VERSION = 0
+_MANIFEST_SCHEMA_VERSION = 1
 _ENDPOINTS: dict[str, str] = {}
 # A path relative to the games directory, as the catalog's manifest schema defines it.
 _RELPATH = re.compile(r"[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*")
@@ -70,10 +70,10 @@ def _read_manifest(root: Traversable, name: str) -> dict:
         raise CatalogError(f"The manifest of {name} has no integer 'schema_version'")
     # Checked before anything else, so that a catalog in a newer format gets this message.
     if schema != _MANIFEST_SCHEMA_VERSION:
+        advice = "use a newer catalog" if schema < _MANIFEST_SCHEMA_VERSION else "upgrade pygambit"
         raise CatalogError(
             f"The manifest of {name} has schema version {schema}, but this version of "
-            f"pygambit reads schema version {_MANIFEST_SCHEMA_VERSION}; use a different "
-            "catalog or upgrade pygambit"
+            f"pygambit reads schema version {_MANIFEST_SCHEMA_VERSION}; {advice}"
         )
     version = manifest.get("catalog_version")
     if not isinstance(version, str) or not is_release(version):
@@ -148,7 +148,7 @@ def version() -> str:
     Returns
     -------
     str
-        The catalog's version, e.g. ``"0.2.0"``.
+        The catalog's version, e.g. ``"0.3.0"``.
     """
     return Catalog()._manifest["catalog_version"]
 
@@ -173,7 +173,7 @@ class Catalog:
     Parameters
     ----------
     ref : str, optional
-        A release version of the catalog (e.g. ``"0.2.0"``), or a commit of its repository:
+        A release version of the catalog (e.g. ``"0.3.0"``), or a commit of its repository:
         a full SHA, or a branch, tag or short SHA, which is resolved to the full SHA.
         Catalogs not bundled with pygambit are downloaded once and kept in a cache.
     path : str or pathlib.Path, optional

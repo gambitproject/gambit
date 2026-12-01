@@ -46,8 +46,9 @@ To open one, click :guilabel:`Open from catalog` on the welcome screen, or
 select :menuselection:`File --> Open from catalog`. The dialog lists each
 game with its title, its number of players and its form, grouped under the
 book or article it comes from. Typing in the search box narrows the list to
-the games whose title, source or description contain every word typed; the
-menus beneath it narrow it by source, form and number of players, and
+the games whose title, source (including its authors) or description contain
+every word typed; the menus beneath it narrow it by kind of source (book,
+article, conference paper or chapter), form and number of players, and
 :guilabel:`Sort by` lists the games by source or by title. Clicking a
 source's heading hides or shows its games; holding :kbd:`Option` (:kbd:`Alt`
 on Windows and Linux) while clicking hides or shows the games of every
