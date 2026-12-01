@@ -23,23 +23,39 @@
 #ifndef GAMBIT_GUI_CATALOGDATA_H
 #define GAMBIT_GUI_CATALOGDATA_H
 
-#include <wx/string.h>
+#include <optional>
 #include <vector>
+
+#include <wx/string.h>
 
 namespace Gambit::GUI {
 
 /// The manifest schema version this build of the GUI reads.
-constexpr int CATALOG_SCHEMA_VERSION = 0;
+constexpr int CATALOG_SCHEMA_VERSION = 1;
+
+/// A work in the catalog's bibliography: the source of a game, or the origin of one.
+struct CatalogWork {
+  wxString key;      ///< Citation key in the catalog's bibliography
+  wxString citation; ///< Short form, e.g. "Myerson (1991)"
+  wxString locator;  ///< Where in the work, e.g. "Figure 2.1"; may be empty
+  std::vector<wxString> authors;
+  int year = 0;
+  wxString title;
+  wxString venue; ///< Journal or volume; empty for a book
+  wxString kind;  ///< BibTeX entry type, e.g. "article" or "book"
+};
 
 /// One game from the catalog's manifest.json.
 struct CatalogEntry {
   wxString slug; ///< e.g. "books/myerson1991/fig2_1"
   wxString title;
+  wxString name; ///< Conventional name of the game; may be empty
   wxString description;
-  wxString format;   ///< "efg" or "nfg"
-  wxString game;     ///< Path of the game file, relative to the games directory
-  wxString category; ///< Top-level grouping, e.g. "Books"
-  wxString group;    ///< Immediate grouping, e.g. a book's title
+  wxString format; ///< "efg" or "nfg"
+  wxString game;   ///< Path of the game file, relative to the games directory
+  CatalogWork source;
+  std::optional<CatalogWork> origin;
+  wxString originNote; ///< How the game differs from the one in its origin; may be empty
   int numPlayers = 0;
   bool isConstSum = false;
   int numStrategies = 0;

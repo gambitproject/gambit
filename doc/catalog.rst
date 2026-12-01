@@ -15,13 +15,14 @@ separately from Gambit.  Each pygambit release includes one release of the catal
    gbt.catalog.version()
    g = gbt.catalog.load("journals/geb/bagwell1995")
 
-To use another version of the catalog, newer or older, create a :class:`pygambit.catalog.Catalog`
-with the version you want.  Versions other than the one included with pygambit are downloaded
-once and kept in a cache locally:
+To use another version of the catalog, create a :class:`pygambit.catalog.Catalog` with the
+version you want.  Versions other than the one included with pygambit are downloaded once and
+kept in a cache locally.  This version of pygambit reads catalog releases from 0.3.0 on, whose
+manifest is in schema version 1:
 
 .. code-block:: python
 
-   catalog = gbt.catalog.Catalog("0.2.0")
+   catalog = gbt.catalog.Catalog("0.3.0")
    catalog.games()
    g = catalog.load("journals/geb/bagwell1995")
 

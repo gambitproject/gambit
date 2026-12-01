@@ -59,12 +59,12 @@ enum class SortOrder { Source, Title };
 /// reopens as it was left
 struct BrowserState {
   wxString search;
-  wxString source; ///< A category, or empty for every source
+  wxString source; ///< A kind of work, as KindName gives it, or empty for every source
   wxString format; ///< "efg" or "nfg", or empty for either
   int players{0};  ///< 0 for any number
   SortOrder sort{SortOrder::Source};
   wxString selectedSlug;
-  /// The sources whose games are hidden beneath their headings
+  /// The citation keys of the sources whose games are hidden beneath their headings
   std::set<wxString> collapsed;
   wxSize size{wxDefaultSize}; ///< wxDefaultSize until the dialog has been shown
 };
@@ -85,9 +85,81 @@ wxString PlayersName(int p_players)
   return wxString::Format(wxPLURAL("%d player", "%d players", p_players), p_players);
 }
 
-wxString SourceName(const CatalogEntry &p_entry)
+/// The kind of a work as the source filter names it, from its BibTeX entry type
+wxString KindName(const wxString &p_kind)
 {
-  return p_entry.category + c_factSeparator + p_entry.group;
+  if (p_kind == "book") {
+    return _("Books");
+  }
+  if (p_kind == "article") {
+    return _("Articles");
+  }
+  if (p_kind == "inproceedings") {
+    return _("Conference papers");
+  }
+  if (p_kind == "inbook" || p_kind == "incollection") {
+    return _("Chapters");
+  }
+  return _("Other works");
+}
+
+/// The heading over the games taken from a work
+wxString SourceHeading(const CatalogWork &p_work)
+{
+  return p_work.citation + c_factSeparator + p_work.title;
+}
+
+/// A game's title beneath the heading of its source, which already names the work: where in
+/// the work the game is, and its name
+wxString TitleInSource(const CatalogEntry &p_entry)
+{
+  const wxString &locator = p_entry.source.locator;
+  if (locator.empty()) {
+    return p_entry.name.empty() ? p_entry.title : p_entry.name;
+  }
+  return p_entry.name.empty() ? locator : locator + ": " + p_entry.name;
+}
+
+/// A work and where in it, e.g. "Myerson (1991), Figure 2.1"
+wxString CitationWithLocator(const CatalogWork &p_work)
+{
+  return p_work.locator.empty() ? p_work.citation : p_work.citation + ", " + p_work.locator;
+}
+
+/// The work a game is taken from and, if the game comes from an earlier work, that work
+wxString SourceDescription(const CatalogEntry &p_entry)
+{
+  wxString text = p_entry.source.title;
+  if (!p_entry.source.venue.empty()) {
+    text += c_factSeparator + p_entry.source.venue;
+  }
+  if (p_entry.origin) {
+    text += "\n" + wxString::Format(_("Originally in %s"), CitationWithLocator(*p_entry.origin));
+    if (!p_entry.originNote.empty()) {
+      text += "\n" + p_entry.originNote;
+    }
+  }
+  return text;
+}
+
+/// The text searched for a game: everything the browser shows of it, and its authors
+wxString SearchText(const CatalogEntry &p_entry)
+{
+  wxString text = p_entry.title + "\n" + p_entry.name + "\n" + p_entry.description + "\n" +
+                  p_entry.slug + "\n";
+  const auto addWork = [&text](const CatalogWork &p_work) {
+    text += p_work.citation + "\n" + p_work.locator + "\n" + p_work.title + "\n" + p_work.venue +
+            "\n" + wxString::Format("%d", p_work.year) + "\n";
+    for (const auto &author : p_work.authors) {
+      text += author + "\n";
+    }
+  };
+  addWork(p_entry.source);
+  if (p_entry.origin) {
+    addWork(*p_entry.origin);
+    text += p_entry.originNote;
+  }
+  return text.Lower();
 }
 
 /// The facts about a game: optionally its form, then its number of players and whether it is
@@ -167,20 +239,30 @@ wxColour SecondaryListTextColour()
 /// A row of the result list: a game, or the heading over the games of one source
 struct ResultRow {
   const CatalogEntry *entry{nullptr};
-  /// For a heading: the source, the number of its games listed, and whether they are hidden
+  /// For a heading: the source's citation key and heading, the number of its games listed,
+  /// and whether they are hidden
   wxString source;
+  wxString heading;
   size_t count{0};
   bool collapsed{false};
 };
 
 ResultRow GameRow(const CatalogEntry *p_entry)
 {
-  return {.entry = p_entry, .source = wxString(), .count = 0, .collapsed = false};
+  return {.entry = p_entry,
+          .source = wxString(),
+          .heading = wxString(),
+          .count = 0,
+          .collapsed = false};
 }
 
-ResultRow HeadingRow(const wxString &p_source, size_t p_count, bool p_collapsed)
+ResultRow HeadingRow(const CatalogWork &p_source, size_t p_count, bool p_collapsed)
 {
-  return {.entry = nullptr, .source = p_source, .count = p_count, .collapsed = p_collapsed};
+  return {.entry = nullptr,
+          .source = p_source.key,
+          .heading = SourceHeading(p_source),
+          .count = p_count,
+          .collapsed = p_collapsed};
 }
 
 /// The games matching the search and filters, two lines to a game. Only the rows in view are
@@ -189,9 +271,9 @@ class ResultList final : public wxVListBox {
 public:
   explicit ResultList(wxWindow *p_parent);
 
-  /// Shows p_rows; each game's source is shown beneath its title if p_showSource. The list
-  /// returns to the top unless p_keepScroll.
-  void SetRows(std::vector<ResultRow> p_rows, bool p_showSource, bool p_keepScroll);
+  /// Shows p_rows; games are titled within their source if p_underHeadings. The list returns
+  /// to the top unless p_keepScroll.
+  void SetRows(std::vector<ResultRow> p_rows, bool p_underHeadings, bool p_keepScroll);
   /// Sets the function called with a heading's row when it is clicked, and whether the
   /// click was to collapse or expand all headings
   void OnHeadingClick(std::function<void(size_t, bool)> p_handler)
@@ -201,7 +283,7 @@ public:
   const ResultRow &GetRow(size_t p_row) const { return m_rows[p_row]; }
   /// The row of the game with slug p_slug, if it is listed
   std::optional<size_t> FindGame(const wxString &p_slug) const;
-  /// The row of the heading of source p_source, if it is listed
+  /// The row of the heading of the source with citation key p_source, if it is listed
   std::optional<size_t> FindHeading(const wxString &p_source) const;
   /// The first row holding a game, starting from p_from and moving by p_step
   std::optional<size_t> FindGameFrom(int p_from, int p_step) const;
@@ -215,7 +297,7 @@ protected:
 
 private:
   std::vector<ResultRow> m_rows;
-  bool m_showSource{false};
+  bool m_underHeadings{false};
   wxFont m_titleFont, m_headingFont;
   int m_lineHeight, m_headingHeight{0};
   /// Icons of each form, as drawn on an unselected and on a selected row
@@ -259,13 +341,13 @@ void ResultList::OnClick(wxMouseEvent &p_event)
   p_event.Skip();
 }
 
-void ResultList::SetRows(std::vector<ResultRow> p_rows, bool p_showSource, bool p_keepScroll)
+void ResultList::SetRows(std::vector<ResultRow> p_rows, bool p_underHeadings, bool p_keepScroll)
 {
   const size_t top = p_keepScroll ? GetVisibleRowsBegin() : 0;
   // Clearing the selection redraws the selected row, so it must happen while that row exists.
   SetSelection(wxNOT_FOUND);
   m_rows = std::move(p_rows);
-  m_showSource = p_showSource;
+  m_underHeadings = p_underHeadings;
   SetItemCount(m_rows.size());
   if (!m_rows.empty()) {
     ScrollToRow(std::min(top, m_rows.size() - 1));
@@ -358,7 +440,7 @@ void ResultList::OnDrawItem(wxDC &p_dc, const wxRect &p_rect, size_t p_row) cons
     const int textWidth =
         p_rect.GetRight() - margin - countSize.x - FromDIP(c_spaceRelated) - textX;
     if (textWidth > 0) {
-      p_dc.DrawText(wxControl::Ellipsize(row.source, p_dc, wxELLIPSIZE_END, textWidth,
+      p_dc.DrawText(wxControl::Ellipsize(row.heading, p_dc, wxELLIPSIZE_END, textWidth,
                                          wxELLIPSIZE_FLAGS_NONE),
                     textX, textY);
     }
@@ -386,17 +468,16 @@ void ResultList::OnDrawItem(wxDC &p_dc, const wxRect &p_rect, size_t p_row) cons
 
   p_dc.SetFont(m_titleFont);
   p_dc.SetTextForeground(primary);
+  const wxString title = m_underHeadings ? TitleInSource(entry) : entry.title;
   p_dc.DrawText(
-      wxControl::Ellipsize(entry.title, p_dc, wxELLIPSIZE_END, textWidth, wxELLIPSIZE_FLAGS_NONE),
-      textX, top);
+      wxControl::Ellipsize(title, p_dc, wxELLIPSIZE_END, textWidth, wxELLIPSIZE_FLAGS_NONE), textX,
+      top);
 
-  const wxString detail = m_showSource ? entry.group + c_factSeparator + FactsLine(entry, false)
-                                       : FactsLine(entry, false);
   p_dc.SetFont(GetFont());
   p_dc.SetTextForeground(secondary);
-  p_dc.DrawText(
-      wxControl::Ellipsize(detail, p_dc, wxELLIPSIZE_END, textWidth, wxELLIPSIZE_FLAGS_NONE),
-      textX, top + m_lineHeight + FromDIP(2));
+  p_dc.DrawText(wxControl::Ellipsize(FactsLine(entry, false), p_dc, wxELLIPSIZE_END, textWidth,
+                                     wxELLIPSIZE_FLAGS_NONE),
+                textX, top + m_lineHeight + FromDIP(2));
 }
 
 //=========================================================================
@@ -484,7 +565,7 @@ private:
   std::vector<CatalogEntry> m_entries;
   /// The lower-cased text searched for each game
   std::vector<wxString> m_searchText;
-  /// The values offered by the source and players filters, after "any"
+  /// The kinds of work and numbers of players offered by the filters, after "any"
   std::vector<wxString> m_sources;
   std::vector<int> m_playerCounts;
 
@@ -542,10 +623,8 @@ CatalogBrowserDialog::CatalogBrowserDialog(wxWindow *p_parent, const wxString &p
   std::set<wxString> sources;
   std::set<int> playerCounts;
   for (const auto &entry : m_entries) {
-    m_searchText.push_back((entry.title + "\n" + entry.category + "\n" + entry.group + "\n" +
-                            entry.description + "\n" + entry.slug)
-                               .Lower());
-    sources.insert(entry.category);
+    m_searchText.push_back(SearchText(entry));
+    sources.insert(KindName(entry.source.kind));
     playerCounts.insert(entry.numPlayers);
   }
   m_sources.assign(sources.begin(), sources.end());
@@ -712,7 +791,7 @@ std::vector<const CatalogEntry *> CatalogBrowserDialog::FindMatches() const
   std::vector<const CatalogEntry *> matches;
   for (size_t i = 0; i < m_entries.size(); i++) {
     const CatalogEntry &entry = m_entries[i];
-    const bool passesFilters = (source.empty() || entry.category == source) &&
+    const bool passesFilters = (source.empty() || KindName(entry.source.kind) == source) &&
                                (format.empty() || entry.format == format) &&
                                (players == 0 || entry.numPlayers == players);
     if (passesFilters && std::ranges::all_of(words, [&](const wxString &word) {
@@ -730,10 +809,10 @@ CatalogBrowserDialog::BuildRows(std::vector<const CatalogEntry *> p_games) const
   const SortOrder order = GetSortOrder();
   std::ranges::sort(p_games, [order](const CatalogEntry *a, const CatalogEntry *b) {
     if (order == SortOrder::Source) {
-      if (const int c = a->category.CmpNoCase(b->category); c != 0) {
+      if (const int c = wxCmpNatural(a->source.citation, b->source.citation); c != 0) {
         return c < 0;
       }
-      if (const int c = wxCmpNatural(a->group, b->group); c != 0) {
+      if (const int c = a->source.key.Cmp(b->source.key); c != 0) {
         return c < 0;
       }
     }
@@ -747,11 +826,10 @@ CatalogBrowserDialog::BuildRows(std::vector<const CatalogEntry *> p_games) const
   }
   for (auto game = p_games.begin(); game != p_games.end();) {
     const auto end = std::find_if(game, p_games.end(), [&](const CatalogEntry *e) {
-      return e->category != (*game)->category || e->group != (*game)->group;
+      return e->source.key != (*game)->source.key;
     });
-    const wxString source = SourceName(**game);
-    const bool collapsed = m_collapsed.contains(source);
-    rows.push_back(HeadingRow(source, static_cast<size_t>(end - game), collapsed));
+    const bool collapsed = m_collapsed.contains((*game)->source.key);
+    rows.push_back(HeadingRow((*game)->source, static_cast<size_t>(end - game), collapsed));
     if (!collapsed) {
       std::transform(game, end, std::back_inserter(rows), GameRow);
     }
@@ -763,7 +841,7 @@ CatalogBrowserDialog::BuildRows(std::vector<const CatalogEntry *> p_games) const
 void CatalogBrowserDialog::ApplyFilter(const wxString &p_toggledSource)
 {
   const std::vector<const CatalogEntry *> matches = FindMatches();
-  m_list->SetRows(BuildRows(matches), GetSortOrder() == SortOrder::Title,
+  m_list->SetRows(BuildRows(matches), GetSortOrder() == SortOrder::Source,
                   !p_toggledSource.empty());
 
   m_count->SetLabel(
@@ -800,7 +878,7 @@ void CatalogBrowserDialog::ToggleHeading(size_t p_row, bool p_all)
     m_collapsed.clear();
     if (collapse) {
       for (const auto &entry : m_entries) {
-        m_collapsed.insert(SourceName(entry));
+        m_collapsed.insert(entry.source.key);
       }
     }
   }
@@ -872,7 +950,7 @@ void CatalogBrowserDialog::UpdatePreview()
   }
 
   m_titleLabel = entry->title;
-  m_sourceLabel = SourceName(*entry);
+  m_sourceLabel = SourceDescription(*entry);
   m_descriptionLabel = Reflow(entry->description);
   m_facts->SetLabel(FactsLine(*entry, true));
 

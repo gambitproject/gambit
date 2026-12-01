@@ -91,6 +91,29 @@ public:
     const auto it = m_objectValue.find(p_key);
     return it != m_objectValue.end() && it->second.m_type == Type::Bool && it->second.m_boolValue;
   }
+
+  /// The strings in the array at p_key, skipping anything else
+  std::vector<wxString> GetStrings(const std::string &p_key) const
+  {
+    std::vector<wxString> strings;
+    const auto it = m_objectValue.find(p_key);
+    if (it != m_objectValue.end() && it->second.m_type == Type::Array) {
+      for (const JsonValue &item : it->second.m_arrayValue) {
+        if (item.m_type == Type::String) {
+          strings.push_back(wxString::FromUTF8(item.m_stringValue));
+        }
+      }
+    }
+    return strings;
+  }
+
+  /// The object at p_key, or null if there is none
+  const JsonValue *GetObject(const std::string &p_key) const
+  {
+    const auto it = m_objectValue.find(p_key);
+    return (it != m_objectValue.end() && it->second.m_type == Type::Object) ? &it->second
+                                                                            : nullptr;
+  }
 };
 
 class JsonParser {
@@ -392,6 +415,18 @@ bool IsCatalogRoot(const wxString &p_dir)
   return !p_dir.IsEmpty() && wxFileExists(JoinPath(p_dir, "manifest.json"));
 }
 
+CatalogWork ReadWork(const JsonValue &p_work)
+{
+  return {.key = p_work.GetString("key"),
+          .citation = p_work.GetString("citation"),
+          .locator = p_work.GetString("locator"),
+          .authors = p_work.GetStrings("authors"),
+          .year = p_work.GetInt("year"),
+          .title = p_work.GetString("title"),
+          .venue = p_work.GetString("venue"),
+          .kind = p_work.GetString("kind")};
+}
+
 } // namespace
 
 wxString FindCatalogRoot()
@@ -489,11 +524,17 @@ Catalog LoadCatalogManifest(const wxString &p_catalogRoot, wxString *p_error)
     CatalogEntry entry;
     entry.slug = item.GetString("slug");
     entry.title = item.GetString("title");
+    entry.name = item.GetString("name");
     entry.description = item.GetString("description");
     entry.format = item.GetString("format");
     entry.game = item.GetString("game");
-    entry.category = item.GetString("category");
-    entry.group = item.GetString("group");
+    if (const JsonValue *source = item.GetObject("source")) {
+      entry.source = ReadWork(*source);
+    }
+    if (const JsonValue *origin = item.GetObject("origin")) {
+      entry.origin = ReadWork(*origin);
+      entry.originNote = origin->GetString("note");
+    }
     entry.numPlayers = item.GetInt("n_players");
     entry.isConstSum = item.GetBool("is_const_sum");
     entry.numStrategies = item.GetInt("n_strategies");
