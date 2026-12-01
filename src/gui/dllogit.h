@@ -89,7 +89,7 @@ struct BehavLogitTraits {
                     const CancelToken &p_cancel)
   {
     const QREType start(p_game);
-    LogitBehaviorSolve(start, 1.0e-8, PathTracer::TraceDirection::Positive, 0.03, 1.1,
+    LogitBehaviorSolve(start, 1.0e-8, TracePathDirection::Positive, 0.03, 1.1,
                        Nash::NullBehaviorCallback<double>, p_onEvent, p_cancel);
   }
 };
@@ -125,7 +125,7 @@ struct MixedLogitTraits {
                     const CancelToken &p_cancel)
   {
     const QREType start(p_game);
-    LogitStrategySolve(start, 1.0e-8, PathTracer::TraceDirection::Positive, 0.03, 1.1,
+    LogitStrategySolve(start, 1.0e-8, TracePathDirection::Positive, 0.03, 1.1,
                        Nash::NullStrategyCallback<double>, p_onEvent, p_cancel);
   }
 };

@@ -37,8 +37,7 @@ HPStrategyResult HPStrategySolve(const MixedStrategyProfile<double> &p_prior, do
   HPEquationSystem system(p_prior);
   Vector<double> x = system.ComputeInitialPoint();
 
-  const PathTracer tracer;
-  const PathTracer::TraceDirection direction = PathTracer::TraceDirection::Positive;
+  const TracePathDirection direction = TracePathDirection::Positive;
   const size_t tracking_index = 1; // Track the first variable (t) for orientation
   const double t_target = 1.0;
   double last_t = 0.0;
@@ -82,12 +81,12 @@ HPStrategyResult HPStrategySolve(const MixedStrategyProfile<double> &p_prior, do
     return system.ExtractEquilibrium(point).GetMaxRegret() <= maxRegret;
   };
 
-  const auto tracing_result = tracer.TracePath(
+  const auto tracing_result = TracePath(
       [&system](const Vector<double> &point, Vector<double> &lhs) { system.GetValue(point, lhs); },
       [&system](const Vector<double> &point, Matrix<double> &jac) {
         system.GetJacobian(point, jac);
       },
-      x, direction, tracking_index,
+      x, direction, tracking_index, TracePathConfig{},
       {.terminate = termination_condition,
        .callback =
            [&system, &p_onEvent](const Vector<double> &point) {

@@ -143,3 +143,11 @@ def test_logit_estimate_behavior_requires_perfect_recall():
     with pytest.raises(Exception, match="imperfect recall") as estimate:
         gbt.qre.logit_estimate(game.mixed_behavior_profile())
     assert type(estimate.value) is type(branch.value)
+
+
+@pytest.mark.parametrize("use_strategic", [False, True])
+def test_logit_solve_lambda_rejects_negative(use_strategic: bool):
+    game = games.read_from_file("2_player_chance.efg")
+    for lam in (-1.0, [1.0, -1e-9]):
+        with pytest.raises(ValueError, match="non-negative"):
+            gbt.qre.logit_solve_lambda(game, lam, use_strategic=use_strategic)

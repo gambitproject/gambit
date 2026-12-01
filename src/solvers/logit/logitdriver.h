@@ -194,20 +194,16 @@ private:
   QRE<R> m_bestProfile;
 };
 
-inline PathTracer MakeTracer(double p_firstStep, double p_maxAccel)
+inline TracePathConfig MakeTraceConfig(double p_firstStep, double p_maxAccel)
 {
-  PathTracer tracer;
-  tracer.SetMaxDecel(p_maxAccel);
-  tracer.SetStepsize(p_firstStep);
-  return tracer;
+  return {.firstStep = p_firstStep, .maxDecel = p_maxAccel};
 }
 
 /// @brief Trace the branch from \p p_start until it reaches a profile with regret below
 ///        \p p_regret, scaled by the game's payoff range
 template <Representation R>
-LogitTrace<QRE<R>> Solve(const QRE<R> &p_start, double p_regret,
-                         PathTracer::TraceDirection p_direction, double p_firstStep,
-                         double p_maxAccel,
+LogitTrace<QRE<R>> Solve(const QRE<R> &p_start, double p_regret, TracePathDirection p_direction,
+                         double p_firstStep, double p_maxAccel,
                          const std::function<void(const typename R::Profile &)> &p_onEquilibrium,
                          LogitEventCallbackType<QRE<R>> p_onEvent, const CancelToken &p_cancel)
 {
@@ -215,7 +211,7 @@ LogitTrace<QRE<R>> Solve(const QRE<R> &p_start, double p_regret,
   if (p_start.size() == 0) {
     return {.profiles = {p_start}, .bifurcations = {}};
   }
-  const PathTracer tracer = MakeTracer(p_firstStep, p_maxAccel);
+  const TracePathConfig config = MakeTraceConfig(p_firstStep, p_maxAccel);
   const Game game = p_start.GetGame();
   if (const auto scale = static_cast<double>(game->GetMaxPayoff() - game->GetMinPayoff());
       scale != 0.0) {
@@ -225,14 +221,14 @@ LogitTrace<QRE<R>> Solve(const QRE<R> &p_start, double p_regret,
   Vector<double> x(ProfileToPoint<R>(p_start));
   TracingCallbackFunction<R> callback(game, std::move(p_onEvent));
   const typename R::System system(game);
-  const auto result = tracer.TracePath(
+  const auto result = TracePath(
       [&system](const Vector<double> &p_point, Vector<double> &p_lhs) {
         system.GetValue(p_point, p_lhs);
       },
       [&system](const Vector<double> &p_point, Matrix<double> &p_jac) {
         system.GetJacobian(p_point, p_jac);
       },
-      x, p_direction, x.size(),
+      x, p_direction, x.size(), config,
       {.terminate =
            [game, p_regret](const Vector<double> &p_point) {
              return RegretTerminationFunction<R>(game, p_point, p_regret);
@@ -259,42 +255,48 @@ LogitTrace<QRE<R>> Solve(const QRE<R> &p_start, double p_regret,
 template <Representation R>
 LogitLambdaResult<QRE<R>>
 SolveLambda(const QRE<R> &p_start, const std::list<double> &p_targetLambda,
-            PathTracer::TraceDirection p_direction, double p_firstStep, double p_maxAccel,
+            TracePathDirection p_direction, double p_firstStep, double p_maxAccel,
             LogitEventCallbackType<QRE<R>> p_onEvent, const CancelToken &p_cancel)
 {
   Nash::RequirePerfectRecall(p_start.GetGame());
   if (p_start.size() == 0) {
     return {.profiles = {p_start}, .stats = {}};
   }
-  const PathTracer tracer = MakeTracer(p_firstStep, p_maxAccel);
+  const TracePathConfig config = MakeTraceConfig(p_firstStep, p_maxAccel);
   const Game game = p_start.GetGame();
   Vector<double> x(ProfileToPoint<R>(p_start));
   TracingCallbackFunction<R> callback(game, std::move(p_onEvent));
   const typename R::System system(game);
   LogitLambdaResult<QRE<R>> ret;
   for (const auto &lam : p_targetLambda) {
-    const auto result = tracer.TracePath(
-        [&system](const Vector<double> &p_point, Vector<double> &p_lhs) {
-          system.GetValue(p_point, p_lhs);
+    const TracePathEventHandlers handlers{
+        .terminate = LambdaPositiveTerminationFunction,
+        .callback = [&callback](const Vector<double> &p_point) { callback.AppendPoint(p_point); },
+        .criterion = [lam](const Vector<double> &p_point, const Vector<double> &) -> double {
+          return p_point.back() - lam;
         },
-        [&system](const Vector<double> &p_point, Matrix<double> &p_jac) {
-          system.GetJacobian(p_point, p_jac);
-        },
-        x, p_direction, x.size(),
-        {.terminate = LambdaPositiveTerminationFunction,
-         .callback = [&callback](const Vector<double> &p_point) { callback.AppendPoint(p_point); },
-         .criterion = [lam](const Vector<double> &p_point, const Vector<double> &) -> double {
-           return p_point.back() - lam;
-         },
-         .onBifurcation =
-             [&callback](const Vector<double> &p_before, const Vector<double> &p_after) {
-               callback.OnBifurcation(p_before, p_after);
-             },
-         .onPerturbation =
-             [&callback](bool p_active, const Vector<double> &p_point) {
-               callback.OnPerturbation(p_active, p_point);
-             },
-         .cancel = p_cancel});
+        .onBifurcation =
+            [&callback](const Vector<double> &p_before, const Vector<double> &p_after) {
+              callback.OnBifurcation(p_before, p_after);
+            },
+        .onPerturbation =
+            [&callback](bool p_active, const Vector<double> &p_point) {
+              callback.OnPerturbation(p_active, p_point);
+            },
+        .cancel = p_cancel};
+    if (std::abs(lam - x.back()) < config.criterionTol) {
+      callback.AppendPoint(x);
+      ret.profiles.push_back(callback.GetProfiles().back());
+      ret.stats.emplace_back();
+      continue;
+    }
+    const auto result =
+        TracePath([&system](const Vector<double> &p_point,
+                            Vector<double> &p_lhs) { system.GetValue(p_point, p_lhs); },
+                  [&system](const Vector<double> &p_point, Matrix<double> &p_jac) {
+                    system.GetJacobian(p_point, p_jac);
+                  },
+                  x, p_direction, x.size(), config, handlers);
     ret.profiles.push_back(callback.GetProfiles().back());
     ret.stats.push_back(result.stats);
   }
@@ -305,7 +307,7 @@ SolveLambda(const QRE<R> &p_start, const std::list<double> &p_targetLambda,
 ///        \p p_frequencies
 template <Representation R>
 QRE<R> Estimate(const typename R::Profile &p_frequencies, double p_maxLambda,
-                PathTracer::TraceDirection p_direction, double p_stopAtLocal, double p_firstStep,
+                TracePathDirection p_direction, double p_stopAtLocal, double p_firstStep,
                 double p_maxAccel, LogitEventCallbackType<QRE<R>> p_onEvent,
                 const CancelToken &p_cancel)
 {
@@ -314,7 +316,7 @@ QRE<R> Estimate(const typename R::Profile &p_frequencies, double p_maxLambda,
   if (start.size() == 0) {
     return start;
   }
-  const PathTracer tracer = MakeTracer(p_firstStep, p_maxAccel);
+  const TracePathConfig config = MakeTraceConfig(p_firstStep, p_maxAccel);
   const Game game = start.GetGame();
   Vector<double> x(ProfileToPoint<R>(start)), restart(x);
   const Vector<double> frequencies(R::Probabilities(p_frequencies));
@@ -322,14 +324,14 @@ QRE<R> Estimate(const typename R::Profile &p_frequencies, double p_maxLambda,
   const typename R::System system(game);
   while (true) {
     p_cancel.Check();
-    tracer.TracePath(
+    TracePath(
         [&system](const Vector<double> &p_point, Vector<double> &p_lhs) {
           system.GetValue(p_point, p_lhs);
         },
         [&system](const Vector<double> &p_point, Matrix<double> &p_jac) {
           system.GetJacobian(p_point, p_jac);
         },
-        x, p_direction, x.size(),
+        x, p_direction, x.size(), config,
         {.terminate =
              [p_maxLambda](const Vector<double> &p_point) {
                return LambdaRangeTerminationFunction(p_point, 0, p_maxLambda);

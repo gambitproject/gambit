@@ -1,5 +1,8 @@
 ## [17.0.0-beta.5] - unreleased
 
+### Fixed
+- `logit_solve_lambda` correctly returns the centroid for `lam` = 0 (#1258)
+
 ### Added
 - `pygambit.catalog.version` returns the version of the catalog of games in use.
 - `pygambit.catalog.Catalog` reads any version of the catalog of games.

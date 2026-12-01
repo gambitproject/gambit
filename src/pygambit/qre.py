@@ -77,6 +77,9 @@ def logit_solve_lambda(
 
         .. versionadded:: 17.0.0
     """
+    lams = [lam] if isinstance(lam, (int, float)) else list(lam)
+    if any(x < 0.0 for x in lams):
+        raise ValueError("logit_solve_lambda(): lam must be non-negative")
     if first_step <= 0.0:
         raise ValueError("logit_solve_lambda(): first_step argument must be positive")
     if max_accel < 1.0:
