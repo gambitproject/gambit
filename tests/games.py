@@ -30,6 +30,8 @@ def player_infosets(game: gbt.Game, player: str) -> list[tuple]:
     return list(game.get_infosets(player))
 
 
+_CENT6 = "McKelvey and Palfrey (1992), Figure 8 (6-move game): Centipede game"
+
 # (game.title, infoset label) -> the History of a member node, hand-verified against
 # each fixture file before `Infoset.label` (and thus by-label lookup) was removed
 # (17.0.0). `infoset_history_in_game` is a fixed stand-in for that removed lookup,
@@ -39,32 +41,33 @@ _INFOSET_LABEL_HISTORIES = {
     ("Test Extensive Form Game", "Infoset 1:1"): (),
     ("Test Extensive Form Game", "Infoset 2:1"): ("U1",),
     ("Test Extensive Form Game", "Infoset 3:1"): ("U1", "U2"),
-    ("A simple Poker game", "Alice has King"): ("King",),
-    ("A simple Poker game", "Alice has Queen"): ("Queen",),
-    ("A simple Poker game", "Bob's response"): ("King", "Bet"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(1,1)"):
+    ("Reiley et al. (2008), Figure 1: Stripped-down poker", "Professor has King"): ("King",),
+    ("Reiley et al. (2008), Figure 1: Stripped-down poker", "Professor has Queen"): ("Queen",),
+    ("Reiley et al. (2008), Figure 1: Stripped-down poker", "Student's response"):
+        ("King", "Bet"),
+    (_CENT6, "(1,1)"):
         ("1=rational", "2=rational"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(1,3)"):
+    (_CENT6, "(1,3)"):
         ("1=rational", "2=rational", "p", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(1,5)"):
+    (_CENT6, "(1,5)"):
         ("1=rational", "2=rational", "p", "p", "p", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(1,2)"):
+    (_CENT6, "(1,2)"):
         ("1=altruist", "2=rational"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(1,4)"):
+    (_CENT6, "(1,4)"):
         ("1=altruist", "2=rational", "p", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(1,6)"):
+    (_CENT6, "(1,6)"):
         ("1=altruist", "2=rational", "p", "p", "p", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(2,1)"):
+    (_CENT6, "(2,1)"):
         ("1=rational", "2=rational", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(2,4)"):
+    (_CENT6, "(2,4)"):
         ("1=rational", "2=rational", "p", "p", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(2,5)"):
+    (_CENT6, "(2,5)"):
         ("1=rational", "2=rational", "p", "p", "p", "p", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(2,2)"):
+    (_CENT6, "(2,2)"):
         ("1=rational", "2=altruist", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(2,3)"):
+    (_CENT6, "(2,3)"):
         ("1=rational", "2=altruist", "p", "p", "p"),
-    ("Centipede game. Three inning with probability of altruism.  ", "(2,6)"):
+    (_CENT6, "(2,6)"):
         ("1=rational", "2=altruist", "p", "p", "p", "p", "p"),
     ("AM-driver variation", "Absent-minded"): (),
     ("AM-driver variation", "Second"): ("1",),
@@ -141,6 +144,33 @@ def read_from_file(fn: str) -> gbt.Game:
         raise ValueError(f"Unknown file extension in {fn}")
 
 
+CATALOG_EXTENSION = pathlib.Path(__file__).parent / "test_games" / "catalog" / "games"
+
+
+def catalog_extension_slugs() -> list[str]:
+    """The slugs of the games in the test suite's extension to the catalog.
+
+    The extension holds games from the literature that are not yet in the pinned
+    catalog release, laid out as in the catalog repository's ``games`` directory.
+    """
+    return sorted(
+        p.parent.relative_to(CATALOG_EXTENSION).as_posix()
+        for p in CATALOG_EXTENSION.rglob("source.yaml")
+    )
+
+
+def load_catalog(slug: str) -> gbt.Game:
+    """Load the catalog game `slug`, from the test suite's extension to the catalog
+    if it is there and from the pinned catalog release otherwise."""
+    entry = CATALOG_EXTENSION / slug
+    if not (entry / "source.yaml").is_file():
+        return gbt.catalog.load(slug)
+    (path,) = (
+        p for p in entry.iterdir() if p.stem == entry.name and p.suffix in gbt.catalog.READERS
+    )
+    return gbt.catalog.READERS[path.suffix](str(path))
+
+
 def create_efg_corresponding_to_bimatrix_game_arrays(
     A: np.ndarray, B: np.ndarray, title: str
 ) -> gbt.Game:
@@ -170,15 +200,6 @@ def create_efg_corresponding_to_bimatrix_game(g: gbt.Game) -> gbt.Game:
     assert len(g.get_players()) == 2
     A, B = g.to_arrays()
     return create_efg_corresponding_to_bimatrix_game_arrays(A, B, g.title)
-
-
-def create_hs1988_base_game() -> gbt.Game:
-    """The base 2x2 game used in all examples from Harsanyi & Selten (1988) Section 4.11,
-    also featured as Figure 1 of Herings & Peeters (2001).
-    """
-    p1_payoffs = np.array([[2, 0], [0, 1]])
-    p2_payoffs = np.array([[1, 0], [0, 4]])
-    return gbt.StrategicGame.from_arrays(p1_payoffs, p2_payoffs, title="HS 1988 Base Game")
 
 
 ################################################################################################
@@ -228,25 +249,18 @@ def create_2x2_symmetric_coordination_nfg() -> gbt.Game:
 
 
 def create_stripped_down_poker_efg(nonterm_outcomes: bool = False) -> gbt.Game:
-    """
-    Returns
-    -------
-    Game
-        Stripped-Down Poker: A Classroom Game with Signaling and Bluﬃng
-        Reiley et al (2008)
+    """Stripped-down poker, catalog game ``journals/other/reiley2008/fig1``.
 
-        Two-player extensive-form poker game between Alice and Bob
-        Chance deals King or Queen to Fred
-        Alice can then Bet or Fold; after raising Bob is in an infoset with two nodes
-        and can choose to Call or Fold
+    With `nonterm_outcomes`, the same game with the ante and bets recorded as outcomes at
+    non-terminal nodes, so that each terminal payoff is the sum of the outcomes on its
+    path.
     """
     if not nonterm_outcomes:
-        return read_from_file("stripped_down_poker.efg")
+        return gbt.catalog.load("journals/other/reiley2008/fig1")
 
     g = gbt.ExtensiveGame(
-        players=["Alice", "Bob"],
-        title="Stripped-Down Poker: a simple game of one-card\
-                                            poker from Reiley et al (2008).",
+        players=["Professor", "Student"],
+        title="Stripped-down poker with non-terminal outcomes",
     )
     deals = ["King", "Queen"]
     g.append_event(gbt.H.path(), dict.fromkeys(deals, gbt.Rational(1, 2)))
@@ -254,20 +268,26 @@ def create_stripped_down_poker_efg(nonterm_outcomes: bool = False) -> gbt.Game:
     for card in deals:
         g.append_move(
             gbt.H.path(...).filter(lambda h, card=card: h[0].action == card),
-            player="Alice", actions=["Bet", "Fold"]
+            player="Professor", actions=["Bet", "Fold"]
         )
 
-    g.append_move(gbt.H.path(..., "Bet"), player="Bob", actions=["Call", "Fold"])
+    g.append_move(gbt.H.path(..., "Bet"), player="Student", actions=["Call", "Fold"])
 
-    g.make_outcome(gbt.H.path(), {"Alice": -1, "Bob": -1}, "Ante")
-    g.make_outcome(gbt.H.path(..., "Fold"), {"Alice": 0, "Bob": 2}, "Alice Folds")
-    g.make_outcome(gbt.H.path(..., "Bet"), {"Alice": -1, "Bob": 0}, "Alice Bets")
-    g.make_outcome(gbt.H.path(..., "Bet", "Fold"), {"Alice": 3, "Bob": 0}, "Bob Folds")
+    g.make_outcome(gbt.H.path(), {"Professor": -1, "Student": -1}, "Ante")
     g.make_outcome(
-        gbt.H.path("King", "Bet", "Call"), {"Alice": 4, "Bob": -1}, "Bob Calls and Loses"
+        gbt.H.path(..., "Fold"), {"Professor": 0, "Student": 2}, "Professor Folds"
+    )
+    g.make_outcome(gbt.H.path(..., "Bet"), {"Professor": -1, "Student": 0}, "Professor Bets")
+    g.make_outcome(
+        gbt.H.path(..., "Bet", "Fold"), {"Professor": 3, "Student": 0}, "Student Folds"
     )
     g.make_outcome(
-        gbt.H.path("Queen", "Bet", "Call"), {"Alice": 0, "Bob": 3}, "Bob Calls and Wins"
+        gbt.H.path("King", "Bet", "Call"), {"Professor": 4, "Student": -1},
+        "Student Calls and Loses"
+    )
+    g.make_outcome(
+        gbt.H.path("Queen", "Bet", "Call"), {"Professor": 0, "Student": 3},
+        "Student Calls and Wins"
     )
     return g
 
@@ -276,111 +296,50 @@ def _create_kuhn_poker_efg_without_outcomes():
     """
     Used in create_kuhn_poker_efg()
     """
-    g = gbt.ExtensiveGame(players=["Alice", "Bob"], title="Three-card poker (J, Q, K), two-player")
-    cards = ["J", "Q", "K"]
-    deals = ["JQ", "JK", "QJ", "QK", "KJ", "KQ"]
+    g = gbt.ExtensiveGame(
+        players=["Player I", "Player II"], title="Kuhn poker with non-terminal outcomes"
+    )
+    cards = ["1", "2", "3"]
+    deals = ["12", "13", "21", "23", "31", "32"]
 
     g.append_event(gbt.H.path(), dict.fromkeys(deals, gbt.Rational(1, 6)))
-    for alice_card in cards:
-        # Alice's first move
+    for card_1 in cards:
+        # Player I's first move
         g.append_move(
-            gbt.H.path(...).filter(lambda h, card=alice_card: h[0].action[0] == card),
-            "Alice", ["Check", "Bet"]
+            gbt.H.path(...).filter(lambda h, card=card_1: h[0].action[0] == card),
+            "Player I", ["Pass", "Bet"]
         )
-    for bob_card in cards:
-        # Bob's move after Alice checks
+    for card_2 in cards:
+        # Player II's move after Player I passes
         g.append_move(
-            gbt.H.path(..., "Check").filter(lambda h, card=bob_card: h[0].action[1] == card),
-            "Bob", ["Check", "Bet"]
+            gbt.H.path(..., "Pass").filter(lambda h, card=card_2: h[0].action[1] == card),
+            "Player II", ["Pass", "Bet"]
         )
-    for alice_card in cards:
-        # Alice's move if Bob's second action is bet
+    for card_1 in cards:
+        # Player I's move after Player I passes and Player II bets
         g.append_move(
-            gbt.H.path(..., "Check", "Bet").filter(
-                lambda h, card=alice_card: h[0].action[0] == card
+            gbt.H.path(..., "Pass", "Bet").filter(
+                lambda h, card=card_1: h[0].action[0] == card
             ),
-            "Alice", ["Fold", "Call"]
+            "Player I", ["Pass", "Bet"]
         )
-    for bob_card in cards:
-        # Bob's move after Alice bets initially
+    for card_2 in cards:
+        # Player II's move after Player I bets
         g.append_move(
-            gbt.H.path(..., "Bet").filter(lambda h, card=bob_card: h[0].action[1] == card),
-            "Bob", ["Fold", "Call"]
+            gbt.H.path(..., "Bet").filter(lambda h, card=card_2: h[0].action[1] == card),
+            "Player II", ["Pass", "Bet"]
         )
     return g
 
 
 def _kuhn_showdown_winner(deal: str):
     """
-    Used in:
-    _create_kuhn_poker_efg_only_term_outcomes();
-    _create_kuhn_poker_efg_nonterm_outcomes()
+    Used in _create_kuhn_poker_efg_nonterm_outcomes()
     """
-    # deal is an element of deals = ["JQ", "JK", "QJ", "QK", "KJ", "KQ"]
-    card_values = dict(J=0, Q=1, K=2)
+    # deal is an element of deals = ["12", "13", "21", "23", "31", "32"]
+    card_values = {"1": 0, "2": 1, "3": 2}
     a, b = deal
-    return "Alice" if card_values[a] > card_values[b] else "Bob"
-
-
-def _create_kuhn_poker_efg_only_term_outcomes() -> gbt.Game:
-    """
-    Used in create_kuhn_poker_efg()
-    """
-    g = _create_kuhn_poker_efg_without_outcomes()
-
-    def calculate_payoffs(term_history):
-        def showdown(deal, payoffs, pot):
-            payoffs[_kuhn_showdown_winner(deal)] += pot
-            return payoffs
-
-        def bet(player, payoffs, pot):
-            payoffs[player] += -1
-            pot += 1
-            return payoffs, pot
-
-        path = list(term_history.actions)
-        deal = path.pop(0)  # needed if there is a showdown
-        payoffs = dict(Alice=-1, Bob=-1)  # ante of 1 for both players
-        pot = 2
-        if path.pop(0) == "Check":  # Alice checks
-            if path.pop(0) == "Check":  # Bob checks
-                payoffs = showdown(deal, payoffs, pot)
-            else:  # Bob bets
-                payoffs, pot = bet("Bob", payoffs, pot)
-                if path.pop(0) == "Fold":  # Alice folds
-                    payoffs["Bob"] += pot
-                else:  # Alice calls
-                    payoffs, pot = bet("Alice", payoffs, pot)
-                    payoffs = showdown(deal, payoffs, pot)
-        else:  # Alice bets
-            payoffs, pot = bet("Alice", payoffs, pot)
-            if path.pop(0) == "Fold":  # Bob
-                payoffs["Alice"] += pot
-            else:  # Bob calls
-                payoffs, pot = bet("Bob", payoffs, pot)
-                payoffs = showdown(deal, payoffs, pot)
-
-        return tuple(payoffs.values())
-
-    # group terminal histories by their payoffs, so each of the 4 possible outcomes is
-    # created once
-    payoff_labels = {
-        (1, -1): "Alice wins 1",
-        (2, -2): "Alice wins 2",
-        (-1, 1): "Bob wins 1",
-        (-2, 2): "BOb wins 2",
-    }
-    histories_by_payoff = {payoffs: [] for payoffs in payoff_labels}
-    for term_history in g.get_histories(gbt.H.plays):
-        histories_by_payoff[calculate_payoffs(term_history)].append(term_history.actions)
-
-    for payoffs, histories in histories_by_payoff.items():
-        g.make_outcome(
-            selector_for_histories(histories), {"Alice": payoffs[0], "Bob": payoffs[1]},
-            payoff_labels[payoffs]
-        )
-
-    return g
+    return "Player I" if card_values[a] > card_values[b] else "Player II"
 
 
 def _create_kuhn_poker_efg_nonterm_outcomes() -> gbt.Game:
@@ -392,14 +351,14 @@ def _create_kuhn_poker_efg_nonterm_outcomes() -> gbt.Game:
     # each outcome's payoffs, keyed by the same labels used below; collected up front so each
     # outcome can be created once, attached to every node (terminal or not) that shares it.
     payoffs_by_key = {"Ante": (-1, -1)}
-    for player in ["Alice", "Bob"]:
-        payoffs_by_key[f"{player} bets"] = (-1, 0) if player == "Alice" else (0, -1)
+    for player in ["Player I", "Player II"]:
+        payoffs_by_key[f"{player} bets"] = (-1, 0) if player == "Player I" else (0, -1)
         payoffs_by_key[f"{player} wins showdown for pot of 2"] = (
-            (2, 0) if player == "Alice" else (0, 2)
+            (2, 0) if player == "Player I" else (0, 2)
         )
-        payoffs_by_key[f"{player} folds"] = (0, 3) if player == "Alice" else (3, 0)
-        payoffs_by_key[f"{player} calls and wins"] = (3, 0) if player == "Alice" else (0, 3)
-        payoffs_by_key[f"{player} calls and loses"] = (-1, 4) if player == "Alice" else (4, -1)
+        payoffs_by_key[f"{player} folds"] = (0, 3) if player == "Player I" else (3, 0)
+        payoffs_by_key[f"{player} calls and wins"] = (3, 0) if player == "Player I" else (0, 3)
+        payoffs_by_key[f"{player} calls and loses"] = (-1, 4) if player == "Player I" else (4, -1)
 
     histories_by_key = {key: [] for key in payoffs_by_key}
     histories_by_key["Ante"].append(())
@@ -412,23 +371,23 @@ def _create_kuhn_poker_efg_nonterm_outcomes() -> gbt.Game:
         deal = actions[0]
         winner = _kuhn_showdown_winner(deal)  # needed if there is a showdown
 
-        if actions[1] == "Check":  # Alice checks
-            if actions[2] == "Check":  # Bob checks
+        if actions[1] == "Pass":  # Player I passes
+            if actions[2] == "Pass":  # Player II passes
                 histories_by_key[f"{winner} wins showdown for pot of 2"].append(actions[:3])
-            else:  # Bob bets
-                histories_by_key["Bob bets"].append(actions[:3])
-                if actions[3] == "Fold":  # Alice folds
-                    histories_by_key["Alice folds"].append(actions[:4])
-                else:  # Alice calls
-                    tmp = "wins" if winner == "Alice" else "loses"
-                    histories_by_key[f"Alice calls and {tmp}"].append(actions[:4])
-        else:  # Alice bets
-            histories_by_key["Alice bets"].append(actions[:2])
-            if actions[2] == "Fold":  # Bob folds
-                histories_by_key["Bob folds"].append(actions[:3])
-            else:  # Bob calls
-                tmp = "wins" if winner == "Bob" else "loses"
-                histories_by_key[f"Bob calls and {tmp}"].append(actions[:3])
+            else:  # Player II bets
+                histories_by_key["Player II bets"].append(actions[:3])
+                if actions[3] == "Pass":  # Player I passes after a bet
+                    histories_by_key["Player I folds"].append(actions[:4])
+                else:  # Player I bets after a bet
+                    tmp = "wins" if winner == "Player I" else "loses"
+                    histories_by_key[f"Player I calls and {tmp}"].append(actions[:4])
+        else:  # Player I bets
+            histories_by_key["Player I bets"].append(actions[:2])
+            if actions[2] == "Pass":  # Player II passes after a bet
+                histories_by_key["Player II folds"].append(actions[:3])
+            else:  # Player II bets after a bet
+                tmp = "wins" if winner == "Player II" else "loses"
+                histories_by_key[f"Player II calls and {tmp}"].append(actions[:3])
 
     for term_history in g.get_histories(gbt.H.plays):
         collect_histories(term_history)
@@ -436,10 +395,10 @@ def _create_kuhn_poker_efg_nonterm_outcomes() -> gbt.Game:
     for key, histories in histories_by_key.items():
         # the same non-terminal node is revisited once per terminal descendant walked above
         deduped_histories = list(dict.fromkeys(histories))
-        alice_payoff, bob_payoff = payoffs_by_key[key]
+        payoff_1, payoff_2 = payoffs_by_key[key]
         g.make_outcome(
             selector_for_histories(deduped_histories),
-            {"Alice": alice_payoff, "Bob": bob_payoff}, key
+            {"Player I": payoff_1, "Player II": payoff_2}, key
         )
 
     return g
@@ -447,20 +406,14 @@ def _create_kuhn_poker_efg_nonterm_outcomes() -> gbt.Game:
 
 def create_kuhn_poker_efg(nonterm_outcomes: bool = False) -> gbt.Game:
     """
-    Returns
-    -------
-    Game
-        Kuhn poker with 3 cards and 2 players
+    Kuhn poker, catalog game ``books/kuhn1950``.
 
-        If nonterm_outcomes is True then the ante and bets are captured with nonterminal
-        outcomes; else the only outcomes are at terminal nodes.
-        In both cases, all terminal nodes have outcomes.
+    With `nonterm_outcomes`, the same game with the ante and bets recorded as outcomes at
+    non-terminal nodes; all terminal nodes still have outcomes.
     """
     if nonterm_outcomes:
-        g = _create_kuhn_poker_efg_nonterm_outcomes()
-    else:
-        g = _create_kuhn_poker_efg_only_term_outcomes()
-    return g
+        return _create_kuhn_poker_efg_nonterm_outcomes()
+    return load_catalog("books/kuhn1950")
 
 
 def kuhn_poker_lp_mixed_strategy_prof():
@@ -540,28 +493,11 @@ def create_EFG_for_nxn_bimatrix_coordination_game(n: int) -> gbt.Game:
 
 
 def create_EFG_for_6x6_bimatrix_with_long_LH_paths_and_unique_eq() -> gbt.Game:
-    # 6 x 6 Payoff matrix A:
-    A = [
-        [-180, 72, -333, 297, -153, 270],
-        [-30, 17, -33, 42, -3, 20],
-        [-81, 36, -126, 126, -36, 90],
-        [90, -36, 126, -126, 36, -81],
-        [20, -3, 42, -33, 17, -30],
-        [270, -153, 297, -333, 72, -180],
-    ]
-    # 6 x 6 Payoff matrix B:
-    B = [
-        [72, 36, 17, -3, -36, -153],
-        [-180, -81, -30, 20, 90, 270],
-        [297, 126, 42, -33, -126, -333],
-        [-333, -126, -33, 42, 126, 297],
-        [270, 90, 20, -30, -81, -180],
-        [-153, -36, -3, 17, 36, 72],
-    ]
-    A = np.array(A)
-    B = np.array(B)
-    title = "6x6 Long Lemke-Howson Paths, unique eq"
-    return create_efg_corresponding_to_bimatrix_game_arrays(A, B, title)
+    """The extensive game corresponding to catalog game
+    ``journals/econometrica/savanivonstengel2006/6x6_unique_eq``."""
+    return create_efg_corresponding_to_bimatrix_game(
+        load_catalog("journals/econometrica/savanivonstengel2006/6x6_unique_eq")
+    )
 
 
 def create_allpay_correlated_types_efg(p: gbt.Rational, common_value: bool,

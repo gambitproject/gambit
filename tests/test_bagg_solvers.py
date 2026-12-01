@@ -13,9 +13,9 @@ import pygambit as gbt
 from . import bagg_oracle, games
 
 R = gbt.Rational
-SHARED = "bayesian_2p2t_shared_node.bagg"
-TWO_BY_TWO = "2x2.bagg"
-COFFEE = "Bayesian-Coffee-3-2-2-3.bagg"
+SHARED = "bagg/two_player_two_type_shared_node.bagg"
+TWO_BY_TWO = "bagg/2x2.bagg"
+COFFEE = "bagg/bayesian_coffee_3_2_2_3.bagg"
 
 
 def _grouped(profile) -> dict:

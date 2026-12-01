@@ -1,0 +1,26 @@
+player 1 name 1
+player 2 name 2
+level 0 node 1 player 0
+level 4 node 2 player 1 xshift -9.75 from 1 move 1~0.2
+level 16 node 3 xshift -2.5 from 2 move l payoffs 5 -5
+level 8 node 4 player 2 xshift 2.5 from 2 move r
+level 12 node 5 xshift -2 from 4 move p
+level 16 node 6 xshift -1 from 5 move L payoffs 10 -10
+level 16 node 7 xshift 1 from 5 move R payoffs 15 -15
+level 12 node 8 xshift 2 from 4 move q
+level 16 node 9 xshift -1 from 8 move L payoffs 20 -20
+level 16 node 10 xshift 1 from 8 move R payoffs -5 5
+level 4 node 11 xshift -1.25 from 1 move 2~0.2
+level 16 node 12 xshift -1 from 11 move c payoffs 10 -10
+level 16 node 13 xshift 1 from 11 move d payoffs 20 -20
+level 4 node 14 xshift 4.75 from 1 move 3~0.2
+level 8 node 15 xshift -2 from 14 move c
+level 16 node 16 xshift -1 from 15 move s payoffs 20 -20
+level 16 node 17 xshift 1 from 15 move t payoffs 50 -50
+level 8 node 18 xshift 2 from 14 move d
+level 16 node 19 xshift -1 from 18 move s payoffs 30 -30
+level 16 node 20 xshift 1 from 18 move t payoffs 15 -15
+level 16 node 21 xshift 9.75 from 1 move 4~0.4 payoffs 5 -5
+iset 5 8 player 1
+iset 11 14 player 1
+iset 15 18 player 2

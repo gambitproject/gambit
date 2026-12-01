@@ -59,9 +59,9 @@ def test_relabel_strategies_scope_is_the_player():
 
 def test_relabel_strategies_tree_game_raises():
     """`relabel_strategies` does not exist on a game with a tree representation."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     with pytest.raises(AttributeError):
-        game.relabel_strategies("Alice", {"11": "XY"})
+        game.relabel_strategies("Professor", {"11": "XY"})
 
 
 def _payoffs_by_label(game: gbt.Game) -> dict:

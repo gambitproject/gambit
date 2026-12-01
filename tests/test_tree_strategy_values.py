@@ -47,10 +47,10 @@ def _n_types_game(n: int) -> gbt.Game:
 PERFECT_RECALL = [
     pytest.param(games.create_stripped_down_poker_efg(), id="poker"),
     pytest.param(
-        games.read_from_file("chance_in_middle_with_nonterm_outcomes.efg"),
+        games.read_from_file("chance/chance_in_middle_nonterm_outcomes.efg"),
         id="chance-in-middle-nonterminal-outcomes",
     ),
-    pytest.param(games.read_from_file("basic_extensive_game.efg"), id="basic"),
+    pytest.param(games.read_from_file("mutation/three_player_tree.efg"), id="basic"),
 ]
 
 
@@ -79,7 +79,7 @@ def test_pure_profile_matches_per_strategy_path(game: gbt.Game):
 
 
 def test_imperfect_recall_falls_back_via_conversion_constructor():
-    game = games.read_from_file("gilboa_two_agents.efg")
+    game = games.read_from_file("imperfect_recall/gilboa1997_fig2_two_players.efg")
     assert not game.is_perfect_recall()
     behavior = game.mixed_behavior_profile(rational=True)
     profile = behavior.as_strategy()

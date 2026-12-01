@@ -44,7 +44,7 @@ def test_mixed_strategy_profile_game_structure_changed_no_tree():
 
 
 def test_mixed_strategy_profile_game_structure_changed_tree():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     profiles = [game.mixed_strategy_profile(rational=b) for b in [False, True]]
     player = game.get_players()[0]
     game.set_move_actions(gbt.H.path(), ["D1"], drop=True)
@@ -80,7 +80,7 @@ def test_mixed_strategy_profile_game_structure_changed_tree():
 
 
 def test_mixed_behavior_profile_game_structure_changed():
-    game = games.read_from_file("basic_extensive_game.efg")
+    game = games.read_from_file("mutation/three_player_tree.efg")
     profiles = [game.mixed_behavior_profile(rational=b) for b in [False, True]]
     game.set_move_actions(gbt.H.path(), ["D1"], drop=True)
     for profile in profiles:

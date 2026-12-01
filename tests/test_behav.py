@@ -45,8 +45,8 @@ def _member_selector(game: gbt.Game, label: str) -> gbt.Selector:
 @pytest.mark.parametrize(
     "game,rational_flag,payoffs",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False, (3.0, 3.0, 3.25)),
-        (games.read_from_file("mixed_behavior_game.efg"), True, (3, 3, "13/4")),
+        (games.read_from_file("profiles/three_player_reference.efg"), False, (3.0, 3.0, 3.25)),
+        (games.read_from_file("profiles/three_player_reference.efg"), True, (3, 3, "13/4")),
         (games.create_stripped_down_poker_efg(), False, (-0.25, 0.25)),
         (games.create_stripped_down_poker_efg(), True, ("-1/4", "1/4")),
     ],
@@ -62,7 +62,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
     "game,player_label,infoset_label,action_label,prob,rational_flag",
     [
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             "U1",
@@ -70,7 +70,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             "D1",
@@ -78,7 +78,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             "U2",
@@ -86,7 +86,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             "D2",
@@ -94,7 +94,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             "U3",
@@ -102,7 +102,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             "D3",
@@ -110,7 +110,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             "U1",
@@ -118,7 +118,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             "D1",
@@ -126,7 +126,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             "U2",
@@ -134,7 +134,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             "D2",
@@ -142,7 +142,7 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             "U3",
@@ -150,25 +150,109 @@ def test_payoffs_reference(game: gbt.Game, rational_flag: bool, payoffs: tuple):
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             "D3",
             "1/2",
             True,
         ),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has King", "Bet", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has King", "Fold", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has Queen", "Bet", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has Queen", "Fold", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", "Call", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", "Fold", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has King", "Bet", "1/2", True),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has King", "Fold", "1/2", True),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has Queen", "Bet", "1/2", True),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has Queen", "Fold", "1/2", True),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", "Call", "1/2", True),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", "Fold", "1/2", True),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has King",
+            "Bet",
+            0.5,
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has King",
+            "Fold",
+            0.5,
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has Queen",
+            "Bet",
+            0.5,
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has Queen",
+            "Fold",
+            0.5,
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            "Call",
+            0.5,
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            "Fold",
+            0.5,
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has King",
+            "Bet",
+            "1/2",
+            True,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has King",
+            "Fold",
+            "1/2",
+            True,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has Queen",
+            "Bet",
+            "1/2",
+            True,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has Queen",
+            "Fold",
+            "1/2",
+            True,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            "Call",
+            "1/2",
+            True,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            "Fold",
+            "1/2",
+            True,
+        ),
     ],
 )
 def test_profile_indexing_by_player_infoset_action_reference(
@@ -190,53 +274,89 @@ def test_profile_indexing_by_player_infoset_action_reference(
     "game,player_label,infoset_label,probs,rational_flag",
     [
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             [0.5, 0.5],
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             [0.5, 0.5],
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             [0.5, 0.5],
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             ["1/2", "1/2"],
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             ["1/2", "1/2"],
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             ["1/2", "1/2"],
             True,
         ),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has King", [0.5, 0.5], False),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has Queen", [0.5, 0.5], False),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", [0.5, 0.5], False),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has King", ["1/2", "1/2"], True),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has Queen", ["1/2", "1/2"], True),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", ["1/2", "1/2"], True),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has King",
+            [0.5, 0.5],
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has Queen",
+            [0.5, 0.5],
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            [0.5, 0.5],
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has King",
+            ["1/2", "1/2"],
+            True,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has Queen",
+            ["1/2", "1/2"],
+            True,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            ["1/2", "1/2"],
+            True,
+        ),
     ],
 )
 def test_profile_indexing_by_selector_reference(
@@ -257,8 +377,8 @@ def test_profile_indexing_by_selector_reference(
 @pytest.mark.parametrize(
     "game,player_label,other_player_label",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 1", "Player 2"),
-        (games.create_stripped_down_poker_efg(), "Alice", "Bob"),
+        (games.read_from_file("profiles/three_player_reference.efg"), "Player 1", "Player 2"),
+        (games.create_stripped_down_poker_efg(), "Professor", "Student"),
     ],
 )
 def test_behavior_indexing_rejects_selector_from_different_player(
@@ -277,16 +397,51 @@ def test_behavior_indexing_rejects_selector_from_different_player(
 @pytest.mark.parametrize(
     "game,player_label,behav_data,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 1", [[0.5, 0.5]], False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 2", [[0.5, 0.5]], False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 3", [[0.5, 0.5]], False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 1", [["1/2", "1/2"]], True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 2", [["1/2", "1/2"]], True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 3", [["1/2", "1/2"]], True),
-        (games.create_stripped_down_poker_efg(), "Alice", [[0.5, 0.5], [0.5, 0.5]], False),
-        (games.create_stripped_down_poker_efg(), "Bob", [[0.5, 0.5]], False),
-        (games.create_stripped_down_poker_efg(), "Alice", [["1/2", "1/2"], ["1/2", "1/2"]], True),
-        (games.create_stripped_down_poker_efg(), "Bob", [["1/2", "1/2"]], True),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 1",
+            [[0.5, 0.5]],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 2",
+            [[0.5, 0.5]],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 3",
+            [[0.5, 0.5]],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 1",
+            [["1/2", "1/2"]],
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 2",
+            [["1/2", "1/2"]],
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 3",
+            [["1/2", "1/2"]],
+            True,
+        ),
+        (games.create_stripped_down_poker_efg(), "Professor", [[0.5, 0.5], [0.5, 0.5]], False),
+        (games.create_stripped_down_poker_efg(), "Student", [[0.5, 0.5]], False),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            [["1/2", "1/2"], ["1/2", "1/2"]],
+            True,
+        ),
+        (games.create_stripped_down_poker_efg(), "Student", [["1/2", "1/2"]], True),
     ],
 )
 def test_profile_indexing_by_player_label_reference(
@@ -307,30 +462,102 @@ def test_profile_indexing_by_player_label_reference(
 @pytest.mark.parametrize(
     "game,infoset_label,action_label,prob,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 1:1", "U1", 0.72, False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 1:1", "D1", 0.28, False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 2:1", "U2", 0.42, False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 2:1", "D2", 0.58, False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 3:1", "U3", 0.02, False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 3:1", "D3", 0.98, False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 1:1", "U1", "2/9", True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 1:1", "D1", "7/9", True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 2:1", "U2", "4/13", True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 2:1", "D2", "9/13", True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 3:1", "U3", "1/98", True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Infoset 3:1", "D3", "97/98", True),
-        (games.create_stripped_down_poker_efg(), "Alice has King", "Bet", 0.1, False),
-        (games.create_stripped_down_poker_efg(), "Alice has King", "Fold", 0.2, False),
-        (games.create_stripped_down_poker_efg(), "Alice has Queen", "Bet", 0.3, False),
-        (games.create_stripped_down_poker_efg(), "Alice has Queen", "Fold", 0.4, False),
-        (games.create_stripped_down_poker_efg(), "Bob's response", "Call", 0.5, False),
-        (games.create_stripped_down_poker_efg(), "Bob's response", "Fold", 0.6, False),
-        (games.create_stripped_down_poker_efg(), "Alice has King", "Bet", "1/10", True),
-        (games.create_stripped_down_poker_efg(), "Alice has King", "Fold", "2/10", True),
-        (games.create_stripped_down_poker_efg(), "Alice has Queen", "Bet", "3/10", True),
-        (games.create_stripped_down_poker_efg(), "Alice has Queen", "Fold", "4/10", True),
-        (games.create_stripped_down_poker_efg(), "Bob's response", "Call", "5/10", True),
-        (games.create_stripped_down_poker_efg(), "Bob's response", "Fold", "6/10", True),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 1:1",
+            "U1",
+            0.72,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 1:1",
+            "D1",
+            0.28,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 2:1",
+            "U2",
+            0.42,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 2:1",
+            "D2",
+            0.58,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 3:1",
+            "U3",
+            0.02,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 3:1",
+            "D3",
+            0.98,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 1:1",
+            "U1",
+            "2/9",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 1:1",
+            "D1",
+            "7/9",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 2:1",
+            "U2",
+            "4/13",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 2:1",
+            "D2",
+            "9/13",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 3:1",
+            "U3",
+            "1/98",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Infoset 3:1",
+            "D3",
+            "97/98",
+            True,
+        ),
+        (games.create_stripped_down_poker_efg(), "Professor has King", "Bet", 0.1, False),
+        (games.create_stripped_down_poker_efg(), "Professor has King", "Fold", 0.2, False),
+        (games.create_stripped_down_poker_efg(), "Professor has Queen", "Bet", 0.3, False),
+        (games.create_stripped_down_poker_efg(), "Professor has Queen", "Fold", 0.4, False),
+        (games.create_stripped_down_poker_efg(), "Student's response", "Call", 0.5, False),
+        (games.create_stripped_down_poker_efg(), "Student's response", "Fold", 0.6, False),
+        (games.create_stripped_down_poker_efg(), "Professor has King", "Bet", "1/10", True),
+        (games.create_stripped_down_poker_efg(), "Professor has King", "Fold", "2/10", True),
+        (games.create_stripped_down_poker_efg(), "Professor has Queen", "Bet", "3/10", True),
+        (games.create_stripped_down_poker_efg(), "Professor has Queen", "Fold", "4/10", True),
+        (games.create_stripped_down_poker_efg(), "Student's response", "Call", "5/10", True),
+        (games.create_stripped_down_poker_efg(), "Student's response", "Fold", "6/10", True),
     ],
 )
 def test_set_probabilities_action(
@@ -348,65 +575,89 @@ def test_set_probabilities_action(
     "game,player_label,infoset_label,probs,rational_flag",
     [
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             [0.72, 0.28],
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             [0.42, 0.58],
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             [0.02, 0.98],
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 1",
             "Infoset 1:1",
             ["7/9", "2/9"],
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 2",
             "Infoset 2:1",
             ["4/13", "9/13"],
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             "Player 3",
             "Infoset 3:1",
             ["1/98", "97/98"],
             True,
         ),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has King", [0.1, 0.9], False),
-        (games.create_stripped_down_poker_efg(), "Alice", "Alice has Queen", [0.2, 0.8], False),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", [0.3, 0.7], False),
         (
             games.create_stripped_down_poker_efg(),
-            "Alice",
-            "Alice has King",
+            "Professor",
+            "Professor has King",
+            [0.1, 0.9],
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has Queen",
+            [0.2, 0.8],
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            [0.3, 0.7],
+            False,
+        ),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            "Professor has King",
             ["1/10", "9/10"],
             True,
         ),
         (
             games.create_stripped_down_poker_efg(),
-            "Alice",
-            "Alice has Queen",
+            "Professor",
+            "Professor has Queen",
             ["2/10", "8/10"],
             True,
         ),
-        (games.create_stripped_down_poker_efg(), "Bob", "Bob's response", ["3/10", "7/10"], True),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Student",
+            "Student's response",
+            ["3/10", "7/10"],
+            True,
+        ),
     ],
 )
 def test_set_probabilities_infoset(
@@ -426,16 +677,51 @@ def test_set_probabilities_infoset(
 @pytest.mark.parametrize(
     "game,player_label,behav_data,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 1", [[0.72, 0.28]], False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 2", [[0.42, 0.58]], False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 3", [[0.02, 0.98]], False),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 1", [["7/9", "2/9"]], True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 2", [["4/13", "9/13"]], True),
-        (games.read_from_file("mixed_behavior_game.efg"), "Player 3", [["1/98", "97/98"]], True),
-        (games.create_stripped_down_poker_efg(), "Alice", [[0.1, 0.9], [0.5, 0.5]], False),
-        (games.create_stripped_down_poker_efg(), "Bob", [[0.6, 0.4]], False),
-        (games.create_stripped_down_poker_efg(), "Alice", [["1/3", "2/3"], ["1/2", "1/2"]], True),
-        (games.create_stripped_down_poker_efg(), "Bob", [["2/3", "1/3"]], True),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 1",
+            [[0.72, 0.28]],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 2",
+            [[0.42, 0.58]],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 3",
+            [[0.02, 0.98]],
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 1",
+            [["7/9", "2/9"]],
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 2",
+            [["4/13", "9/13"]],
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            "Player 3",
+            [["1/98", "97/98"]],
+            True,
+        ),
+        (games.create_stripped_down_poker_efg(), "Professor", [[0.1, 0.9], [0.5, 0.5]], False),
+        (games.create_stripped_down_poker_efg(), "Student", [[0.6, 0.4]], False),
+        (
+            games.create_stripped_down_poker_efg(),
+            "Professor",
+            [["1/3", "2/3"], ["1/2", "1/2"]],
+            True,
+        ),
+        (games.create_stripped_down_poker_efg(), "Student", [["2/3", "1/3"]], True),
     ],
 )
 def test_set_probabilities_player_by_label(
@@ -467,7 +753,7 @@ def _p1_selector(game: gbt.Game) -> gbt.Selector:
 
 
 def test_behavior_setitem_allows_sparse_distribution():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     selector = _p1_selector(game)
     profile[selector] = {"U1": 1}
@@ -475,7 +761,7 @@ def test_behavior_setitem_allows_sparse_distribution():
 
 
 def test_set_mixed_action_sparse_matches_setitem():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     selector = _p1_selector(game)
     sparse_profile = game.mixed_behavior_profile()
     sparse_profile.set_mixed_action(selector, {"U1": 1}, sparse=True)
@@ -485,7 +771,7 @@ def test_set_mixed_action_sparse_matches_setitem():
 
 
 def test_set_mixed_action_defaults_to_requiring_every_label():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     selector = _p1_selector(game)
     with pytest.raises(ValueError, match="exactly one weight"):
@@ -494,7 +780,7 @@ def test_set_mixed_action_defaults_to_requiring_every_label():
 
 @pytest.mark.parametrize("sparse", [False, True])
 def test_setitem_and_set_mixed_action_reject_unknown_action_label(sparse: bool):
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     selector = _p1_selector(game)
     with pytest.raises(ValueError, match="not an action label"):
@@ -504,7 +790,7 @@ def test_setitem_and_set_mixed_action_reject_unknown_action_label(sparse: bool):
 
 
 def test_behavior_setitem_empty_distribution_is_all_zero_error():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     selector = _p1_selector(game)
     with pytest.raises(ValueError, match="zero"):
@@ -513,7 +799,7 @@ def test_behavior_setitem_empty_distribution_is_all_zero_error():
 
 @pytest.mark.parametrize("sparse", [False, True])
 def test_setitem_and_set_mixed_action_reject_non_mapping(sparse: bool):
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     selector = _p1_selector(game)
     with pytest.raises(TypeError, match="Mapping"):
@@ -524,7 +810,7 @@ def test_setitem_and_set_mixed_action_reject_non_mapping(sparse: bool):
 
 @pytest.mark.parametrize("sparse", [False, True])
 def test_setitem_and_set_mixed_action_reject_uncoercible_weight(sparse: bool):
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     selector = _p1_selector(game)
     full_distribution = {"U1": "abc", "D1": 0}
@@ -536,7 +822,7 @@ def test_setitem_and_set_mixed_action_reject_uncoercible_weight(sparse: bool):
 
 def test_behavior_setitem_sparse_rejects_negative_weight():
     """Negativity is checked even for weights given under a sparse distribution."""
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     selector = _p1_selector(game)
     with pytest.raises(ValueError, match="negative"):
@@ -548,7 +834,7 @@ def test_behavior_indexing_rejects_history(sparse: bool):
     """MixedBehaviorProfile's indexing is Selector-only; a bare `History` tuple is
     not accepted, following the same pattern as `Game.get_minimal_subgame`.
     """
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile()
     history = games.player_infosets(game, "Player 1")[0]
     with pytest.raises(TypeError):
@@ -564,7 +850,7 @@ def test_mixed_action_and_behavior_are_frozen_snapshots(rational_flag: bool):
     """MixedAction/MixedBehavior are snapshots taken at retrieval time: they do not
     reflect later mutations to the profile they came from.
     """
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile(rational=rational_flag)
     selector = _p1_selector(game)
     action_before = profile[selector]
@@ -577,7 +863,7 @@ def test_mixed_action_and_behavior_are_frozen_snapshots(rational_flag: bool):
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 def test_behavior_copy_mutating_copy_does_not_affect_original(rational_flag: bool):
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     original = game.mixed_behavior_profile(rational=rational_flag)
     selector = _p1_selector(game)
     original_before = dict(original[selector])
@@ -589,7 +875,7 @@ def test_behavior_copy_mutating_copy_does_not_affect_original(rational_flag: boo
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 def test_behavior_copy_mutating_original_does_not_affect_copy(rational_flag: bool):
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     original = game.mixed_behavior_profile(rational=rational_flag)
     selector = _p1_selector(game)
     copy = original.copy()
@@ -601,13 +887,13 @@ def test_behavior_copy_mutating_original_does_not_affect_copy(rational_flag: boo
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 def test_as_float_returns_double(rational_flag: bool):
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     result = game.mixed_behavior_profile(rational=rational_flag).as_float()
     assert isinstance(result, gbt.MixedBehaviorProfileDouble)
 
 
 def test_as_float_converts_rational_probabilities():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile(rational=True)
     selector = _p1_selector(game)
     profile[selector] = {"U1": "1/3", "D1": "2/3"}
@@ -616,7 +902,7 @@ def test_as_float_converts_rational_probabilities():
 
 
 def test_as_float_is_independent_copy():
-    game = games.read_from_file("mixed_behavior_game.efg")
+    game = games.read_from_file("profiles/three_player_reference.efg")
     profile = game.mixed_behavior_profile(rational=False)
     selector = _p1_selector(game)
     result = profile.as_float()
@@ -628,36 +914,116 @@ def test_as_float_is_independent_copy():
 @pytest.mark.parametrize(
     "game,path,realiz_prob,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), [], "1", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1"], "1/2", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "U2"], "1/4", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "U2", "U3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "U2", "D3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "D2"], "1/4", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "D2", "U3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "D2", "D3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1"], "1/2", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "U2"], "1/4", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "U2", "U3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "U2", "D3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "D2"], "1/4", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "D2", "U3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "D2", "D3"], "1/8", True),
-        (games.read_from_file("mixed_behavior_game.efg"), [], 1.0, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1"], 0.5, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "U2"], 0.25, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "U2", "U3"], 0.125, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "U2", "D3"], 0.125, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "D2"], 0.25, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "D2", "U3"], 0.125, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["U1", "D2", "D3"], 0.125, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1"], 0.5, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "U2"], 0.25, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "U2", "U3"], 0.125, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "U2", "D3"], 0.125, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "D2"], 0.25, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "D2", "U3"], 0.125, False),
-        (games.read_from_file("mixed_behavior_game.efg"), ["D1", "D2", "D3"], 0.125, False),
+        (games.read_from_file("profiles/three_player_reference.efg"), [], "1", True),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["U1"], "1/2", True),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["U1", "U2"], "1/4", True),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "U2", "U3"],
+            "1/8",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "U2", "D3"],
+            "1/8",
+            True,
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["U1", "D2"], "1/4", True),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "D2", "U3"],
+            "1/8",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "D2", "D3"],
+            "1/8",
+            True,
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["D1"], "1/2", True),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["D1", "U2"], "1/4", True),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "U2", "U3"],
+            "1/8",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "U2", "D3"],
+            "1/8",
+            True,
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["D1", "D2"], "1/4", True),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "D2", "U3"],
+            "1/8",
+            True,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "D2", "D3"],
+            "1/8",
+            True,
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), [], 1.0, False),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["U1"], 0.5, False),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["U1", "U2"], 0.25, False),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "U2", "U3"],
+            0.125,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "U2", "D3"],
+            0.125,
+            False,
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["U1", "D2"], 0.25, False),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "D2", "U3"],
+            0.125,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["U1", "D2", "D3"],
+            0.125,
+            False,
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["D1"], 0.5, False),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["D1", "U2"], 0.25, False),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "U2", "U3"],
+            0.125,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "U2", "D3"],
+            0.125,
+            False,
+        ),
+        (games.read_from_file("profiles/three_player_reference.efg"), ["D1", "D2"], 0.25, False),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "D2", "U3"],
+            0.125,
+            False,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["D1", "D2", "D3"],
+            0.125,
+            False,
+        ),
         (games.create_stripped_down_poker_efg(), [], "1", True),
         (games.create_stripped_down_poker_efg(), ["King"], "1/2", True),
         (games.create_stripped_down_poker_efg(), ["King", "Bet"], "1/4", True),
@@ -694,8 +1060,8 @@ def test_realiz_prob_nodes_reference(
 @pytest.mark.parametrize(
     "game,rational_flag,infoset_probs",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False, (1.0, 1.0, 1.0)),
-        (games.read_from_file("mixed_behavior_game.efg"), True, (1, 1, 1)),
+        (games.read_from_file("profiles/three_player_reference.efg"), False, (1.0, 1.0, 1.0)),
+        (games.read_from_file("profiles/three_player_reference.efg"), True, (1, 1, 1)),
         (games.create_stripped_down_poker_efg(), False, (0.5, 0.5, 0.5)),
         (games.create_stripped_down_poker_efg(), True, ("1/2", "1/2", "1/2")),
     ],
@@ -711,31 +1077,91 @@ def test_infoset_probs_reference(game: gbt.Game, rational_flag: bool, infoset_pr
     "game,infoset_label,prob,rational_flag",
     [
         # P1 infoset 1 is absent-minded (root + one reentry)
-        (games.read_from_file("noPR-AM-driver-one-player.efg"), "Absent-minded", 1.0, False),
-        (games.read_from_file("noPR-AM-driver-one-player.efg"), "Second", 0.5, False),
-        (games.read_from_file("noPR-AM-driver-one-player.efg"), "Third", 0.125, False),
-        (games.read_from_file("noPR-AM-driver-one-player.efg"), "Absent-minded", "1", True),
-        (games.read_from_file("noPR-AM-driver-one-player.efg"), "Second", "1/2", True),
-        (games.read_from_file("noPR-AM-driver-one-player.efg"), "Third", "1/8", True),
+        (
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
+            "Absent-minded",
+            1.0,
+            False,
+        ),
+        (games.read_from_file("absent_mindedness/driver_one_player.efg"), "Second", 0.5, False),
+        (games.read_from_file("absent_mindedness/driver_one_player.efg"), "Third", 0.125, False),
+        (
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
+            "Absent-minded",
+            "1",
+            True,
+        ),
+        (games.read_from_file("absent_mindedness/driver_one_player.efg"), "Second", "1/2", True),
+        (games.read_from_file("absent_mindedness/driver_one_player.efg"), "Third", "1/8", True),
         # P1 infoset 1 has 3 members (root + both children are reentries)
-        (games.read_from_file("noPR-action-AM.efg"), "Absent-minded", 1.0, False),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 1", 0.25, False),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 2", 0.25, False),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 3", 0.25, False),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 4", 0.25, False),
-        (games.read_from_file("noPR-action-AM.efg"), "Absent-minded", "1", True),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 1", "1/4", True),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 2", "1/4", True),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 3", "1/4", True),
-        (games.read_from_file("noPR-action-AM.efg"), "Response 4", "1/4", True),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Absent-minded",
+            1.0,
+            False,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 1",
+            0.25,
+            False,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 2",
+            0.25,
+            False,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 3",
+            0.25,
+            False,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 4",
+            0.25,
+            False,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Absent-minded",
+            "1",
+            True,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 1",
+            "1/4",
+            True,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 2",
+            "1/4",
+            True,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 3",
+            "1/4",
+            True,
+        ),
+        (
+            games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+            "Response 4",
+            "1/4",
+            True,
+        ),
         # # P1 infoset 1 has 3 members (3-node chain with the last member being
         # # behavioral-strategy-reachable, but not pure-strategy-reachable)
-        (games.read_from_file("noPR-action-AM-three-chain.efg"), "Absent-minded", 1.0, False),
-        (games.read_from_file("noPR-action-AM-three-chain.efg"), "Second", 0.5, False),
-        (games.read_from_file("noPR-action-AM-three-chain.efg"), "Player 2", 0.0625, False),
-        (games.read_from_file("noPR-action-AM-three-chain.efg"), "Absent-minded", "1", True),
-        (games.read_from_file("noPR-action-AM-three-chain.efg"), "Second", "1/2", True),
-        (games.read_from_file("noPR-action-AM-three-chain.efg"), "Player 2", "1/16", True),
+        (games.read_from_file("absent_mindedness/three_chain.efg"), "Absent-minded", 1.0, False),
+        (games.read_from_file("absent_mindedness/three_chain.efg"), "Second", 0.5, False),
+        (games.read_from_file("absent_mindedness/three_chain.efg"), "Player 2", 0.0625, False),
+        (games.read_from_file("absent_mindedness/three_chain.efg"), "Absent-minded", "1", True),
+        (games.read_from_file("absent_mindedness/three_chain.efg"), "Second", "1/2", True),
+        (games.read_from_file("absent_mindedness/three_chain.efg"), "Player 2", "1/16", True),
     ],
 )
 def test_absent_minded_infoset_prob(
@@ -760,7 +1186,7 @@ def test_nature_rooted_game_root_reached_with_certainty(rational_flag: bool):
 def test_infoset_probs_and_event_probs_partition_by_kind(rational_flag: bool):
     """`infoset_probs` covers exactly the personal players' information sets and
     `event_probs` exactly the chance player's events; each rejects the other kind."""
-    game = games.read_from_file("stripped_down_poker.efg")
+    game = games.create_stripped_down_poker_efg()
     profile = game.mixed_behavior_profile(rational=rational_flag)
     infoset_probs = profile.infoset_probs
     event_probs = profile.event_probs
@@ -778,8 +1204,8 @@ def test_infoset_probs_and_event_probs_partition_by_kind(rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag,infoset_values",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False, (3.0, 3.0, 3.25)),
-        (games.read_from_file("mixed_behavior_game.efg"), True, (3, 3, "13/4")),
+        (games.read_from_file("profiles/three_player_reference.efg"), False, (3.0, 3.0, 3.25)),
+        (games.read_from_file("profiles/three_player_reference.efg"), True, (3, 3, "13/4")),
         (games.create_stripped_down_poker_efg(), False, (0.25, -0.75, -0.5)),
         (games.create_stripped_down_poker_efg(), True, ("1/4", "-3/4", "-1/2")),
     ],
@@ -795,11 +1221,15 @@ def test_infoset_values_reference(game: gbt.Game, rational_flag: bool, infoset_v
     "game,rational_flag,action_values",
     [
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             False,
             ((3.0, 3.0), (3.0, 3.0), (3.5, 3.0)),
         ),
-        (games.read_from_file("mixed_behavior_game.efg"), True, ((3, 3), (3, 3), ("7/2", 3))),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            True,
+            ((3, 3), (3, 3), ("7/2", 3)),
+        ),
         (games.create_stripped_down_poker_efg(), False, ((1.5, -1), (-0.5, -1), (0, -1))),
         (
             games.create_stripped_down_poker_efg(),
@@ -823,8 +1253,8 @@ def test_action_values_reference(game: gbt.Game, rational_flag: bool, action_val
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
         (games.create_kuhn_poker_efg(), False),
@@ -846,8 +1276,8 @@ def test_action_regret_consistency(game: gbt.Game, rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
         (games.create_kuhn_poker_efg(), False),
@@ -867,14 +1297,14 @@ def test_infoset_regret_consistency(game: gbt.Game, rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
         (games.create_kuhn_poker_efg(), False),
         (games.create_kuhn_poker_efg(), True),
-        (games.read_from_file("3_player.efg"), False),
-        (games.read_from_file("3_player.efg"), True),
+        (games.read_from_file("equilibria/three_player.efg"), False),
+        (games.read_from_file("equilibria/three_player.efg"), True),
     ],
 )
 def test_max_regret_consistency(game: gbt.Game, rational_flag: bool):
@@ -915,26 +1345,26 @@ def _pure_behavior_profile(game: gbt.Game, rational_flag: bool) -> gbt.MixedBeha
 
 
 _PERFECT_RECALL_TREES = [
-    games.read_from_file("mixed_behavior_game.efg"),
+    games.read_from_file("profiles/three_player_reference.efg"),
     games.create_stripped_down_poker_efg(),
     games.create_stripped_down_poker_efg(nonterm_outcomes=True),
     games.create_kuhn_poker_efg(),
     games.create_kuhn_poker_efg(nonterm_outcomes=True),
-    games.read_from_file("3_player.efg"),
-    games.read_from_file("3_player_with_nonterm_outcomes.efg"),
-    games.read_from_file("2_player_chance.efg"),
-    games.read_from_file("2_player_chance_nonterm_outcomes_and_missing_term_outcomes.efg"),
-    games.read_from_file("chance_in_middle.efg"),
-    games.read_from_file("chance_in_middle_with_nonterm_outcomes.efg"),
-    games.read_from_file("chance_root_3_moves_only_one_nonzero_prob.efg"),
-    games.read_from_file("perfect_info_with_chance.efg"),
-    games.read_from_file("entry_accommodation_with_nonterm_outcomes.efg"),
+    games.read_from_file("equilibria/three_player.efg"),
+    games.read_from_file("equilibria/three_player_nonterm_outcomes.efg"),
+    games.read_from_file("chance/two_player_chance.efg"),
+    games.read_from_file("chance/two_player_chance_nonterm_outcomes_missing_term_outcomes.efg"),
+    games.read_from_file("chance/chance_in_middle.efg"),
+    games.read_from_file("chance/chance_in_middle_nonterm_outcomes.efg"),
+    games.read_from_file("chance/zero_probability_moves.efg"),
+    games.read_from_file("chance/perfect_info_with_chance.efg"),
+    games.read_from_file("equilibria/entry_accommodation_nonterm_outcomes.efg"),
 ]
 
 _IMPERFECT_RECALL_TREES_WITHOUT_ABSENT_MINDEDNESS = [
-    "noPR-action-selten-horse.efg",
-    "noPR-information-no-deflate.efg",
-    "gilboa_two_agents.efg",
+    "imperfect_recall/selten1975_fig1_imperfect_recall.efg",
+    "imperfect_recall/forgotten_information.efg",
+    "imperfect_recall/gilboa1997_fig2_two_players.efg",
 ]
 
 
@@ -987,7 +1417,7 @@ def test_as_strategy_payoffs_consistency(
     "game,behavior,expected",
     [
         pytest.param(
-            games.read_from_file("entry_accommodation.efg"),
+            games.read_from_file("equilibria/entry_accommodation.efg"),
             {
                 (): {"S": "1/3", "T": "2/3"},
                 ("S", "E"): {"A": "1/4", "F": "3/4"},
@@ -1003,17 +1433,17 @@ def test_as_strategy_payoffs_consistency(
             id="entry-accommodation-reduced-strategies",
         ),
         pytest.param(
-            games.read_from_file("stripped_down_poker.efg"),
+            games.create_stripped_down_poker_efg(),
             {
                 ("King",): {"Bet": "2/3", "Fold": "1/3"},
                 ("Queen",): {"Bet": "1/4", "Fold": "3/4"},
                 ("King", "Bet"): {"Call": "3/5", "Fold": "2/5"},
             },
             {
-                # Alice's strategies give her action with the King, then with the Queen:
+                # The Professor's strategies give the action with the King, then with the Queen:
                 # BB, BF, FB, FF.
-                "Alice": {"1": "1/6", "2": "1/2", "3": "1/12", "4": "1/4"},
-                "Bob": {"1": "3/5", "2": "2/5"},
+                "Professor": {"1": "1/6", "2": "1/2", "3": "1/12", "4": "1/4"},
+                "Student": {"1": "3/5", "2": "2/5"},
             },
             id="stripped-down-poker",
         ),
@@ -1036,27 +1466,28 @@ def test_as_strategy_reference(
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 @pytest.mark.parametrize(
-    "filename",
-    ["noPR-action-AM.efg", "AM-driver-one-infoset.efg"],
+    "game",
+    [
+        games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
+        gbt.catalog.load("journals/geb/gilboa1997/fig1"),
+    ],
 )
-def test_as_strategy_absent_minded_raises(filename: str, rational_flag: bool):
-    profile = games.read_from_file(filename).mixed_behavior_profile(rational=rational_flag)
+def test_as_strategy_absent_minded_raises(game: gbt.Game, rational_flag: bool):
+    profile = game.mixed_behavior_profile(rational=rational_flag)
     with pytest.raises(gbt.UndefinedOperationError):
         profile.as_strategy()
 
 
 @pytest.mark.parametrize("rational_flag", [False, True])
 @pytest.mark.parametrize(
-    "filename",
+    "game",
     [
-        "AM-driver-one-infoset.efg",
-        "noPR-AM-driver-one-player.efg",
-        "noPR-action-AM.efg",
-        "not_perfect_recall.efg",
+        gbt.catalog.load("journals/geb/gilboa1997/fig1"),
+        games.read_from_file("absent_mindedness/driver_one_player.efg"),
+        games.read_from_file("absent_mindedness/rsf_counterexample.efg"),
     ],
 )
-def test_max_regret_absent_minded_undefined(filename: str, rational_flag: bool):
-    game = games.read_from_file(filename)
+def test_max_regret_absent_minded_undefined(game: gbt.Game, rational_flag: bool):
     profile = game.mixed_behavior_profile(rational=rational_flag)
     with pytest.raises(gbt.UndefinedOperationError, match="absent-minded"):
         profile.max_regret()
@@ -1065,8 +1496,8 @@ def test_max_regret_absent_minded_undefined(filename: str, rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
         (games.create_kuhn_poker_efg(), False),
@@ -1084,8 +1515,8 @@ def test_agent_max_regret_consistency(game: gbt.Game, rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
     ],
@@ -1172,30 +1603,30 @@ def test_vectorized_quantities_consistency(game: gbt.Game, rational_flag: bool):
     [
         # uniform: only P3 (whose two actions have unequal value, 3.5 vs 3.0) has any regret
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             None, False, TOL,
             ((0, 0), (0, 0), (0, 0.5)),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             None, True, ZERO,
             ((0, 0), (0, 0), (0, "1/2")),
         ),
         # pure profile U1 U2 U3: each player's off-path action has the outside option's
         # regret (9, 8, 12 respectively)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             [1, 0, 1, 0, 1, 0], False, TOL,
             ((0, 9), (0, 8), (0, 12)),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ["1", "0", "1", "0", "1", "0"], True, ZERO,
             ((0, 9), (0, 8), (0, 12)),
         ),
         # mixed Nash equilibrium: every action is a best response, so all regrets are zero
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ["2/5", "3/5", "1/2", "1/2", "1/3", "2/3"], True, ZERO,
             ((0, 0), (0, 0), (0, 0)),
         ),
@@ -1210,8 +1641,8 @@ def test_vectorized_quantities_consistency(game: gbt.Game, rational_flag: bool):
             None, True, ZERO,
             ((0, "5/2"), (0, "1/2"), (0, 1)),
         ),
-        # mixed Nash equilibrium: Bob is exactly indifferent (zero regret both ways);
-        # Alice has King is the only off-path action left with positive regret
+        # mixed Nash equilibrium: the Student is exactly indifferent (zero regret both ways);
+        # Fold with the King is the only off-path action left with positive regret
         (
             games.create_stripped_down_poker_efg(),
             ["1", "0", "1/3", "2/3", "2/3", "1/3"], True, ZERO,
@@ -1244,8 +1675,8 @@ def test_action_regrets_reference(
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
     ],
@@ -1274,8 +1705,8 @@ def test_martingale_property_of_node_value(game: gbt.Game, rational_flag: bool):
 @pytest.mark.parametrize(
     "game,rational_flag",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), False),
-        (games.read_from_file("mixed_behavior_game.efg"), True),
+        (games.read_from_file("profiles/three_player_reference.efg"), False),
+        (games.read_from_file("profiles/three_player_reference.efg"), True),
         (games.create_stripped_down_poker_efg(), False),
         (games.create_stripped_down_poker_efg(), True),
     ],
@@ -1294,53 +1725,73 @@ def test_node_value_consistency(game: gbt.Game, rational_flag: bool):
     "game,action_probs,rational_flag,expected_value",
     [
         # uniform (non-Nash):
-        (games.read_from_file("mixed_behavior_game.efg"), None, True, "1/16"),
-        (games.read_from_file("mixed_behavior_game.efg"), None, False, 0.0625),
+        (games.read_from_file("profiles/three_player_reference.efg"), None, True, "1/16"),
+        (games.read_from_file("profiles/three_player_reference.efg"), None, False, 0.0625),
         # four pure Nash equilibria:
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             [1.0, 0.0, 1.0, 0.0, 1.0, 0.0],
             False,
             0,
         ),  # U1 U2 U3
-        (games.read_from_file("mixed_behavior_game.efg"), ["1", "0", "1", "0", "1", "0"], True, 0),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
+            ["1", "0", "1", "0", "1", "0"],
+            True,
+            0,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
             ["1", "0", "0", "1", "0", "1"],
             True,
             0,
         ),  # U1 D2 D3
-        (games.read_from_file("mixed_behavior_game.efg"), [1.0, 0.0, 0.0, 1.0, 0, 1.0], False, 0),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
+            [1.0, 0.0, 0.0, 1.0, 0, 1.0],
+            False,
+            0,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
             ["0", "1", "1", "0", "0", "1"],
             True,
             0,
         ),  # D1 U2 D3
-        (games.read_from_file("mixed_behavior_game.efg"), [0.0, 1.0, 1.0, 0.0, 0, 1.0], False, 0),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
+            [0.0, 1.0, 1.0, 0.0, 0, 1.0],
+            False,
+            0,
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
             ["0", "1", "0", "1", "1", "0"],
             True,
             0,
         ),  # D1 D2 U3
-        (games.read_from_file("mixed_behavior_game.efg"), [0.0, 1.0, 0.0, 1.0, 1.0, 0], False, 0),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            [0.0, 1.0, 0.0, 1.0, 1.0, 0],
+            False,
+            0,
+        ),
         # mixed Nash equilibrium (only rational tested):
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ["2/5", "3/5", "1/2", "1/2", "1/3", "2/3"],
             True,
             0,
         ),
         # non-Nash pure profile: D1 D2 D3
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             [0.0, 1.0, 0.0, 1.0, 0.0, 1.0],
             False,
             29.0,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ["0", "1", "0", "1", "0", "1"],
             True,
             "29",
@@ -1375,7 +1826,7 @@ def test_agent_liap_value_reference(
     [
         # uniform (non-Nash):
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             None,
             True,
             "1/4",
@@ -1383,7 +1834,15 @@ def test_agent_liap_value_reference(
             "1/16",
             "1/16",
         ),
-        (games.read_from_file("mixed_behavior_game.efg"), None, False, 0.25, 0.25, 0.0625, 0.0625),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
+            None,
+            False,
+            0.25,
+            0.25,
+            0.0625,
+            0.0625,
+        ),
         (gbt.catalog.load("books/myerson1991/fig4_2"), [0, 1, 0, 1, 1, 0], True, 1, 0, 1, 0),
     ],
 )
@@ -1413,7 +1872,7 @@ def test_agent_max_regret_versus_non_agent(
     "game,tol,probs,path,value,rational_flag",
     [
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             TOL,
             [0.8, 0.2, 0.4, 0.6, 0.0, 1.0],
             [],
@@ -1421,7 +1880,7 @@ def test_agent_max_regret_versus_non_agent(
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             TOL,
             [0.8, 0.2, 0.4, 0.6, 0.0, 1.0],
             ["U1"],
@@ -1429,7 +1888,7 @@ def test_agent_max_regret_versus_non_agent(
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             TOL,
             [0.8, 0.2, 0.4, 0.6, 0.0, 1.0],
             ["D1"],
@@ -1437,7 +1896,7 @@ def test_agent_max_regret_versus_non_agent(
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             TOL,
             [0.8, 0.2, 0.4, 0.6, 0.0, 1.0],
             ["U1", "U2"],
@@ -1445,7 +1904,7 @@ def test_agent_max_regret_versus_non_agent(
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             TOL,
             [0.8, 0.2, 0.4, 0.6, 0.0, 1.0],
             ["U1", "D2"],
@@ -1453,7 +1912,7 @@ def test_agent_max_regret_versus_non_agent(
             False,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ZERO,
             ["4/5", "1/5", "2/5", "3/5", "0", "1"],
             [],
@@ -1461,7 +1920,7 @@ def test_agent_max_regret_versus_non_agent(
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ZERO,
             ["4/5", "1/5", "2/5", "3/5", "0", "1"],
             ["U1"],
@@ -1469,7 +1928,7 @@ def test_agent_max_regret_versus_non_agent(
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ZERO,
             ["4/5", "1/5", "2/5", "3/5", "0", "1"],
             ["D1"],
@@ -1477,7 +1936,7 @@ def test_agent_max_regret_versus_non_agent(
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ZERO,
             ["4/5", "1/5", "2/5", "3/5", "0", "1"],
             ["U1", "U2"],
@@ -1485,7 +1944,7 @@ def test_agent_max_regret_versus_non_agent(
             True,
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             ZERO,
             ["4/5", "1/5", "2/5", "3/5", "0", "1"],
             ["U1", "D2"],
@@ -1545,33 +2004,33 @@ def test_agent_max_regret_versus_non_agent(
         # realiz(root) = 1 for every profile, and beliefs are normalised by it:
         # belief(root) = 1, belief(reentry_node) = realiz(reentry_node).
         (
-            games.read_from_file("noPR-AM-driver-one-player.efg"),
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
             ZERO, ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2"], [], "1", True,
         ),
         (
-            games.read_from_file("noPR-AM-driver-one-player.efg"),
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
             ZERO, ["1/2", "1/2", "1/2", "1/2", "1/2", "1/2"], ["1", "1"], "1/4", True,
         ),
         (
-            games.read_from_file("noPR-AM-driver-one-player.efg"),
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
             TOL, [0.5, 0.5, 0.5, 0.5, 0.5, 0.5], [], 1.0, False,
         ),
         (
-            games.read_from_file("noPR-AM-driver-one-player.efg"),
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
             TOL, [0.5, 0.5, 0.5, 0.5, 0.5, 0.5], ["1", "1"], 0.25, False,
         ),
         # asymmetric: p(I1,1)=2/3, p(I2,1)=3/4; realiz(reentry_node)=1/2
         (
-            games.read_from_file("noPR-AM-driver-one-player.efg"),
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
             ZERO, ["2/3", "1/3", "3/4", "1/4", "1/2", "1/2"], [], "1", True,
         ),
         (
-            games.read_from_file("noPR-AM-driver-one-player.efg"),
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
             ZERO, ["2/3", "1/3", "3/4", "1/4", "1/2", "1/2"], ["1", "1"], "1/2", True,
         ),
         # reentry reached with prob 1
         (
-            games.read_from_file("noPR-AM-driver-one-player.efg"),
+            games.read_from_file("absent_mindedness/driver_one_player.efg"),
             ZERO, ["1", "0", "1", "0", "1", "0"], ["1", "1"], "1", True,
         ),
     ],
@@ -1694,7 +2153,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         ######################################################################################
         # belief (at nodes)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1702,7 +2161,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: x.get_histories(gbt.H.after()),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1728,7 +2187,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         ######################################################################################
         # realiz_prob (at nodes)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1736,7 +2195,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: x.get_histories(gbt.H.after()),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1762,7 +2221,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         ######################################################################################
         # infoset_prob
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1770,7 +2229,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: games.all_infosets(x),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1796,7 +2255,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         ######################################################################################
         # infoset_value
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1804,7 +2263,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: games.all_infosets(x),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1830,7 +2289,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         ######################################################################################
         # action_value
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1838,7 +2297,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: _all_node_actions(x),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1864,7 +2323,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         ######################################################################################
         # regret (for actions)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1872,7 +2331,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: _all_node_actions(x),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1898,7 +2357,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         ######################################################################################
         # history_value
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1906,7 +2365,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: list(product(x.get_players(), x.get_histories(gbt.H.after()))),
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1933,7 +2392,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         # agent_liap_value (of profile, hence [1] for objects_to_test,
         # any singleton collection would do)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1941,7 +2400,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: [1],
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -1968,7 +2427,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         # liap_value (of profile, hence [1] for objects_to_test,
         # any singleton collection would do)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -1976,7 +2435,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: [1],
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -2003,7 +2462,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         # agent_max_regret (of profile, hence [1] for objects_to_test,
         # any singleton collection would do)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -2011,7 +2470,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: [1],
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -2038,7 +2497,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
         # max_regret (of profile, hence [1] for objects_to_test,
         # any singleton collection would do)
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_doub,
             PROBS_2A_doub,
             False,
@@ -2046,7 +2505,7 @@ PROBS_2B_doub = (1.0, 0.0, 1.0, 0.0, 1.0, 0.0)
             lambda x: [1],
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             PROBS_1A_rat,
             PROBS_2A_rat,
             True,
@@ -2087,9 +2546,13 @@ def test_profile_order_consistency(
 @pytest.mark.parametrize(
     "game,rational_flag,data",
     [
-        (games.read_from_file("mixed_behavior_game.efg"), True, [[[0, 1]], [[0, 1]], [[1, 0]]]),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
+            True,
+            [[[0, 1]], [[0, 1]], [[1, 0]]],
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
             True,
             [[["1/5", "4/5"]], [["1/4", "3/4"]], [[1, 0]]],
         ),
@@ -2098,9 +2561,13 @@ def test_profile_order_consistency(
             True,
             [[[1 / 5, 4 / 5], [3 / 5, 2 / 5]], [[1 / 4, 3 / 4]]],
         ),
-        (games.read_from_file("mixed_behavior_game.efg"), False, [[[0, 1]], [[1, 0]], [[1, 0]]]),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
+            False,
+            [[[0, 1]], [[1, 0]], [[1, 0]]],
+        ),
+        (
+            games.read_from_file("profiles/three_player_reference.efg"),
             False,
             [[[1 / 5, 4 / 5]], [[1 / 4, 3 / 4]], [[1, 0]]],
         ),
@@ -2128,12 +2595,12 @@ def test_specific_profile(game: gbt.Game, rational_flag: bool, data: list):
     "game,rational_flag,data",
     [
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             True,
             [[[0, 1, 0]], [[1, 0]], [["1/2", "1/2"]]],
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             True,
             [[[0, 1]], [[1, 0]], [[1, 0]], [[0, 1]]],
         ),
@@ -2143,18 +2610,18 @@ def test_specific_profile(game: gbt.Game, rational_flag: bool, data: list):
             [[["1/5", "4/5"], ["3/5", "2/5"]], [["1/4", "3/4"], ["1/4", "3/4"]]],
         ),
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             True,
             [[4 / 9, 5 / 9], [0], [1 / 2, 1 / 2], [11 / 12, 1 / 12], [1 / 2, 1 / 2]],
         ),
-        (games.read_from_file("el_farol_bar.efg"), True, [[1 / 2, 1 / 2]]),
+        (games.read_from_file("profiles/el_farol_bar.efg"), True, [[1 / 2, 1 / 2]]),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             False,
             [[[0, 1, 0]], [[1, 0]], [[1, 0]]],
         ),
         (
-            games.read_from_file("mixed_behavior_game.efg"),
+            games.read_from_file("profiles/three_player_reference.efg"),
             False,
             [[[0, 1]], [[1, 0]], [[1, 0]], [[0, 1]]],
         ),
@@ -2164,11 +2631,11 @@ def test_specific_profile(game: gbt.Game, rational_flag: bool, data: list):
             [[[1 / 5, 4 / 5], [3 / 5, 2 / 5]], [[1 / 4, 3 / 4], [1 / 4, 3 / 4]]],
         ),
         (
-            games.read_from_file("el_farol_bar.efg"),
+            games.read_from_file("profiles/el_farol_bar.efg"),
             False,
             [[4 / 9, 5 / 9], [0], [1 / 2, 1 / 2], [11 / 12, 1 / 12], [1 / 2, 1 / 2]],
         ),
-        (games.read_from_file("el_farol_bar.efg"), False, [[1 / 2, 1 / 2]]),
+        (games.read_from_file("profiles/el_farol_bar.efg"), False, [[1 / 2, 1 / 2]]),
     ],
 )
 def test_profile_data_error(game: gbt.Game, rational_flag: bool, data: list):
@@ -2184,12 +2651,12 @@ def test_profile_data_error(game: gbt.Game, rational_flag: bool, data: list):
     "game,rational_flag,data",
     [
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             True,
             [["1/5", "2/5", 0, "2/5"], ["1/4", "3/8", "1/4", "3/8"]],
         ),
         (
-            games.read_from_file("coordination_4x4_payoff.nfg"),
+            games.read_from_file("profiles/coordination_4x4.nfg"),
             False,
             [[1 / 5, 2 / 5, 0 / 5, 2 / 5], [1 / 4, 3 / 8, 1 / 4, 3 / 8]],
         ),
@@ -2269,9 +2736,9 @@ def test_logit_solve_on_many_types_game_is_fast():
     [
         games.create_stripped_down_poker_efg(),
         games.create_kuhn_poker_efg(nonterm_outcomes=True),
-        games.read_from_file("3_player.efg"),
-        games.read_from_file("chance_in_middle_with_nonterm_outcomes.efg"),
-        games.read_from_file("noPR-action-selten-horse.efg"),
+        games.read_from_file("equilibria/three_player.efg"),
+        games.read_from_file("chance/chance_in_middle_nonterm_outcomes.efg"),
+        games.read_from_file("imperfect_recall/selten1975_fig1_imperfect_recall.efg"),
     ],
 )
 def test_max_regret_consistency_pure_profile(game: gbt.Game, rational_flag: bool):

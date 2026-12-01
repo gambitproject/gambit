@@ -53,7 +53,7 @@ def _check_timings(stats) -> None:
                      id="strategy-poker"),
         pytest.param(games.create_2x2_symmetric_coordination_nfg(),
                      gbt.gambit._logit_strategy_branch, id="strategy-2x2"),
-        pytest.param(games.read_from_file("2x2_fraction_types.bagg"),
+        pytest.param(games.read_from_file("bagg/2x2_fraction_types.bagg"),
                      gbt.gambit._logit_strategy_branch, id="strategy-bagg"),
     ],
 )
@@ -66,7 +66,7 @@ def test_logit_branch_trace_stats(game: gbt.Game, branch):
 
 
 def test_logit_branch_trace_stats_on_a_bagg_carry_bagg_qre_profiles():
-    game = games.read_from_file("2x2_fraction_types.bagg")
+    game = games.read_from_file("bagg/2x2_fraction_types.bagg")
     profiles, stats = gbt.gambit._logit_strategy_branch(game, 0.01, 0.1, 1.1, _with_stats=True)
     assert all(isinstance(p, gbt.BAGGLogitQREMixedBehaviorProfile) for p in profiles)
     assert stats[0].accepted_steps == len(profiles) - 1
@@ -118,7 +118,7 @@ def test_trace_stats_hidden_from_repr_and_equality():
 
 
 def test_hp_solve_result_has_trace_and_polish_stats():
-    game = games.create_hs1988_base_game()
+    game = games.load_catalog("journals/et/heringspeeters2001/fig1")
     prior = game.mixed_strategy_profile(
         data=[[0.5, 0.5], [2.0 / 3.0, 1.0 / 3.0]], rational=False
     )

@@ -1,0 +1,15 @@
+NFG 1 R "Savani and von Stengel (2006), Section 6" { "1" "2" }
+
+{ { "1" "2" "3" "4" "5" "6" }
+{ "1" "2" "3" "4" "5" "6" }
+}
+"A 6x6 bimatrix game with a unique Nash equilibrium, which is completely mixed, for which
+the Lemke-Howson algorithm takes many steps: 88 when dropping label 1, the longest path,
+and 16 when dropping label 9, the shortest. It is an instance of the paper's family of
+hard-to-solve games, built from dual cyclic polytopes.
+
+See also :cite:p:`vS99`
+   A game with 75 equilibria; the paper obtains a variant of it from this game by
+   permuting the rows of the row player's payoffs."
+
+-180 72 -30 -180 -81 297 90 -333 20 270 270 -153 72 36 17 -81 36 126 -36 -126 -3 90 -153 -36 -333 17 -33 -30 -126 42 126 -33 42 20 297 -3 297 -3 42 20 126 -33 -126 42 -33 -30 -333 17 -153 -36 -3 90 -36 -126 36 126 17 -81 72 36 270 -153 20 270 90 -333 -81 297 -30 -180 -180 72

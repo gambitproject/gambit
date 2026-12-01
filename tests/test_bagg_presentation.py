@@ -9,9 +9,9 @@ from . import games
 @pytest.mark.parametrize(
     "game_path,players,infosets",
     [
-        ("Bayesian-Coffee-3-2-2-3.bagg", ["1", "2", "3"], ["1", "2"]),
-        ("2x2.bagg", ["1", "2"], ["1"]),
-        ("bayesian_2p2t_shared_node.bagg", ["1", "2"], ["1", "2"]),
+        ("bagg/bayesian_coffee_3_2_2_3.bagg", ["1", "2", "3"], ["1", "2"]),
+        ("bagg/2x2.bagg", ["1", "2"], ["1"]),
+        ("bagg/two_player_two_type_shared_node.bagg", ["1", "2"], ["1", "2"]),
     ],
 )
 def test_bagg_players_and_infosets(game_path, players, infosets):
@@ -25,14 +25,14 @@ def test_bagg_players_and_infosets(game_path, players, infosets):
 
 
 def test_bagg_infosets_differ_by_player_in_type_count():
-    game = games.read_from_file("2x2_fraction_types.bagg")
+    game = games.read_from_file("bagg/2x2_fraction_types.bagg")
     assert game.get_players() == ["1", "2"]
     assert game.get_infosets("1") == ["1", "2"]
     assert game.get_infosets("2") == ["1"]
 
 
 def test_bagg_get_infosets_returns_fresh_list_of_str():
-    game = games.read_from_file("Bayesian-Coffee-3-2-2-3.bagg")
+    game = games.read_from_file("bagg/bayesian_coffee_3_2_2_3.bagg")
     infosets = game.get_infosets("1")
     infosets.append("x")
     assert game.get_infosets("1") == ["1", "2"]
@@ -43,17 +43,17 @@ def test_bagg_get_infosets_returns_fresh_list_of_str():
     [("4", KeyError), ("a", KeyError), ("", ValueError), ("  ", ValueError), (1, TypeError)],
 )
 def test_bagg_get_infosets_bad_player(player, exc):
-    game = games.read_from_file("Bayesian-Coffee-3-2-2-3.bagg")
+    game = games.read_from_file("bagg/bayesian_coffee_3_2_2_3.bagg")
     with pytest.raises(exc):
         game.get_infosets(player)
 
 
 def test_bagg_repr_html_does_not_raise():
-    game = games.read_from_file("Bayesian-Coffee-3-2-2-3.bagg")
+    game = games.read_from_file("bagg/bayesian_coffee_3_2_2_3.bagg")
     assert isinstance(game._repr_html_(), str)
 
 
-@pytest.mark.parametrize("game_path", ["2x2.bagg", "Bayesian-Coffee-3-2-2-3.bagg"])
+@pytest.mark.parametrize("game_path", ["bagg/2x2.bagg", "bagg/bayesian_coffee_3_2_2_3.bagg"])
 def test_bagg_game_level_members_unchanged(game_path):
     game = games.read_from_file(game_path)
     assert game.is_perfect_recall()
@@ -64,7 +64,12 @@ def test_bagg_game_level_members_unchanged(game_path):
 
 
 @pytest.mark.parametrize(
-    "game_path", ["2x2.bagg", "2x2_fraction_types.bagg", "Bayesian-Coffee-3-2-2-3.bagg"]
+    "game_path",
+    [
+        "bagg/2x2.bagg",
+        "bagg/2x2_fraction_types.bagg",
+        "bagg/bayesian_coffee_3_2_2_3.bagg",
+    ],
 )
 def test_bagg_infosets_absent_on_other_game_types(game_path):
     game = games.read_from_file(game_path)
@@ -73,6 +78,6 @@ def test_bagg_infosets_absent_on_other_game_types(game_path):
 
 
 def test_other_games_do_not_get_bagg_infosets_semantics():
-    game = games.read_from_file("2x2.agg")
+    game = games.read_from_file("agg/2x2.agg")
     assert not hasattr(game, "get_infosets")
     assert game.get_players() == ["1", "2"]

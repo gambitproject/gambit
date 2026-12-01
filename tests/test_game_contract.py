@@ -127,10 +127,10 @@ PROVIDES: dict[type, tuple[str, ...]] = {
 }
 
 SAMPLE_GAMES: dict[type, str] = {
-    gbt.ExtensiveGame: "2_player_chance.efg",
-    gbt.StrategicGame: "const_sum_game.nfg",
-    gbt.ActionGraphGame: "2x2.agg",
-    gbt.BayesianActionGraphGame: "bayesian_2p2t_shared_node.bagg",
+    gbt.ExtensiveGame: "chance/two_player_chance.efg",
+    gbt.StrategicGame: "equilibria/const_sum_2x2.nfg",
+    gbt.ActionGraphGame: "agg/2x2.agg",
+    gbt.BayesianActionGraphGame: "bagg/two_player_two_type_shared_node.bagg",
 }
 
 CLASSES = list(PROVIDES)
@@ -306,7 +306,7 @@ def _sg_with_decimal_payoffs() -> gbt.Game:
 
 
 def _agg_with_decimal_payoffs() -> gbt.Game:
-    return games.read_from_file("2x2_fraction_payoffs.agg")
+    return games.read_from_file("agg/2x2_fraction_payoffs.agg")
 
 
 DECIMAL_GAMES = {

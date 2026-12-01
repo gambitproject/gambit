@@ -62,7 +62,7 @@ def test_game_set_players_label(players: list):
 @pytest.mark.parametrize("game_input,expected_result", [
     # Games with perfect recall from files (game_input is a string)
     (gbt.catalog.load("journals/ijgt/selten1975/fig2"), True),
-    ("stripped_down_poker.efg", True),
+    (games.create_stripped_down_poker_efg(), True),
     # Games with perfect recall from generated games (game_input is a gbt.Game object)
     # - Centipede games
     (games.Centipede.get_test_data(N=4, m0=2, m1=7)[0], True),
@@ -74,12 +74,14 @@ def test_game_set_players_label(players: list):
     # Games with imperfect recall from files (game_input is a string)
     # - imperfect recall without absent-mindedness
     (gbt.catalog.load("journals/geb/wichardt2008"), False),  # forgetting past action
-    ("gilboa_two_agents.efg", False),  # forgetting past information; Gilboa (GEB, 1997)
+    # forgetting past information; variant of Gilboa (GEB, 1997)
+    ("imperfect_recall/gilboa1997_fig2_two_players.efg", False),
     # - imperfect recall with absent-mindedness
-    ("noPR-AM-driver-one-player.efg", False),  # 1 player, one infoset unreached
-    ("noPR-AM-driver-two-players.efg", False),  # 2 players, one infoset unreached
-    ("noPR-action-AM.efg", False),  # 2 players + forgetting past action; P1 has one infoset
-    ("noPR-action-AM-two-hops.efg", False),  # 2 players, one AM-infoset each
+    ("absent_mindedness/driver_one_player.efg", False),  # 1 player, one infoset unreached
+    ("absent_mindedness/driver_two_players.efg", False),  # 2 players, one infoset unreached
+    # 2 players + forgetting past action; P1 has one infoset
+    ("absent_mindedness/rsf_counterexample.efg", False),
+    ("absent_mindedness/two_hops.efg", False),  # 2 players, one AM-infoset each
 ])
 def test_is_perfect_recall(game_input, expected_result: bool):
     """
@@ -99,11 +101,11 @@ def test_is_perfect_recall(game_input, expected_result: bool):
 
 @pytest.mark.parametrize("game_input,expected_result", [
     (gbt.catalog.load("journals/geb/wichardt2008"), {"Player 1": False, "Player 2": True}),
-    ("noPR-information-no-deflate.efg", {"Player 1": True, "Player 2": False}),
-    ("noPR-action-AM.efg", {"Player 1": False, "Player 2": True}),
-    ("stripped_down_poker.efg", {"Alice": True, "Bob": True}),
-    ("gilboa_two_agents.efg", {"Player 1": False, "Player 2": True}),
-    ("2x2.agg", {"1": True, "2": True}),
+    ("imperfect_recall/forgotten_information.efg", {"Player 1": True, "Player 2": False}),
+    ("absent_mindedness/rsf_counterexample.efg", {"Player 1": False, "Player 2": True}),
+    (games.create_stripped_down_poker_efg(), {"Professor": True, "Student": True}),
+    ("imperfect_recall/gilboa1997_fig2_two_players.efg", {"Player 1": False, "Player 2": True}),
+    ("agg/2x2.agg", {"1": True, "2": True}),
 ])
 def test_has_perfect_recall(game_input, expected_result: dict):
     """
@@ -123,7 +125,7 @@ def test_has_perfect_recall_trivial_game():
 
 
 def test_getting_payoff_by_label_string():
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     s1 = game.get_strategies("Player 1")
     s2 = game.get_strategies("Player 2")
     assert game.get_payoffs({"Player 1": s1[0], "Player 2": s2[0]})["Player 1"] == 2
@@ -138,7 +140,7 @@ def test_getting_payoff_by_label_string():
 
 def test_getting_payoff_non_str_key_raises():
     """`get_payoffs`'s contingency keys must be player labels (`str`)."""
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     s1 = next(iter(game.get_strategies("Player 1")))
     s2 = next(iter(game.get_strategies("Player 2")))
     with pytest.raises(TypeError):
@@ -146,7 +148,7 @@ def test_getting_payoff_non_str_key_raises():
 
 
 def test_outcome_index_exception_label():
-    game = games.read_from_file("sample_extensive_game.efg")
+    game = games.read_from_file("mutation/two_player_tree.efg")
     s1 = next(iter(game.get_strategies("Player 1")))
     s2 = next(iter(game.get_strategies("Player 2")))
     with pytest.raises(KeyError):
@@ -159,7 +161,7 @@ def test_outcome_index_exception_label():
         ###############################################################################
         # 1 player; reduction; generic payoffs
         (
-            games.read_from_file("reduction_one_player_generic_payoffs.efg"),
+            games.read_from_file("reduced_strategic_form/one_player_generic_payoffs.efg"),
             [["1", "2", "3", "4", "5"]],
             [np.array(range(1, 6))],
         ),
@@ -174,7 +176,7 @@ def test_outcome_index_exception_label():
         ),
         # 2 players; 1 move each so no reduction possible
         (
-            games.read_from_file("sample_extensive_game.efg"),
+            games.read_from_file("mutation/two_player_tree.efg"),
             [["1", "2"], ["1", "2", "3", "4"]],
             [
                 np.array([[2, 2, 2, 2], [4, 6, 4, 6]]),
@@ -204,7 +206,7 @@ def test_outcome_index_exception_label():
         ),
         # 2-player (zero-sum) game; reduction for both players; generic payoffs
         (
-            games.read_from_file("reduction_generic_payoffs.efg"),
+            games.read_from_file("reduced_strategic_form/two_player_generic_payoffs.efg"),
             [
                 ["1", "2", "3", "4", "5", "6"],
                 ["1", "2", "3", "4", "5", "6"],
@@ -234,7 +236,7 @@ def test_outcome_index_exception_label():
         ),
         # 2-player (zero-sum) game; binary tree; reduction for player 1; generic payoffs
         (
-            games.read_from_file("binary_3_levels_generic_payoffs.efg"),
+            games.read_from_file("reduced_strategic_form/binary_tree_3_levels.efg"),
             [
                 ["1", "2", "3", "4"],
                 ["1", "2"],
@@ -246,7 +248,7 @@ def test_outcome_index_exception_label():
         ),
         # # 2-player game from GTE survey; reduction for both players; payoff ties
         (
-            games.read_from_file("reduction_both_players_payoff_ties_GTE_survey.efg"),
+            games.load_catalog("journals/cms/savanivonstengel2015/fig20"),
             [
                 ["1", "2", "3", "4", "5"],
                 ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
@@ -277,7 +279,7 @@ def test_outcome_index_exception_label():
         ###########################################################################
         # 2-player long centipede game with chance playing at the root twice
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [
                 ["1", "2", "3", "4"],
                 ["1", "2", "3", "4"],
@@ -285,18 +287,18 @@ def test_outcome_index_exception_label():
             [
                 np.array(
                     [
-                        ["20027/25000", "5081/6250", "2689/3125", "163/125"],
-                        ["541/1250", "19931/6250", "10114/3125", "92/25"],
-                        ["3299/6250", "5362/3125", "39814/3125", "1648/125"],
-                        ["227/250", "262/125", "856/125", "256/5"],
+                        ["20027/50000", "5081/12500", "2689/6250", "163/250"],
+                        ["541/2500", "19931/12500", "5057/3125", "46/25"],
+                        ["3299/12500", "2681/3125", "19907/3125", "824/125"],
+                        ["227/500", "131/125", "428/125", "128/5"],
                     ]
                 ),
                 np.array(
                     [
-                        ["2689/12500", "3283/12500", "5659/12500", "163/500"],
-                        ["3983/2500", "2677/3125", "3271/3125", "23/25"],
-                        ["5053/3125", "19903/3125", "10696/3125", "412/125"],
-                        ["214/125", "808/125", "3184/125", "64/5"],
+                        ["2689/25000", "3283/25000", "5659/25000", "163/1000"],
+                        ["3983/5000", "2677/6250", "3271/6250", "23/50"],
+                        ["5053/6250", "19903/6250", "5348/3125", "206/125"],
+                        ["107/125", "404/125", "1592/125", "32/5"],
                     ]
                 ),
             ],
@@ -320,7 +322,7 @@ def test_outcome_index_exception_label():
         ),
         # Nature playing at the root, 2 players, no reduction, non-generic payoffs
         (
-            games.read_from_file("nature_rooted_nongeneric.efg"),
+            games.read_from_file("chance/chance_first_nongeneric.efg"),
             [["1", "2"], ["1", "2", "3", "4"]],
             [
                 np.array([[-1, -1, 2, 2], [0, 0, 0, 0]]),
@@ -329,7 +331,7 @@ def test_outcome_index_exception_label():
         ),
         # Nature playing at the root, 2 players, no reduction, generic payoffs
         (
-            games.read_from_file("nature_rooted_generic.efg"),
+            games.read_from_file("chance/chance_first_generic.efg"),
             [["1", "2"], ["1", "2", "3", "4"]],
             [
                 np.array([[3, 3, 4, 4], [5, 6, 5, 6]]),
@@ -338,7 +340,7 @@ def test_outcome_index_exception_label():
         ),
         # Nature playing last determining the payoffs, 2 players, no reduction, non-generic payoffs
         (
-            games.read_from_file("nature_leaves_nongeneric.efg"),
+            games.read_from_file("chance/chance_last_nongeneric.efg"),
             [["1", "2"], ["1", "2", "3", "4"]],
             [
                 np.array([[-1, -1, 2, 2], [0, 0, 0, 0]]),
@@ -347,7 +349,7 @@ def test_outcome_index_exception_label():
         ),
         # Nature playing last determining the payoffs, 2 players, no reduction, generic payoffs
         (
-            games.read_from_file("nature_leaves_generic.efg"),
+            games.read_from_file("chance/chance_last_generic.efg"),
             [["1", "2"], ["1", "2", "3", "4"]],
             [
                 np.array(
@@ -426,7 +428,7 @@ def test_reduced_strategic_form(
         ###############################################################################
         # 1 player; reduction after the first move
         (
-            games.read_from_file("reduction_one_player_generic_payoffs.efg"),
+            games.read_from_file("reduced_strategic_form/one_player_generic_payoffs.efg"),
             [[("1", "1"), ("1", "2"), ("2", "*"), ("3", "*"), ("4", "*")]],
         ),
         # 2 players; reduction for player 1
@@ -436,7 +438,7 @@ def test_reduced_strategic_form(
         ),
         # 2 players; reduction for both players
         (
-            games.read_from_file("reduction_generic_payoffs.efg"),
+            games.read_from_file("reduced_strategic_form/two_player_generic_payoffs.efg"),
             [
                 [
                     ("1", "*", "1"), ("1", "*", "2"), ("2", "1", "1"),
@@ -450,7 +452,7 @@ def test_reduced_strategic_form(
         ),
         # binary tree; reduction for player 1
         (
-            games.read_from_file("binary_3_levels_generic_payoffs.efg"),
+            games.read_from_file("reduced_strategic_form/binary_tree_3_levels.efg"),
             [
                 [("1", "1", "*"), ("1", "2", "*"), ("2", "*", "1"), ("2", "*", "2")],
                 [("1",), ("2",)],
@@ -458,7 +460,7 @@ def test_reduced_strategic_form(
         ),
         # game from GTE survey; reduction for both players
         (
-            games.read_from_file("reduction_both_players_payoff_ties_GTE_survey.efg"),
+            games.load_catalog("journals/cms/savanivonstengel2015/fig20"),
             [
                 [("1", "*"), ("2", "*"), ("3", "1"), ("3", "2"), ("4", "*")],
                 [
@@ -476,7 +478,7 @@ def test_reduced_strategic_form(
         ###########################################################################
         # chance-rooted long centipede game
         (
-            games.read_from_file("cent3.efg"),
+            gbt.catalog.load("journals/econometrica/mckelveypalfrey1992/fig8_6move"),
             [
                 [
                     ("1", "*", "*", "1", "1", "1"), ("2", "1", "*", "1", "1", "1"),
@@ -544,28 +546,28 @@ def test_reduced_strategy_maps(game: gbt.Game, strategy_maps: list):
     "standard,modified",
     [
         (
-            games.read_from_file("two_player_perfect_info_win_lose.efg"),
-            games.read_from_file("two_player_perfect_info_win_lose_with_nonterm_outcomes.efg")
+            games.read_from_file("equilibria/win_lose_perfect_info.efg"),
+            games.read_from_file("equilibria/win_lose_perfect_info_nonterm_outcomes.efg")
         ),
         (
-            games.read_from_file("3_player.efg"),
-            games.read_from_file("3_player_with_nonterm_outcomes.efg")
+            games.read_from_file("equilibria/three_player.efg"),
+            games.read_from_file("equilibria/three_player_nonterm_outcomes.efg")
         ),
         (
-            games.read_from_file("chance_in_middle.efg"),
-            games.read_from_file("chance_in_middle_with_nonterm_outcomes.efg")
+            games.read_from_file("chance/chance_in_middle.efg"),
+            games.read_from_file("chance/chance_in_middle_nonterm_outcomes.efg")
         ),
         (
-            games.read_from_file("2_player_non_zero_sum.efg"),
-            games.read_from_file("2_player_non_zero_sum_missing_term_outcome.efg"),
+            games.read_from_file("equilibria/non_const_sum.efg"),
+            games.read_from_file("equilibria/non_const_sum_missing_term_outcomes.efg"),
         ),
         (
-            games.read_from_file("entry_accommodation.efg"),
-            games.read_from_file("entry_accommodation_with_nonterm_outcomes.efg")
+            games.read_from_file("equilibria/entry_accommodation.efg"),
+            games.read_from_file("equilibria/entry_accommodation_nonterm_outcomes.efg")
         ),
         (
-            games.read_from_file("2_player_chance.efg"),
-            games.read_from_file("2_player_chance_nonterm_outcomes_and_missing_term_outcomes.efg"),
+            games.read_from_file("chance/two_player_chance.efg"),
+            games.read_from_file("chance/two_player_chance_nonterm_outcomes_missing_term_outcomes.efg"),
         ),
         (
             games.create_kuhn_poker_efg(),

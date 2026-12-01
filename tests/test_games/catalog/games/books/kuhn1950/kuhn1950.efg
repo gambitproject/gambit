@@ -1,0 +1,65 @@
+EFG 2 R "Kuhn (1950): Kuhn poker" { "Player I" "Player II" }
+"A two-player poker game with a pack of three cards, numbered 1, 2 and 3, solved
+completely by :cite:p:`Kuh50`. Each player antes one unit and is dealt one card; the players
+then alternately bet one unit or pass. Two successive bets or passes end the play, and the
+higher card wins; a player who passes after a bet loses the ante.
+
+The chance move at the root chooses the deal, labelled by the cards of Player I and Player II
+in that order. The source describes the game in text and a table of the five possible
+courses of play, not as a tree."
+
+c "" 1 "" { "12" 1/6 "13" 1/6 "21" 1/6 "23" 1/6 "31" 1/6 "32" 1/6 } 0
+p "" 1 1 "" { "Pass" "Bet" } 0
+p "" 2 1 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+p "" 1 2 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+t "" 4 "Player II wins 2" { -2, 2 }
+p "" 2 2 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+t "" 4 "Player II wins 2" { -2, 2 }
+p "" 1 1 "" { "Pass" "Bet" } 0
+p "" 2 3 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+p "" 1 2 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+t "" 4 "Player II wins 2" { -2, 2 }
+p "" 2 4 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+t "" 4 "Player II wins 2" { -2, 2 }
+p "" 1 3 "" { "Pass" "Bet" } 0
+p "" 2 5 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+p "" 1 4 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+t "" 2 "Player I wins 2" { 2, -2 }
+p "" 2 6 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+t "" 2 "Player I wins 2" { 2, -2 }
+p "" 1 3 "" { "Pass" "Bet" } 0
+p "" 2 3 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+p "" 1 4 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+t "" 4 "Player II wins 2" { -2, 2 }
+p "" 2 4 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+t "" 4 "Player II wins 2" { -2, 2 }
+p "" 1 5 "" { "Pass" "Bet" } 0
+p "" 2 5 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+p "" 1 6 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+t "" 2 "Player I wins 2" { 2, -2 }
+p "" 2 6 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+t "" 2 "Player I wins 2" { 2, -2 }
+p "" 1 5 "" { "Pass" "Bet" } 0
+p "" 2 1 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+p "" 1 6 "" { "Pass" "Bet" } 0
+t "" 3 "Player II wins 1" { -1, 1 }
+t "" 2 "Player I wins 2" { 2, -2 }
+p "" 2 2 "" { "Pass" "Bet" } 0
+t "" 1 "Player I wins 1" { 1, -1 }
+t "" 2 "Player I wins 2" { 2, -2 }
