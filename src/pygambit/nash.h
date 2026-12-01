@@ -52,7 +52,7 @@ LogitBehaviorPrincipalBranchWrapper(const Game &p_game, double p_regret, double 
                                     double p_maxAccel)
 {
   auto trace = LogitBehaviorSolve(LogitQREMixedBehaviorProfile(p_game), p_regret,
-                                  PathTracer::TraceDirection::Positive, p_firstStep, p_maxAccel);
+                                  TracePathDirection::Positive, p_firstStep, p_maxAccel);
   return {std::move(trace.profiles), std::move(trace.stats)};
 }
 
@@ -63,8 +63,8 @@ LogitBehaviorEstimateWrapper(std::shared_ptr<MixedBehaviorProfile<double>> p_fre
                                  NullLogitEventCallback<LogitQREMixedBehaviorProfile>)
 {
   return make_shared<LogitQREMixedBehaviorProfile>(
-      LogitBehaviorEstimate(*p_frequencies, 1000000.0, PathTracer::TraceDirection::Positive,
-                            p_stopAtLocal, p_firstStep, p_maxAccel, p_onEvent));
+      LogitBehaviorEstimate(*p_frequencies, 1000000.0, TracePathDirection::Positive, p_stopAtLocal,
+                            p_firstStep, p_maxAccel, p_onEvent));
 }
 
 std::pair<std::list<std::shared_ptr<LogitQREMixedBehaviorProfile>>, std::vector<TracePathStats>>
@@ -74,9 +74,8 @@ LogitBehaviorAtLambdaWrapper(const Game &p_game, const std::list<double> &p_targ
                                  NullLogitEventCallback<LogitQREMixedBehaviorProfile>)
 {
   LogitQREMixedBehaviorProfile start(p_game);
-  auto result =
-      LogitBehaviorSolveLambda(start, p_targetLambda, PathTracer::TraceDirection::Positive,
-                               p_firstStep, p_maxAccel, p_onEvent);
+  auto result = LogitBehaviorSolveLambda(start, p_targetLambda, TracePathDirection::Positive,
+                                         p_firstStep, p_maxAccel, p_onEvent);
   std::list<std::shared_ptr<LogitQREMixedBehaviorProfile>> profiles;
   for (auto &qre : result.profiles) {
     profiles.push_back(std::make_shared<LogitQREMixedBehaviorProfile>(qre));
@@ -89,7 +88,7 @@ LogitStrategyPrincipalBranchWrapper(const Game &p_game, double p_regret, double 
                                     double p_maxAccel)
 {
   auto trace = LogitStrategySolve(LogitQREMixedStrategyProfile(p_game), p_regret,
-                                  PathTracer::TraceDirection::Positive, p_firstStep, p_maxAccel);
+                                  TracePathDirection::Positive, p_firstStep, p_maxAccel);
   return {std::move(trace.profiles), std::move(trace.stats)};
 }
 
@@ -100,9 +99,8 @@ LogitStrategyAtLambdaWrapper(const Game &p_game, const std::list<double> &p_targ
                                  NullLogitEventCallback<LogitQREMixedStrategyProfile>)
 {
   LogitQREMixedStrategyProfile start(p_game);
-  auto result =
-      LogitStrategySolveLambda(start, p_targetLambda, PathTracer::TraceDirection::Positive,
-                               p_firstStep, p_maxAccel, p_onEvent);
+  auto result = LogitStrategySolveLambda(start, p_targetLambda, TracePathDirection::Positive,
+                                         p_firstStep, p_maxAccel, p_onEvent);
   std::list<std::shared_ptr<LogitQREMixedStrategyProfile>> profiles;
   for (auto &qre : result.profiles) {
     profiles.push_back(std::make_shared<LogitQREMixedStrategyProfile>(qre));
@@ -117,6 +115,6 @@ LogitStrategyEstimateWrapper(std::shared_ptr<MixedStrategyProfile<double>> p_fre
                                  NullLogitEventCallback<LogitQREMixedStrategyProfile>)
 {
   return make_shared<LogitQREMixedStrategyProfile>(
-      LogitStrategyEstimate(*p_frequencies, 1000000.0, PathTracer::TraceDirection::Positive,
-                            p_stopAtLocal, p_firstStep, p_maxAccel, p_onEvent));
+      LogitStrategyEstimate(*p_frequencies, 1000000.0, TracePathDirection::Positive, p_stopAtLocal,
+                            p_firstStep, p_maxAccel, p_onEvent));
 }

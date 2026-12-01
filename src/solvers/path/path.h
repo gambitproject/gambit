@@ -96,7 +96,7 @@ struct TracePathStats {
   double total_seconds{0.0};         ///< total time in the call
 };
 
-/// @brief The outcome of one call to PathTracer::TracePath() or PolishPoint()
+/// @brief The outcome of one call to TracePath() or PolishPoint()
 struct TracePathResult {
   Vector<double> final_point;
   bool status; // true if the call terminated successfully, false if it terminated due to error
@@ -105,9 +105,44 @@ struct TracePathResult {
   TracePathStats stats;
 };
 
-/// @brief The hooks and cancellation token for one call to PathTracer::TracePath(); each
+/// @brief The direction in which to follow a path relative to its tracking variable
+enum class TracePathDirection { Positive = 1, Negative = -1 };
+
+/// @brief The step-control parameters and numerical constants of one call to TracePath()
+struct TracePathConfig {
+  /// Initial stepsize
+  double firstStep{0.03};
+  /// Maximum factor by which the stepsize is reduced after a rejected or poorly conditioned step
+  double maxDecel{1.1};
+  /// Corrector iteration stops when the Newton step is no longer than this
+  double correctorTol{1.0e-4};
+  /// A corrector step this far from the curve rejects the predictor step
+  double maxDist{0.4};
+  /// A contraction rate above this in the corrector rejects the predictor step
+  double maxContraction{0.6};
+  /// Offset avoiding cancellation when calculating the contraction rate
+  double contractionEta{0.1};
+  /// Tracing fails when the stepsize falls to this
+  double minStepsize{1.0e-8};
+  /// Corrector iterations allowed per predictor step
+  int maxCorrectorIter{100};
+  /// Size of the symmetry-breaking perturbation applied near a bifurcation
+  double perturbation{1.0e-7};
+  /// Minimum arclength over which the perturbation is applied
+  double minPerturbationLength{0.05};
+  /// Tangent components smaller than this are treated as orthogonal to the tracking direction
+  double orientationTol{1.0e-8};
+  /// Diagonal entries of the QR factor smaller than this are treated as singular
+  double singularityTol{1.0e-10};
+  /// Amount added to a singular diagonal entry
+  double singularityPerturbation{1.0e-8};
+  /// A point at which the criterion function is smaller than this satisfies the criterion
+  double criterionTol{1.0e-8};
+};
+
+/// @brief The hooks and cancellation token for one call to TracePath(); each
 ///        member not given defaults to doing nothing
-struct TracePathOptions {
+struct TracePathEventHandlers {
   /// Whether to stop tracing at a point
   TerminationFunctionType terminate{NullTerminationFunction};
   /// Called with the starting point and with each accepted point
@@ -124,34 +159,16 @@ struct TracePathOptions {
   CancelToken cancel{};
 };
 
-//
-// This class implements a generic path-following algorithm for smooth curves.
-// It is based on the ideas and codes presented in Allgower and Georg's
-// _Numerical Continuation Methods_.
-//
-class PathTracer {
-public:
-  enum class TraceDirection { Positive = 1, Negative = -1 };
-  PathTracer() = default;
-  virtual ~PathTracer() = default;
-
-  void SetMaxDecel(double p_maxDecel) { m_maxDecel = p_maxDecel; }
-  double GetMaxDecel() const { return m_maxDecel; }
-
-  void SetStepsize(double p_hStart) { m_hStart = p_hStart; }
-  double GetStepsize() const { return m_hStart; }
-
-  /// @brief Trace the path of zeros of a system of equations from \p p_x, which on return
-  ///        holds the last point accepted
-  TracePathResult
-  TracePath(const std::function<void(const Vector<double> &, Vector<double> &)> &p_function,
-            const std::function<void(const Vector<double> &, Matrix<double> &)> &p_jacobian,
-            Vector<double> &p_x, TraceDirection p_direction, size_t p_trackingIndex,
-            const TracePathOptions &p_options = {}) const;
-
-private:
-  double m_maxDecel{1.1}, m_hStart{0.03};
-};
+/// @brief Trace the path of zeros of a system of equations from \p p_x, which on return
+///        holds the last point accepted
+///
+/// This is a generic path-following algorithm for smooth curves, based on the ideas and codes
+/// in Allgower and Georg's _Numerical Continuation Methods_.
+TracePathResult
+TracePath(const std::function<void(const Vector<double> &, Vector<double> &)> &p_function,
+          const std::function<void(const Vector<double> &, Matrix<double> &)> &p_jacobian,
+          Vector<double> &p_x, TracePathDirection p_direction, size_t p_trackingIndex,
+          const TracePathConfig &p_config = {}, const TracePathEventHandlers &p_handlers = {});
 
 // This function reduces the regret of a point that is close to an equilibrium that has been found
 // by the path-following algorithm.  Fixing the value of a component of the point, it uses a

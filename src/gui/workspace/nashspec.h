@@ -125,7 +125,7 @@ struct LiapNashSpec {
 
 struct LogitNashSpec {
   double maxRegret{1.0e-8};
-  PathTracer::TraceDirection direction{PathTracer::TraceDirection::Positive};
+  TracePathDirection direction{TracePathDirection::Positive};
   double firstStep{0.03};
   double maxAcceleration{1.1};
 

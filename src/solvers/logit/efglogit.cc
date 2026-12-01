@@ -263,7 +263,7 @@ struct BehaviorRepresentation {
 
 LogitTrace<LogitQREMixedBehaviorProfile>
 LogitBehaviorSolve(const LogitQREMixedBehaviorProfile &p_start, double p_regret,
-                   PathTracer::TraceDirection p_direction, double p_firstStep, double p_maxAccel,
+                   TracePathDirection p_direction, double p_firstStep, double p_maxAccel,
                    const Nash::BehaviorCallbackType<double> &p_onEquilibrium,
                    LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent,
                    const CancelToken &p_cancel)
@@ -275,7 +275,7 @@ LogitBehaviorSolve(const LogitQREMixedBehaviorProfile &p_start, double p_regret,
 
 LogitLambdaResult<LogitQREMixedBehaviorProfile> LogitBehaviorSolveLambda(
     const LogitQREMixedBehaviorProfile &p_start, const std::list<double> &p_targetLambda,
-    PathTracer::TraceDirection p_direction, double p_firstStep, double p_maxAccel,
+    TracePathDirection p_direction, double p_firstStep, double p_maxAccel,
     LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent, const CancelToken &p_cancel)
 {
   return LogitDriver::SolveLambda<BehaviorRepresentation>(p_start, p_targetLambda, p_direction,
@@ -283,12 +283,10 @@ LogitLambdaResult<LogitQREMixedBehaviorProfile> LogitBehaviorSolveLambda(
                                                           std::move(p_onEvent), p_cancel);
 }
 
-LogitQREMixedBehaviorProfile
-LogitBehaviorEstimate(const MixedBehaviorProfile<double> &p_frequencies, double p_maxLambda,
-                      PathTracer::TraceDirection p_direction, double p_stopAtLocal,
-                      double p_firstStep, double p_maxAccel,
-                      LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent,
-                      const CancelToken &p_cancel)
+LogitQREMixedBehaviorProfile LogitBehaviorEstimate(
+    const MixedBehaviorProfile<double> &p_frequencies, double p_maxLambda,
+    TracePathDirection p_direction, double p_stopAtLocal, double p_firstStep, double p_maxAccel,
+    LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent, const CancelToken &p_cancel)
 {
   return LogitDriver::Estimate<BehaviorRepresentation>(p_frequencies, p_maxLambda, p_direction,
                                                        p_stopAtLocal, p_firstStep, p_maxAccel,

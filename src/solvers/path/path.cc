@@ -23,6 +23,7 @@
 #include <cmath>
 #include <algorithm> // for std::max
 #include <chrono>
+#include <optional>
 #include <vector>
 
 #include "games.h"
@@ -31,7 +32,7 @@
 namespace Gambit {
 
 //----------------------------------------------------------------------------
-//                       PathTracer: Auxiliary functions
+//                       Path tracing: Auxiliary functions
 //----------------------------------------------------------------------------
 
 namespace {
@@ -183,8 +184,255 @@ void NewtonStep(const GivensQR &p_qr, const Matrix<double> &b, Vector<double> &u
 } // end anonymous namespace
 
 //----------------------------------------------------------------------------
-//             PathTracer: Implementation of path-following engine
+//             Path tracing: Implementation of path-following engine
 //----------------------------------------------------------------------------
+
+namespace {
+
+using FunctionType = std::function<void(const Vector<double> &, Vector<double> &)>;
+using JacobianType = std::function<void(const Vector<double> &, Matrix<double> &)>;
+
+// The state of a single call to TracePath, shared by the helper functions below.
+// t is the current tangent at x; newT is the tangent at u, the candidate next point.
+struct TraceState {
+  TraceState(const FunctionType &p_function, const JacobianType &p_jacobian, Vector<double> &p_x,
+             const TracePathConfig &p_config, const TracePathEventHandlers &p_handlers)
+    : function(p_function), jacobian(p_jacobian), config(p_config), handlers(p_handlers), x(p_x),
+      start(Clock::now()), h(p_config.firstStep), u(p_x.size()), t(p_x.size()), newT(p_x.size()),
+      y(p_x.size() - 1), b(p_x.size(), p_x.size() - 1), work(p_x.size())
+  {
+  }
+
+  const FunctionType &function;
+  const JacobianType &jacobian;
+  const TracePathConfig &config;
+  const TracePathEventHandlers &handlers;
+  Vector<double> &x;
+
+  Clock::time_point start;
+  TracePathStats stats;
+  int steps{0};
+
+  double h;                   // current stepsize
+  double omega{1.0};          // orientation of travel relative to the tangent
+  bool newton{false};         // using Newton steplength (for zero-finding)
+  double pert{0.0};           // the perturbation currently being applied
+  double pert_countdown{0.0}; // how much longer (in arclength) to apply the perturbation
+
+  Vector<double> u, t, newT, y;
+  Matrix<double> b;
+  GivensQR qr;
+  Vector<double> work;
+};
+
+void EvaluateFunction(TraceState &s, const Vector<double> &p_point)
+{
+  const ScopedTimer timer(s.stats.function_seconds);
+  s.stats.function_evals++;
+  s.function(p_point, s.y);
+}
+
+void EvaluateJacobian(TraceState &s, const Vector<double> &p_point)
+{
+  const ScopedTimer timer(s.stats.jacobian_seconds);
+  s.stats.jacobian_evals++;
+  s.jacobian(p_point, s.b);
+}
+
+void Factorize(TraceState &s)
+{
+  const ScopedTimer timer(s.stats.factorization_seconds);
+  s.stats.factorizations++;
+  s.qr.Decompose(s.b);
+}
+
+void ComputeTangent(TraceState &s, Vector<double> &p_tangent)
+{
+  const ScopedTimer timer(s.stats.factorization_seconds);
+  s.qr.LastRow(p_tangent);
+}
+
+double TakeNewtonStep(TraceState &s)
+{
+  const ScopedTimer timer(s.stats.newton_seconds);
+  double dist;
+  NewtonStep(s.qr, s.b, s.u, s.y, s.work, dist);
+  return dist;
+}
+
+bool ShouldTerminate(TraceState &s)
+{
+  const ScopedTimer timer(s.stats.terminate_seconds);
+  return s.handlers.terminate(s.x);
+}
+
+void NotifyCallback(TraceState &s)
+{
+  const ScopedTimer timer(s.stats.callback_seconds);
+  s.handlers.callback(s.x);
+}
+
+TracePathResult Finish(TraceState &s, bool p_status, const std::string &p_message)
+{
+  s.stats.total_seconds = SecondsSince(s.start);
+  return {.final_point = s.x,
+          .status = p_status,
+          .message = p_message,
+          .steps = s.steps,
+          .stats = s.stats};
+}
+
+TracePathResult StepsizeBelowMinimum(TraceState &s)
+{
+  if (s.newton && std::abs(s.handlers.criterion(s.x, s.t)) < s.config.criterionTol) {
+    return Finish(
+        s, true, "Path following terminated successfully at point satisfying criterion function.");
+  }
+  return Finish(s, false, "Stepsize fell below minimum threshold.");
+}
+
+// Orient the tangent in the direction of path-following.  Returns an error message if the
+// tangent is orthogonal to the tracking direction.
+std::optional<std::string> OrientInitialTangent(TraceState &s, size_t p_trackingIndex)
+{
+  const double component = s.t[p_trackingIndex];
+  if (std::abs(component) <= s.config.orientationTol) {
+    return "Initial tangent vector is orthogonal to path-following direction.";
+  }
+  if (component < -s.config.orientationTol) {
+    s.omega *= -1.0;
+  }
+  return std::nullopt;
+}
+
+void PredictCandidate(TraceState &s)
+{
+  for (size_t k = 1; k <= s.x.size(); k++) {
+    s.u[k] = s.x[k] + s.h * s.omega * s.t[k];
+  }
+}
+
+// Perturb the diagonal of the decomposed Jacobian where it is singular or nearly singular
+void PerturbNearSingular(TraceState &s)
+{
+  for (size_t i = 1; i < s.b.NumRows(); i++) {
+    if (std::abs(s.b(i, i)) < s.config.singularityTol) {
+      s.b(i, i) +=
+          (s.b(i, i) < 0) ? -s.config.singularityPerturbation : s.config.singularityPerturbation;
+    }
+  }
+}
+
+// Symmetry breaking: perturb all equations with an alternating sign
+void ApplyPerturbation(TraceState &s)
+{
+  for (size_t i = 1; i <= s.y.size(); i++) {
+    s.y[i] += s.pert * (i % 2 == 0 ? 1.0 : -1.0);
+  }
+}
+
+enum class CorrectorOutcome { Converged, Rejected, IterationsExceeded };
+
+// Newton corrector iterations from the predicted point u.  On exit, p_decel holds the largest
+// deceleration factor suggested by the convergence behaviour.
+CorrectorOutcome RunCorrector(TraceState &s, double &p_decel)
+{
+  const auto &cfg = s.config;
+  int iter = 1;
+  double disto = 0.0;
+  while (true) {
+    s.stats.corrector_iterations++;
+    EvaluateFunction(s, s.u);
+    if (s.pert != 0.0) {
+      ApplyPerturbation(s);
+    }
+    const double dist = TakeNewtonStep(s);
+
+    if (dist >= cfg.maxDist) {
+      s.stats.rejected_distance++;
+      return CorrectorOutcome::Rejected;
+    }
+
+    p_decel = std::max(p_decel, std::sqrt(dist / cfg.maxDist) * cfg.maxDecel);
+    if (iter >= 2) {
+      const double contr = dist / (disto + cfg.correctorTol * cfg.contractionEta);
+      if (contr > cfg.maxContraction) {
+        s.stats.rejected_contraction++;
+        return CorrectorOutcome::Rejected;
+      }
+      p_decel = std::max(p_decel, std::sqrt(contr / cfg.maxContraction) * cfg.maxDecel);
+    }
+
+    if (dist <= cfg.correctorTol) {
+      return CorrectorOutcome::Converged;
+    }
+    disto = dist;
+    iter++;
+    if (iter > cfg.maxCorrectorIter) {
+      return CorrectorOutcome::IterationsExceeded;
+    }
+  }
+}
+
+// The orientation of the curve has changed, indicating a bifurcation.  Switch on the
+// perturbation (if not already active) to continue along the branch oriented in the same
+// direction as we were originally following.
+void HandleBifurcation(TraceState &s, bool p_alreadyRejected)
+{
+  if (s.pert_countdown == 0.0) {
+    s.handlers.onBifurcation(s.x, s.u);
+    s.pert = s.config.perturbation;
+    s.pert_countdown = std::max(std::abs(10.0 * s.h), s.config.minPerturbationLength);
+    s.handlers.onPerturbation(true, s.x);
+  }
+  if (!p_alreadyRejected) {
+    // Count each rejected attempt under one reason only
+    s.stats.rejected_orientation++;
+  }
+}
+
+// Choose the next stepsize after an accepted predictor-corrector step.  p_flip is the
+// orientation (+1 or -1) of the new tangent relative to the old.
+void AdaptStepsize(TraceState &s, double p_decel, double p_flip)
+{
+  const auto &criterion = s.handlers.criterion;
+  const double decel = std::min(p_decel, s.config.maxDecel);
+
+  // If we are at a bifurcation point, the orientation of the tangent will flip.  This will
+  // confuse many criterion functions, especially those which are using derivatives to maximize
+  // or minimize an objective.  This ensures the criterion function is called with both the old
+  // and new tangent oriented in the same sense.
+  if (!s.newton && criterion(s.x, s.t) * criterion(s.u, s.newT * p_flip) < 0.0) {
+    s.newton = true;
+    s.handlers.criterionBracket(s.x, s.u);
+  }
+
+  const double diff = criterion(s.u, s.newT) - criterion(s.x, s.t);
+  if (s.newton && std::abs(diff) > s.config.criterionTol) {
+    // Newton-type steplength adaptation, secant method
+    s.h *= -criterion(s.u, s.newT) / diff;
+  }
+  else {
+    s.h = std::abs(s.h / decel);
+  }
+}
+
+// While perturbing in the neighborhood of a bifurcation, switch the perturbation off once we
+// are likely to be past it.
+void UpdatePerturbationCountdown(TraceState &s)
+{
+  if (s.pert_countdown <= 0.0) {
+    return;
+  }
+  s.pert_countdown -= std::abs(s.h);
+  if (s.pert_countdown < 0.0) {
+    s.pert = 0.0;
+    s.pert_countdown = 0.0;
+    s.handlers.onPerturbation(false, s.x);
+  }
+}
+
+} // end anonymous namespace
 
 // To handle possible (simple) bifurcations in the graph, TracePath detects a
 // change in orientation of the curve, and, if one is found, implements a
@@ -195,264 +443,77 @@ void NewtonStep(const GivensQR &p_qr, const Matrix<double> &b, Vector<double> &u
 // bifurcation point that the tracing gets stuck there as it is not possible
 // to find a small enough step size to avoid stepping over the bifurcation
 // point.
-// NOLINTNEXTLINE(readability-function-cognitive-complexity)
-TracePathResult PathTracer::TracePath(
-    const std::function<void(const Vector<double> &, Vector<double> &)> &p_function,
-    const std::function<void(const Vector<double> &, Matrix<double> &)> &p_jacobian,
-    Vector<double> &x, TraceDirection p_direction, size_t p_trackingIndex,
-    const TracePathOptions &p_options) const
+TracePathResult
+TracePath(const std::function<void(const Vector<double> &, Vector<double> &)> &p_function,
+          const std::function<void(const Vector<double> &, Matrix<double> &)> &p_jacobian,
+          Vector<double> &x, TracePathDirection p_direction, size_t p_trackingIndex,
+          const TracePathConfig &p_config, const TracePathEventHandlers &p_handlers)
 {
-  const auto &p_criterion = p_options.criterion;
-  const double c_tol = 1.0e-4;       // tolerance for corrector iteration
-  const double c_maxDist = 0.4;      // maximal distance to curve
-  const double c_maxContr = 0.6;     // maximal contraction rate in corrector
-  const double c_eta = 0.1;          // perturbation to avoid cancellation
-                                     // in calculating contraction rate
-  double h = m_hStart;               // initial stepsize
-  const double c_hmin = 1.0e-8;      // minimal stepsize
-  const int c_maxIter = 100;         // maximum iterations in corrector
-  const double c_newtonTol = 1.0e-8; // tolerance for Newton convergence
+  TraceState s(p_function, p_jacobian, x, p_config, p_handlers);
+  s.omega = (p_direction == TracePathDirection::Positive) ? 1.0 : -1.0;
 
-  bool newton = false;             // using Newton steplength (for zero-finding)
-  const double c_pert = 0.0000001; // The size of perturbation to apply to avoid bifurcation traps
-  double pert = 0.0;               // The current version of the perturbation being applied
-  double pert_countdown = 0.0;     // How much longer (in arclength) to apply perturbation
-  const double min_pert_countdown = 0.05; // Minimum amount of perturbation to apply.
-  const double c_orientTol = 1.0e-8;      // tolerance for detecting change in orientation
-
-  const double b_tol = 1.0e-10; // Tolerance for perturbing the b matrix in case of singularity
-  const double b_pert = 1.0e-8; // Perturbation of the b matrix in case of singularity
-
-  const auto start = Clock::now();
-  TracePathStats stats;
-
-  Vector<double> u(x.size());
-  // t is current tangent at x; newT is tangent at u, which is the next point.
-  Vector<double> t(x.size()), newT(x.size());
-  Vector<double> y(x.size() - 1);
-  Matrix<double> b(x.size(), x.size() - 1);
-  GivensQR qr;
-  Vector<double> work(x.size());
-
-  const auto evaluateFunction = [&](const Vector<double> &p_point) {
-    const ScopedTimer timer(stats.function_seconds);
-    stats.function_evals++;
-    p_function(p_point, y);
-  };
-  const auto evaluateJacobian = [&](const Vector<double> &p_point) {
-    const ScopedTimer timer(stats.jacobian_seconds);
-    stats.jacobian_evals++;
-    p_jacobian(p_point, b);
-  };
-  const auto factorize = [&]() {
-    const ScopedTimer timer(stats.factorization_seconds);
-    stats.factorizations++;
-    qr.Decompose(b);
-  };
-  const auto tangent = [&](Vector<double> &p_tangent) {
-    const ScopedTimer timer(stats.factorization_seconds);
-    qr.LastRow(p_tangent);
-  };
-  const auto newtonStep = [&](double &p_dist) {
-    const ScopedTimer timer(stats.newton_seconds);
-    NewtonStep(qr, b, u, y, work, p_dist);
-  };
-  const auto shouldTerminate = [&]() -> bool {
-    const ScopedTimer timer(stats.terminate_seconds);
-    return p_options.terminate(x);
-  };
-  const auto callback = [&]() {
-    const ScopedTimer timer(stats.callback_seconds);
-    p_options.callback(x);
-  };
-
-  int steps = 0;
-  auto finish = [&](bool p_status, const std::string &p_message) -> TracePathResult {
-    stats.total_seconds = SecondsSince(start);
-    return {.final_point = x,
-            .status = p_status,
-            .message = p_message,
-            .steps = steps,
-            .stats = stats};
-  };
-
-  evaluateJacobian(x);
-  factorize();
-  tangent(t);
-  callback();
-
-  const auto stepsizeBelowMinimum = [&]() -> TracePathResult {
-    if (newton && std::abs(p_criterion(x, t)) < c_newtonTol) {
-      return finish(
-          true, "Path following terminated successfully at point satisfying criterion function.");
-    }
-    return finish(false, "Stepsize fell below minimum threshold.");
-  };
-
-  bool first_step = true;
-  double omega = (p_direction == TraceDirection::Positive) ? 1.0 : -1.0;
+  EvaluateJacobian(s, x);
+  Factorize(s);
+  ComputeTangent(s, s.t);
+  NotifyCallback(s);
 
   if (p_trackingIndex > x.size() || p_trackingIndex < 1) {
-    return finish(false, "Tracking index exceeds dimension of point vector.");
+    return Finish(s, false, "Tracking index exceeds dimension of point vector.");
   }
 
-  while (!shouldTerminate()) {
-    p_options.cancel.Check();
+  bool first_step = true;
+  while (!ShouldTerminate(s)) {
+    p_handlers.cancel.Check();
 
-    bool accept = true;
-
-    if (std::abs(h) <= c_hmin) {
-      return stepsizeBelowMinimum();
+    if (std::abs(s.h) <= p_config.minStepsize) {
+      return StepsizeBelowMinimum(s);
     }
 
     if (first_step) {
-      if (std::abs(t[p_trackingIndex]) <= c_orientTol) {
-        return finish(false, "Initial tangent vector is orthogonal to path-following direction.");
-      }
-      // Ensure that the tangent is oriented in the same direction as
-      // the path-following direction.
-      if (t[p_trackingIndex] < -c_orientTol) {
-        omega *= -1.0;
+      if (const auto error = OrientInitialTangent(s, p_trackingIndex)) {
+        return Finish(s, false, *error);
       }
       first_step = false;
     }
 
-    // Predictor step
-    stats.predictor_attempts++;
-    for (size_t k = 1; k <= x.size(); k++) {
-      u[k] = x[k] + h * omega * t[k];
+    s.stats.predictor_attempts++;
+    PredictCandidate(s);
+    double decel = 1.0 / p_config.maxDecel;
+    EvaluateJacobian(s, s.u);
+    Factorize(s);
+    PerturbNearSingular(s);
+
+    const auto outcome = RunCorrector(s, decel);
+    if (outcome == CorrectorOutcome::IterationsExceeded) {
+      return Finish(s, false, "Maximum iterations exceeded.");
     }
+    bool accept = (outcome == CorrectorOutcome::Converged);
 
-    double decel = 1.0 / m_maxDecel; // initialize deceleration factor
-    evaluateJacobian(u);
-    factorize();
-
-    // Perturb the b matrix if it is singular or nearly singular
-    for (size_t i = 1; i < b.NumRows(); i++) {
-      if (std::abs(b(i, i)) < b_tol) {
-        if (b(i, i) < 0) {
-          b(i, i) -= b_pert;
-        }
-        else {
-          b(i, i) += b_pert;
-        }
-      }
-    }
-
-    int iter = 1;
-    double disto = 0.0;
-    while (true) {
-      double dist;
-
-      stats.corrector_iterations++;
-      evaluateFunction(u);
-      if (pert != 0.0) {
-        for (size_t i = 1; i <= y.size(); i++) {
-          // Symmetry breaking, perturbing all directions with an altenating sign
-          y[i] += pert * (i % 2 == 0 ? 1.0 : -1.0);
-        }
-      }
-      newtonStep(dist);
-
-      if (dist >= c_maxDist) {
-        accept = false;
-        stats.rejected_distance++;
-        break;
-      }
-
-      decel = std::max(decel, std::sqrt(dist / c_maxDist) * m_maxDecel);
-      if (iter >= 2) {
-        const double contr = dist / (disto + c_tol * c_eta);
-        if (contr > c_maxContr) {
-          accept = false;
-          stats.rejected_contraction++;
-          break;
-        }
-        decel = std::max(decel, std::sqrt(contr / c_maxContr) * m_maxDecel);
-      }
-
-      if (dist <= c_tol) {
-        // Success; break out of iteration
-        break;
-      }
-      disto = dist;
-      iter++;
-      if (iter > c_maxIter) {
-        return finish(false, "Maximum iterations exceeded.");
-      }
-    }
-
-    // Obtain the tangent at the next step
-    tangent(newT);
-    const double omega_flip = (t * newT < 0.0) ? -1.0 : 1.0;
-
-    if (omega_flip == -1.0) {
-      // The orientation of the curve has changed, indicating a bifurcation.
-      // Switch on perturbation and attempt to continue following the branch that
-      // is oriented in the same direction as we were originally following
-      if (pert_countdown == 0.0) {
-        p_options.onBifurcation(x, u);
-        pert = c_pert;
-        pert_countdown = std::max(std::abs(10.0 * h), min_pert_countdown);
-        p_options.onPerturbation(true, x);
-      }
-      if (accept) {
-        // Count each rejected attempt under one reason only
-        stats.rejected_orientation++;
-      }
+    ComputeTangent(s, s.newT);
+    const double flip = (s.t * s.newT < 0.0) ? -1.0 : 1.0;
+    if (flip < 0.0) {
+      HandleBifurcation(s, !accept);
       accept = false;
     }
 
     if (!accept) {
-      h /= m_maxDecel; // PC not accepted; change stepsize and retry
-      if (std::abs(h) <= c_hmin) {
-        return stepsizeBelowMinimum();
+      s.h /= p_config.maxDecel; // predictor-corrector step not accepted; reduce stepsize and retry
+      if (std::abs(s.h) <= p_config.minStepsize) {
+        return StepsizeBelowMinimum(s);
       }
       continue;
     }
 
-    // Determine new stepsize
-    decel = std::min(decel, m_maxDecel);
+    AdaptStepsize(s, decel, flip);
 
-    // If we are at a bifurcation point, the orientation of the tangent
-    // will flip.  This will confuse many criterion functions, especially
-    // those which are using derivatives to maximize or minimize an objective.
-    // This ensures the criterion function is called with both the old and
-    // new tangent oriented in the same sense.
-    if (!newton && p_criterion(x, t) * p_criterion(u, newT * omega_flip) < 0.0) {
-      newton = true;
-      p_options.criterionBracket(x, u);
-    }
-
-    const double diff = p_criterion(u, newT) - p_criterion(x, t);
-    if (newton && std::abs(diff) > c_newtonTol) {
-      // Newton-type steplength adaptation, secant method
-      h *= -p_criterion(u, newT) / diff;
-    }
-    else {
-      // Standard steplength adaptation
-      h = std::abs(h / decel);
-    }
-
-    // PC step was successful; update and iterate
-    x = u;
-    t = newT;
-    callback();
-    steps++;
-    stats.accepted_steps++;
-
-    if (pert_countdown > 0.0) {
-      // If we are currently perturbing in the neighborhood of a bifurcation, check to see
-      // whether we think we are likely past it, and switch off if we are.
-      pert_countdown -= std::abs(h);
-      if (pert_countdown < 0.0) {
-        pert = 0.0;
-        pert_countdown = 0.0;
-        p_options.onPerturbation(false, x);
-      }
-    }
+    x = s.u;
+    s.t = s.newT;
+    NotifyCallback(s);
+    s.steps++;
+    s.stats.accepted_steps++;
+    UpdatePerturbationCountdown(s);
   }
-  return finish(true, "Path tracing terminated successfully.");
+  return Finish(s, true, "Path tracing terminated successfully.");
 }
 
 TracePathResult

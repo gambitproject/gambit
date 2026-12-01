@@ -151,8 +151,8 @@ enum class LogitTerminationReason {
 };
 
 LogitTrace<LogitQREMixedStrategyProfile> LogitStrategySolve(
-    const LogitQREMixedStrategyProfile &p_start, double p_regret,
-    PathTracer::TraceDirection p_direction, double p_firstStep, double p_maxAccel,
+    const LogitQREMixedStrategyProfile &p_start, double p_regret, TracePathDirection p_direction,
+    double p_firstStep, double p_maxAccel,
     const Nash::StrategyCallbackType<double> &p_onEquilibrium = Nash::NullStrategyCallback<double>,
     LogitEventCallbackType<LogitQREMixedStrategyProfile> p_onEvent =
         NullLogitEventCallback<LogitQREMixedStrategyProfile>,
@@ -170,13 +170,13 @@ struct LogitStrategyResult {
 
 /// @brief Trace the principal branch of the logit QRE correspondence for a strategic game,
 ///        starting at lambda=0, to an approximate Nash equilibrium satisfying \p p_regret
-inline LogitStrategyResult LogitStrategySolveEquilibrium(
-    const LogitQREMixedStrategyProfile &p_start, double p_regret, double p_firstStep,
-    double p_maxAccel,
-    LogitEventCallbackType<LogitQREMixedStrategyProfile> p_onEvent =
-        NullLogitEventCallback<LogitQREMixedStrategyProfile>,
-    PathTracer::TraceDirection p_direction = PathTracer::TraceDirection::Positive,
-    const CancelToken &p_cancel = CancelToken())
+inline LogitStrategyResult
+LogitStrategySolveEquilibrium(const LogitQREMixedStrategyProfile &p_start, double p_regret,
+                              double p_firstStep, double p_maxAccel,
+                              LogitEventCallbackType<LogitQREMixedStrategyProfile> p_onEvent =
+                                  NullLogitEventCallback<LogitQREMixedStrategyProfile>,
+                              TracePathDirection p_direction = TracePathDirection::Positive,
+                              const CancelToken &p_cancel = CancelToken())
 {
   const auto trace =
       LogitStrategySolve(p_start, p_regret, p_direction, p_firstStep, p_maxAccel,
@@ -201,19 +201,20 @@ inline LogitStrategyResult LogitStrategySolveEquilibrium(
 
 /// @brief Trace the principal branch of the logit QRE correspondence for a strategic game
 ///        from \p p_start to each value in \p p_targetLambda in turn
-LogitLambdaResult<LogitQREMixedStrategyProfile> LogitStrategySolveLambda(
-    const LogitQREMixedStrategyProfile &p_start, const std::list<double> &p_targetLambda,
-    PathTracer::TraceDirection p_direction, double p_firstStep, double p_maxAccel,
-    LogitEventCallbackType<LogitQREMixedStrategyProfile> p_onEvent =
-        NullLogitEventCallback<LogitQREMixedStrategyProfile>,
-    const CancelToken &p_cancel = CancelToken());
+LogitLambdaResult<LogitQREMixedStrategyProfile>
+LogitStrategySolveLambda(const LogitQREMixedStrategyProfile &p_start,
+                         const std::list<double> &p_targetLambda, TracePathDirection p_direction,
+                         double p_firstStep, double p_maxAccel,
+                         LogitEventCallbackType<LogitQREMixedStrategyProfile> p_onEvent =
+                             NullLogitEventCallback<LogitQREMixedStrategyProfile>,
+                         const CancelToken &p_cancel = CancelToken());
 
 /// @brief Find the logit QRE on the principal branch for a strategic game which maximises the
 ///        likelihood of \p p_frequencies
 LogitQREMixedStrategyProfile
 LogitStrategyEstimate(const MixedStrategyProfile<double> &p_frequencies, double p_maxLambda,
-                      PathTracer::TraceDirection p_direction, double p_stopAtLocal,
-                      double p_firstStep, double p_maxAccel,
+                      TracePathDirection p_direction, double p_stopAtLocal, double p_firstStep,
+                      double p_maxAccel,
                       LogitEventCallbackType<LogitQREMixedStrategyProfile> p_onEvent =
                           NullLogitEventCallback<LogitQREMixedStrategyProfile>,
                       const CancelToken &p_cancel = CancelToken());
@@ -221,8 +222,8 @@ LogitStrategyEstimate(const MixedStrategyProfile<double> &p_frequencies, double 
 using LogitQREMixedBehaviorProfile = LogitQRE<MixedBehaviorProfile<double>>;
 
 LogitTrace<LogitQREMixedBehaviorProfile> LogitBehaviorSolve(
-    const LogitQREMixedBehaviorProfile &p_start, double p_regret,
-    PathTracer::TraceDirection p_direction, double p_firstStep, double p_maxAccel,
+    const LogitQREMixedBehaviorProfile &p_start, double p_regret, TracePathDirection p_direction,
+    double p_firstStep, double p_maxAccel,
     const Nash::BehaviorCallbackType<double> &p_onEquilibrium = Nash::NullBehaviorCallback<double>,
     LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent =
         NullLogitEventCallback<LogitQREMixedBehaviorProfile>,
@@ -240,13 +241,13 @@ struct LogitBehaviorResult {
 
 /// @brief Trace the principal branch of the logit QRE correspondence for an extensive game,
 ///        starting at lambda=0, to an approximate Nash equilibrium satisfying \p p_regret
-inline LogitBehaviorResult LogitBehaviorSolveEquilibrium(
-    const LogitQREMixedBehaviorProfile &p_start, double p_regret, double p_firstStep,
-    double p_maxAccel,
-    LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent =
-        NullLogitEventCallback<LogitQREMixedBehaviorProfile>,
-    PathTracer::TraceDirection p_direction = PathTracer::TraceDirection::Positive,
-    const CancelToken &p_cancel = CancelToken())
+inline LogitBehaviorResult
+LogitBehaviorSolveEquilibrium(const LogitQREMixedBehaviorProfile &p_start, double p_regret,
+                              double p_firstStep, double p_maxAccel,
+                              LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent =
+                                  NullLogitEventCallback<LogitQREMixedBehaviorProfile>,
+                              TracePathDirection p_direction = TracePathDirection::Positive,
+                              const CancelToken &p_cancel = CancelToken())
 {
   const auto trace =
       LogitBehaviorSolve(p_start, p_regret, p_direction, p_firstStep, p_maxAccel,
@@ -271,19 +272,20 @@ inline LogitBehaviorResult LogitBehaviorSolveEquilibrium(
 
 /// @brief Trace the principal branch of the logit QRE correspondence for an extensive game
 ///        from \p p_start to each value in \p p_targetLambda in turn
-LogitLambdaResult<LogitQREMixedBehaviorProfile> LogitBehaviorSolveLambda(
-    const LogitQREMixedBehaviorProfile &p_start, const std::list<double> &p_targetLambda,
-    PathTracer::TraceDirection p_direction, double p_firstStep, double p_maxAccel,
-    LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent =
-        NullLogitEventCallback<LogitQREMixedBehaviorProfile>,
-    const CancelToken &p_cancel = CancelToken());
+LogitLambdaResult<LogitQREMixedBehaviorProfile>
+LogitBehaviorSolveLambda(const LogitQREMixedBehaviorProfile &p_start,
+                         const std::list<double> &p_targetLambda, TracePathDirection p_direction,
+                         double p_firstStep, double p_maxAccel,
+                         LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent =
+                             NullLogitEventCallback<LogitQREMixedBehaviorProfile>,
+                         const CancelToken &p_cancel = CancelToken());
 
 /// @brief Find the logit QRE on the principal branch for an extensive game which maximises the
 ///        likelihood of \p p_frequencies
 LogitQREMixedBehaviorProfile
 LogitBehaviorEstimate(const MixedBehaviorProfile<double> &p_frequencies, double p_maxLambda,
-                      PathTracer::TraceDirection p_direction, double p_stopAtLocal,
-                      double p_firstStep, double p_maxAccel,
+                      TracePathDirection p_direction, double p_stopAtLocal, double p_firstStep,
+                      double p_maxAccel,
                       LogitEventCallbackType<LogitQREMixedBehaviorProfile> p_onEvent =
                           NullLogitEventCallback<LogitQREMixedBehaviorProfile>,
                       const CancelToken &p_cancel = CancelToken());
