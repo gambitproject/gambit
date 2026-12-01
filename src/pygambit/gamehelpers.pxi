@@ -21,7 +21,7 @@
 #
 
 
-def _node_infoset_kind(node: Node) -> tuple:
+def _node_infoset_kind(node: Node) -> tuple[bool, bool]:
     """Whether `node` currently belongs to a personal player's information set, and
     whether it belongs to a chance event -- exactly one of the two, or neither if
     `node` is currently terminal.

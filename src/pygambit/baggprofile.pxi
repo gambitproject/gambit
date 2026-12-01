@@ -86,7 +86,7 @@ class BAGGMixedBehavior:
     _player = cython.declare(str)
     _values = cython.declare(dict)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a BAGGMixedBehavior outside a Game.")
 
     @staticmethod
@@ -116,7 +116,7 @@ class BAGGMixedBehavior:
     def __len__(self) -> int:
         return len(self._values)
 
-    def __iter__(self) -> typing.Iterator[tuple[str, MixedAction], None, None]:
+    def __iter__(self) -> typing.Iterator[tuple[str, MixedAction]]:
         """Iterate over the mixed actions at the player's information sets.
 
         Yields
@@ -168,21 +168,21 @@ class BAGGMixedBehaviorProfile:
     BayesianActionGraphGame.mixed_behavior_profile
         Creates a new profile on a game.
     """
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a BAGGMixedBehaviorProfile outside a Game.")
 
     def __repr__(self) -> str:
         return str([self[player] for player in self.game.get_players()])
 
     @property
-    def game(self) -> Game:
+    def game(self) -> BayesianActionGraphGame:
         """The game on which this profile is defined."""
         return self._game
 
     def __len__(self) -> int:
         return len(self.game.get_players())
 
-    def __iter__(self) -> typing.Iterator[BAGGMixedBehavior, None, None]:
+    def __iter__(self) -> typing.Iterator[BAGGMixedBehavior]:
         """Iterate over the players' mixed behaviors, in the order of the game's players."""
         for player in self.game.get_players():
             yield self[player]
@@ -224,7 +224,14 @@ class BAGGMixedBehaviorProfile:
             for action in self._action_labels(player, infoset)
         })
 
-    def __getitem__(self, index: typing.Any) -> BAGGMixedBehavior | MixedAction:
+    if typing.TYPE_CHECKING:
+        @typing.overload
+        def __getitem__(self, index: str) -> BAGGMixedBehavior: ...
+
+        @typing.overload
+        def __getitem__(self, index: tuple[str, str]) -> MixedAction: ...
+
+    def __getitem__(self, index: str | tuple[str, str]) -> BAGGMixedBehavior | MixedAction:
         """Access a component of the mixed behavior profile specified by `index`.
 
         Parameters
@@ -253,7 +260,9 @@ class BAGGMixedBehaviorProfile:
         player, infoset = self._parse_index(index)
         return self._mixed_action(player, infoset)
 
-    def __setitem__(self, index: tuple[str, str], distribution: collections.abc.Mapping) -> None:
+    def __setitem__(
+        self, index: tuple[str, str], distribution: collections.abc.Mapping[str, typing.Any]
+    ) -> None:
         """Sets the mixed action at information set `infoset` of player `player`.
 
         `distribution` need not specify a weight for every action: actions it omits are
@@ -549,7 +558,7 @@ class BAGGMixedBehaviorProfile:
     def _getprob(self, player: str, infoset: str, action: str) -> ProfileDType:
         raise NotImplementedError
 
-    def _setprob(self, player: str, infoset: str, action: str, value: ProfileDType) -> None:
+    def _setprob(self, player: str, infoset: str, action: str, value: typing.Any) -> None:
         raise NotImplementedError
 
     def _agent_payoff(self, player: str, infoset: str) -> ProfileDType:
@@ -792,7 +801,7 @@ class BAGGLogitQREMixedBehaviorProfile:
     """
     thisptr = cython.declare(shared_ptr[c_LogitQREMixedStrategyProfile])
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a BAGGLogitQREMixedBehaviorProfile outside a Game.")
 
     @staticmethod
@@ -810,7 +819,7 @@ class BAGGLogitQREMixedBehaviorProfile:
         return f"BAGGLogitQREMixedBehaviorProfile(lam={self.lam},profile={self.profile})"
 
     @property
-    def game(self) -> Game:
+    def game(self) -> BayesianActionGraphGame:
         """The game on which this profile is defined."""
         return Game._wrap(deref(self.thisptr).GetGame())
 

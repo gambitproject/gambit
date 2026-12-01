@@ -11,4 +11,6 @@ include src/pygambit/*.pxd
 include src/pygambit/*.pyx
 include src/pygambit/*.pxi
 include src/pygambit/*.h
+include src/pygambit/gambit.pyi
+include src/pygambit/py.typed
 include src/README.rst

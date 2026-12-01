@@ -37,6 +37,7 @@ import click
 import pygambit as gbt
 
 from .common import (
+    AnyProfile,
     handle_errors,
     load_game,
     render_profile_csv,
@@ -118,13 +119,19 @@ def main(
     if not game.is_perfect_recall():
         raise ValueError("Computing equilibria of games with imperfect recall is not supported.")
 
-    def render(profile) -> None:
+    def render(profile: AnyProfile) -> None:
         if detail:
             click.echo(render_profile_detail(profile, decimals))
         else:
             click.echo(render_profile_csv(profile, "NE", decimals))
 
-    def render_event(event) -> None:
+    def render_event(
+        event: (
+            gbt.EnumPolyCandidateSupportEvent
+            | gbt.EnumPolySingularSupportEvent
+            | gbt.EnumPolyBudgetExceededSupportEvent
+        ),
+    ) -> None:
         if not verbose:
             return
         if isinstance(event, gbt.EnumPolyCandidateSupportEvent):

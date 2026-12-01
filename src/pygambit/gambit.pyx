@@ -86,7 +86,7 @@ class _LabeledVector:
     _values = cython.declare(dict)
     _label_kind = "label"
 
-    def __init__(self, values: collections.abc.Mapping) -> None:
+    def __init__(self, values: collections.abc.Mapping[typing.Any, typing.Any]) -> None:
         self._values = dict(values)
 
     def __repr__(self) -> str:
@@ -115,7 +115,7 @@ class _LabeledVector:
     def __len__(self) -> int:
         return len(self._values)
 
-    def __iter__(self) -> typing.Iterator[typing.Tuple[typing.Any, typing.Any], None, None]:
+    def __iter__(self) -> typing.Iterator[tuple[typing.Any, typing.Any]]:
         yield from self._values.items()
 
     def __getitem__(self, label: typing.Any) -> typing.Any:

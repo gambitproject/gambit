@@ -41,19 +41,19 @@ class GNMTerminationReason(enum.Enum):
 @dataclasses.dataclass(frozen=True)
 class GNMPerturbationEvent:
     """Reports the perturbation vector a GNM path is about to be traced from."""
-    profile: MixedStrategyProfileDouble
+    profile: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
 
 
 @dataclasses.dataclass(frozen=True)
 class GNMStartEvent:
     """Reports the starting point of a GNM path, after following the perturbation ray."""
-    profile: MixedStrategyProfileDouble
+    profile: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
 
 
 @dataclasses.dataclass(frozen=True)
 class GNMStepEvent:
     """Reports one predictor-corrector step taken while tracing a GNM path."""
-    profile: MixedStrategyProfileDouble
+    profile: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
     lam: float
 
 
@@ -67,14 +67,15 @@ class GNMTerminationEvent:
 @dataclasses.dataclass(frozen=True)
 class HPStepEvent:
     """Reports one point traced along the HP homotopy path."""
-    profile: MixedStrategyProfileDouble
+    profile: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
     t: float
 
 
 @dataclasses.dataclass(frozen=True)
 class LiapStartEvent:
     """Reports the starting point of a :ref:`Lyapunov function minimization <liap>` run."""
-    profile: MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+    profile: (MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+              | BAGGMixedBehaviorProfileDouble)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -82,14 +83,15 @@ class LiapEndEvent:
     """Reports the point, and regret attained, at the end of a
     :ref:`Lyapunov function minimization <liap>` run.
     """
-    profile: MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+    profile: (MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+              | BAGGMixedBehaviorProfileDouble)
     regret: float
 
 
 @dataclasses.dataclass(frozen=True)
 class SimpdivStartEvent:
     """Reports the starting point of a :ref:`simplicial subdivision <simpdiv>` run."""
-    profile: MixedStrategyProfileRational
+    profile: MixedStrategyProfileRational | BAGGMixedBehaviorProfileRational
 
 
 @dataclasses.dataclass(frozen=True)
@@ -97,7 +99,7 @@ class SimpdivRefinementEvent:
     """Reports the profile, grid size, and regret reached each time
     :ref:`simplicial subdivision <simpdiv>` refines its triangulation.
     """
-    profile: MixedStrategyProfileRational
+    profile: MixedStrategyProfileRational | BAGGMixedBehaviorProfileRational
     grid_size: Rational
     regret: Rational
 
@@ -114,7 +116,7 @@ class IPAStepEvent:
     """Reports the state of the approximating strategy profile at the end of one
     :ref:`iterated polymatrix approximation <ipa>` iteration.
     """
-    profile: MixedStrategyProfileDouble
+    profile: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
     iteration: int
     z_diff: float
     s_diff: float
@@ -163,7 +165,8 @@ class LogitPathEvent:
     """Reports one point traced along the principal branch of the logit QRE
     correspondence.
     """
-    qre: "LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+    qre: ("LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+          " | BAGGLogitQREMixedBehaviorProfile")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -172,8 +175,10 @@ class LogitBifurcationEvent:
     correspondence, bracketed by the last point before, and first point after, the
     change in branch orientation.
     """
-    before: "LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
-    after: "LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+    before: ("LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+             " | BAGGLogitQREMixedBehaviorProfile")
+    after: ("LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+            " | BAGGLogitQREMixedBehaviorProfile")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -182,7 +187,8 @@ class LogitPerturbationEvent:
     attempting to cross a suspected bifurcation.
     """
     active: bool
-    qre: "LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+    qre: ("LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+          " | BAGGLogitQREMixedBehaviorProfile")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -192,8 +198,10 @@ class LogitBifurcation:
     orientation. Unlike `LogitBifurcationEvent`, this is not reported through
     `event_callback` but accumulated into `LogitResult.bifurcations`.
     """
-    before: "LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
-    after: "LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+    before: ("LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+             " | BAGGLogitQREMixedBehaviorProfile")
+    after: ("LogitQREMixedStrategyProfile | LogitQREMixedBehaviorProfile"
+            " | BAGGLogitQREMixedBehaviorProfile")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -248,6 +256,7 @@ class EnumPolyBudgetExceededSupportEvent:
 
 MixedStrategyEquilibriumSet = list[MixedStrategyProfile]
 MixedBehaviorEquilibriumSet = list[MixedBehaviorProfile]
+BAGGMixedBehaviorEquilibriumSet = list[BAGGMixedBehaviorProfile]
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)
@@ -280,13 +289,15 @@ class EnumPureResult(NashResultBase):
 
     Attributes
     ----------
-    equilibria : MixedStrategyEquilibriumSet or MixedBehaviorEquilibriumSet
+    equilibria : MixedStrategyEquilibriumSet or MixedBehaviorEquilibriumSet or \
+BAGGMixedBehaviorEquilibriumSet
         The pure-strategy equilibria found, represented as degenerate mixed profiles.
     success : bool
         Always True; enumeration always completes (an empty `equilibria` means the
         game genuinely has no pure-strategy equilibrium of this kind, not a failure).
     """
-    equilibria: MixedStrategyEquilibriumSet | MixedBehaviorEquilibriumSet
+    equilibria: (MixedStrategyEquilibriumSet | MixedBehaviorEquilibriumSet
+                 | BAGGMixedBehaviorEquilibriumSet)
     success: bool
 
 
@@ -372,13 +383,15 @@ class LiapResult(NashResultBase):
 
     Attributes
     ----------
-    start : MixedStrategyProfileDouble or MixedBehaviorProfileDouble
+    start : MixedStrategyProfileDouble or MixedBehaviorProfileDouble or \
+BAGGMixedBehaviorProfileDouble
         The starting profile function minimization was run from.
     maxregret : float
         The acceptance criterion for approximate Nash equilibrium which was used.
     maxiter : int
         The maximum number of iterations in function minimization which was allowed.
-    equilibrium : MixedStrategyProfileDouble or MixedBehaviorProfileDouble, optional
+    equilibrium : MixedStrategyProfileDouble or MixedBehaviorProfileDouble or \
+BAGGMixedBehaviorProfileDouble, optional
         The equilibrium found, or None if minimization did not reach an accepted
         equilibrium.
     success : bool
@@ -386,10 +399,12 @@ class LiapResult(NashResultBase):
     reason : LiapTerminationReason
         Why minimization did not reach an accepted equilibrium, if it did not.
     """
-    start: MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+    start: (MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+            | BAGGMixedBehaviorProfileDouble)
     maxregret: float
     maxiter: int
-    equilibrium: MixedStrategyProfileDouble | MixedBehaviorProfileDouble | None
+    equilibrium: (MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+                  | BAGGMixedBehaviorProfileDouble | None)
     success: bool
     reason: LiapTerminationReason
 
@@ -400,7 +415,7 @@ class SimpdivResult(NashResultBase):
 
     Attributes
     ----------
-    start : MixedStrategyProfileRational
+    start : MixedStrategyProfileRational or BAGGMixedBehaviorProfileRational
         The starting profile the algorithm was run from.
     maxregret : Rational
         The acceptance criterion for approximate Nash equilibrium which was used.
@@ -409,17 +424,18 @@ class SimpdivResult(NashResultBase):
     leash : int, optional
         The maximum number of grid steps the method was allowed to explore, if
         specified.
-    equilibrium : MixedStrategyProfileRational, optional
+    equilibrium : MixedStrategyProfileRational or BAGGMixedBehaviorProfileRational, \
+optional
         The equilibrium found.  Simplicial subdivision is guaranteed to converge,
         so this is never None unless `leash` caused the search to be cut short.
     success : bool
         False only if `leash` was reached before converging; True otherwise.
     """
-    start: MixedStrategyProfileRational
+    start: MixedStrategyProfileRational | BAGGMixedBehaviorProfileRational
     maxregret: Rational
     refine: int
     leash: int | None
-    equilibrium: MixedStrategyProfileRational | None
+    equilibrium: MixedStrategyProfileRational | BAGGMixedBehaviorProfileRational | None
     success: bool
 
 
@@ -429,9 +445,9 @@ class IPAResult(NashResultBase):
 
     Attributes
     ----------
-    perturbation : MixedStrategyProfileDouble
+    perturbation : MixedStrategyProfileDouble or BAGGMixedBehaviorProfileDouble
         The perturbation vector the iteration was run from.
-    equilibrium : MixedStrategyProfileDouble, optional
+    equilibrium : MixedStrategyProfileDouble or BAGGMixedBehaviorProfileDouble, optional
         The equilibrium found, or None if iteration did not reach an accepted
         equilibrium.
     success : bool
@@ -439,8 +455,8 @@ class IPAResult(NashResultBase):
     reason : IPATerminationReason
         Why iteration did not reach an accepted equilibrium, if it did not.
     """
-    perturbation: MixedStrategyProfileDouble
-    equilibrium: MixedStrategyProfileDouble | None
+    perturbation: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
+    equilibrium: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble | None
     success: bool
     reason: IPATerminationReason
 
@@ -451,7 +467,7 @@ class GNMResult(NashResultBase):
 
     Attributes
     ----------
-    perturbation : MixedStrategyProfileDouble
+    perturbation : MixedStrategyProfileDouble or BAGGMixedBehaviorProfileDouble
         The perturbation vector the path-following run was traced from.
     end_lambda : float
         The value of the perturbation magnitude lambda at which tracing was set
@@ -463,7 +479,7 @@ class GNMResult(NashResultBase):
     local_newton_maxits : int
         The maximum number of iterations in a local Newton method step which
         was allowed.
-    equilibria : MixedStrategyEquilibriumSet
+    equilibria : MixedStrategyEquilibriumSet or BAGGMixedBehaviorEquilibriumSet
         The equilibria found along the path.
     success : bool
         False if the run ended in a numerical breakdown (see `reason`); True if
@@ -472,12 +488,12 @@ class GNMResult(NashResultBase):
     reason : GNMTerminationReason
         Why path-following terminated.
     """
-    perturbation: MixedStrategyProfileDouble
+    perturbation: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
     end_lambda: float
     steps: int
     local_newton_interval: int
     local_newton_maxits: int
-    equilibria: MixedStrategyEquilibriumSet
+    equilibria: MixedStrategyEquilibriumSet | BAGGMixedBehaviorEquilibriumSet
     success: bool
     reason: GNMTerminationReason
 
@@ -497,7 +513,8 @@ class EnumPolyResult(NashResultBase):
         Not set when `phcpack_path` was used.
     phcpack_path : pathlib.Path or str, optional
         Set if PHCpack was used to solve the systems of equations.
-    equilibria : MixedStrategyEquilibriumSet or MixedBehaviorEquilibriumSet
+    equilibria : MixedStrategyEquilibriumSet or MixedBehaviorEquilibriumSet or \
+BAGGMixedBehaviorEquilibriumSet
         The equilibria found.
     success : bool
         Always True.  (A support being skipped as singular, or exhausting its
@@ -508,7 +525,8 @@ class EnumPolyResult(NashResultBase):
     maxregret: float
     max_rectangles: int | None
     phcpack_path: pathlib.Path | str | None = None
-    equilibria: MixedStrategyEquilibriumSet | MixedBehaviorEquilibriumSet
+    equilibria: (MixedStrategyEquilibriumSet | MixedBehaviorEquilibriumSet
+                 | BAGGMixedBehaviorEquilibriumSet)
     success: bool
 
 
@@ -524,7 +542,8 @@ class LogitResult(NashResultBase):
         The arclength of the initial step which was used.
     max_accel : float
         The maximum rate at which the arclength step size was allowed to lengthen.
-    equilibrium : MixedStrategyProfileDouble or MixedBehaviorProfileDouble, optional
+    equilibrium : MixedStrategyProfileDouble or MixedBehaviorProfileDouble or \
+BAGGMixedBehaviorProfileDouble, optional
         The equilibrium found, or None if tracing did not reach an accepted
         equilibrium.
     success : bool
@@ -537,7 +556,8 @@ class LogitResult(NashResultBase):
     maxregret: float
     first_step: float
     max_accel: float
-    equilibrium: MixedStrategyProfileDouble | MixedBehaviorProfileDouble | None
+    equilibrium: (MixedStrategyProfileDouble | MixedBehaviorProfileDouble
+                  | BAGGMixedBehaviorProfileDouble | None)
     success: bool
     reason: LogitTerminationReason
     bifurcations: list[LogitBifurcation]
@@ -552,11 +572,11 @@ class HPResult(NashResultBase):
 
     Attributes
     ----------
-    prior : MixedStrategyProfileDouble
+    prior : MixedStrategyProfileDouble or BAGGMixedBehaviorProfileDouble
         The prior distribution the homotopy path was traced from.
     maxregret : float
         The acceptance criterion for approximate Nash equilibrium which was used.
-    equilibrium : MixedStrategyProfileDouble, optional
+    equilibrium : MixedStrategyProfileDouble or BAGGMixedBehaviorProfileDouble, optional
         The equilibrium found, or None if tracing did not reach an accepted
         equilibrium.
     success : bool
@@ -564,9 +584,9 @@ class HPResult(NashResultBase):
     reason : HPTerminationReason
         Why tracing did not reach an accepted equilibrium, if it did not.
     """
-    prior: MixedStrategyProfileDouble
+    prior: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
     maxregret: float
-    equilibrium: MixedStrategyProfileDouble | None
+    equilibrium: MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble | None
     success: bool
     reason: HPTerminationReason
     _trace_stats: list[_TracePathStats] = dataclasses.field(
@@ -1052,7 +1072,37 @@ def _convert_trace_stats(stats: stdvector[c_TracePathStats], kinds: tuple = ("tr
     ]
 
 
-def _enumpure_strategy_solve(game: Game, nash_callback: object = None) -> EnumPureResult:
+_StrategyProfileDouble = MixedStrategyProfileDouble | BAGGMixedBehaviorProfileDouble
+_StrategyProfileRational = MixedStrategyProfileRational | BAGGMixedBehaviorProfileRational
+_StrategyCallbackDouble = typing.Callable[[_StrategyProfileDouble], None] | None
+_StrategyCallbackRational = typing.Callable[[_StrategyProfileRational], None] | None
+_BehaviorCallbackDouble = typing.Callable[[MixedBehaviorProfileDouble], None] | None
+_BehaviorCallbackRational = typing.Callable[[MixedBehaviorProfileRational], None] | None
+_LiapEventCallback = typing.Callable[[LiapStartEvent | LiapEndEvent], None] | None
+_SimpdivEventCallback = (
+    typing.Callable[[SimpdivStartEvent | SimpdivRefinementEvent], None] | None
+)
+_IPAEventCallback = typing.Callable[[IPAStepEvent | IPATerminationEvent], None] | None
+_GNMEventCallback = typing.Callable[
+    [GNMPerturbationEvent | GNMStartEvent | GNMStepEvent | GNMTerminationEvent], None
+] | None
+_EnumPolyEventCallback = typing.Callable[
+    [
+        EnumPolyCandidateSupportEvent
+        | EnumPolySingularSupportEvent
+        | EnumPolyBudgetExceededSupportEvent
+    ],
+    None,
+] | None
+_LogitEventCallback = typing.Callable[
+    [LogitPathEvent | LogitBifurcationEvent | LogitPerturbationEvent], None
+] | None
+_HPEventCallback = typing.Callable[[HPStepEvent], None] | None
+
+
+def _enumpure_strategy_solve(
+        game: Game, nash_callback: _StrategyCallbackRational = None
+) -> EnumPureResult:
     result: c_EnumPureStrategyResult = EnumPureStrategySolve(
         game.game, MakeStrategyCallback[c_Rational](nash_callback)
     )
@@ -1062,7 +1112,9 @@ def _enumpure_strategy_solve(game: Game, nash_callback: object = None) -> EnumPu
     )
 
 
-def _enumpure_agent_solve(game: Game, nash_callback: object = None) -> EnumPureResult:
+def _enumpure_agent_solve(
+        game: Game, nash_callback: _BehaviorCallbackRational = None
+) -> EnumPureResult:
     result: c_EnumPureAgentResult = EnumPureAgentSolve(
         game.game, MakeBehaviorCallback[c_Rational](nash_callback)
     )
@@ -1072,7 +1124,9 @@ def _enumpure_agent_solve(game: Game, nash_callback: object = None) -> EnumPureR
     )
 
 
-def _enummixed_strategy_solve_double(game: Game, nash_callback: object = None) -> EnumMixedResult:
+def _enummixed_strategy_solve_double(
+        game: Game, nash_callback: _StrategyCallbackDouble = None
+) -> EnumMixedResult:
     result: c_EnumMixedStrategyResult[float] = EnumMixedStrategySolve[double](
         game.game, MakeStrategyCallback[double](nash_callback)
     )
@@ -1083,7 +1137,7 @@ def _enummixed_strategy_solve_double(game: Game, nash_callback: object = None) -
 
 
 def _enummixed_strategy_solve_rational(
-        game: Game, nash_callback: object = None
+        game: Game, nash_callback: _StrategyCallbackRational = None
 ) -> EnumMixedResult:
     result: c_EnumMixedStrategyResult[c_Rational] = EnumMixedStrategySolve[c_Rational](
         game.game, MakeStrategyCallback[c_Rational](nash_callback)
@@ -1095,7 +1149,7 @@ def _enummixed_strategy_solve_rational(
 
 
 def _enummixed_strategy_solve_components_double(
-        game: Game, nash_callback: object = None
+        game: Game, nash_callback: _StrategyCallbackDouble = None
 ) -> EnumMixedResult:
     result: pair[
         c_EnumMixedStrategyResult[float],
@@ -1115,7 +1169,7 @@ def _enummixed_strategy_solve_components_double(
 
 
 def _enummixed_strategy_solve_components_rational(
-        game: Game, nash_callback: object = None
+        game: Game, nash_callback: _StrategyCallbackRational = None
 ) -> EnumMixedResult:
     result: pair[
         c_EnumMixedStrategyResult[c_Rational],
@@ -1134,7 +1188,9 @@ def _enummixed_strategy_solve_components_rational(
     )
 
 
-def _lcp_behavior_solve_double(game: Game, nash_callback: object = None) -> LcpBehaviorResult:
+def _lcp_behavior_solve_double(
+        game: Game, nash_callback: _BehaviorCallbackDouble = None
+) -> LcpBehaviorResult:
     result: c_LcpBehaviorResult[float] = LcpBehaviorSolve[double](
         game.game, MakeBehaviorCallback[double](nash_callback)
     )
@@ -1144,7 +1200,9 @@ def _lcp_behavior_solve_double(game: Game, nash_callback: object = None) -> LcpB
     )
 
 
-def _lcp_behavior_solve_rational(game: Game, nash_callback: object = None) -> LcpBehaviorResult:
+def _lcp_behavior_solve_rational(
+        game: Game, nash_callback: _BehaviorCallbackRational = None
+) -> LcpBehaviorResult:
     result: c_LcpBehaviorResult[c_Rational] = LcpBehaviorSolve[c_Rational](
         game.game, MakeBehaviorCallback[c_Rational](nash_callback)
     )
@@ -1155,7 +1213,8 @@ def _lcp_behavior_solve_rational(game: Game, nash_callback: object = None) -> Lc
 
 
 def _lcp_strategy_solve_double(
-        game: Game, stop_after, max_depth: int, nash_callback: object = None
+        game: Game, stop_after: int | None, max_depth: int,
+        nash_callback: _StrategyCallbackDouble = None
 ) -> LcpStrategyResult:
     cdef optional[size_t] c_stop_after
     if stop_after is not None:
@@ -1171,7 +1230,8 @@ def _lcp_strategy_solve_double(
 
 
 def _lcp_strategy_solve_rational(
-        game: Game, stop_after, max_depth: int, nash_callback: object = None
+        game: Game, stop_after: int | None, max_depth: int,
+        nash_callback: _StrategyCallbackRational = None
 ) -> LcpStrategyResult:
     cdef optional[size_t] c_stop_after
     if stop_after is not None:
@@ -1186,7 +1246,9 @@ def _lcp_strategy_solve_rational(
     )
 
 
-def _lp_behavior_solve_double(game: Game, nash_callback: object = None) -> LpResult:
+def _lp_behavior_solve_double(
+        game: Game, nash_callback: _BehaviorCallbackDouble = None
+) -> LpResult:
     result: c_LpBehaviorResult[float] = LpBehaviorSolve[double](
         game.game, MakeBehaviorCallback[double](nash_callback)
     )
@@ -1196,7 +1258,9 @@ def _lp_behavior_solve_double(game: Game, nash_callback: object = None) -> LpRes
     )
 
 
-def _lp_behavior_solve_rational(game: Game, nash_callback: object = None) -> LpResult:
+def _lp_behavior_solve_rational(
+        game: Game, nash_callback: _BehaviorCallbackRational = None
+) -> LpResult:
     result: c_LpBehaviorResult[c_Rational] = LpBehaviorSolve[c_Rational](
         game.game, MakeBehaviorCallback[c_Rational](nash_callback)
     )
@@ -1206,7 +1270,9 @@ def _lp_behavior_solve_rational(game: Game, nash_callback: object = None) -> LpR
     )
 
 
-def _lp_strategy_solve_double(game: Game, nash_callback: object = None) -> LpResult:
+def _lp_strategy_solve_double(
+        game: Game, nash_callback: _StrategyCallbackDouble = None
+) -> LpResult:
     result: c_LpStrategyResult[float] = LpStrategySolve[double](
         game.game, MakeStrategyCallback[double](nash_callback)
     )
@@ -1216,7 +1282,9 @@ def _lp_strategy_solve_double(game: Game, nash_callback: object = None) -> LpRes
     )
 
 
-def _lp_strategy_solve_rational(game: Game, nash_callback: object = None) -> LpResult:
+def _lp_strategy_solve_rational(
+        game: Game, nash_callback: _StrategyCallbackRational = None
+) -> LpResult:
     result: c_LpStrategyResult[c_Rational] = LpStrategySolve[c_Rational](
         game.game, MakeStrategyCallback[c_Rational](nash_callback)
     )
@@ -1259,8 +1327,8 @@ def _strategic_profile_r(
 
 
 def _liap_strategy_solve(
-        start: object, maxregret: float, maxiter: int,
-        nash_callback: object = None, event_callback: object = None
+        start: _StrategyProfileDouble, maxregret: float, maxiter: int,
+        nash_callback: _StrategyCallbackDouble = None, event_callback: _LiapEventCallback = None
 ) -> LiapResult:
     result: c_LiapStrategyResult = LiapStrategySolve(
         deref(_strategic_profile_d(start, "start")), maxregret, maxiter,
@@ -1277,7 +1345,7 @@ def _liap_strategy_solve(
 
 def _liap_behavior_solve(
         start: MixedBehaviorProfileDouble, maxregret: float, maxiter: int,
-        nash_callback: object = None, event_callback: object = None
+        nash_callback: _BehaviorCallbackDouble = None, event_callback: _LiapEventCallback = None
 ) -> LiapResult:
     result: c_LiapAgentResult = LiapAgentSolve(
         deref(start.profile), maxregret, maxiter,
@@ -1293,8 +1361,9 @@ def _liap_behavior_solve(
 
 
 def _simpdiv_strategy_solve(
-        start: object, maxregret: Rational, gridstep: int, leash: int,
-        nash_callback: object = None, event_callback: object = None
+        start: _StrategyProfileRational, maxregret: Rational, gridstep: int, leash: int,
+        nash_callback: _StrategyCallbackRational = None,
+        event_callback: _SimpdivEventCallback = None
 ) -> SimpdivResult:
     result: c_SimpdivStrategyResult = SimpdivStrategySolve(
         deref(_strategic_profile_r(start, "start")),
@@ -1309,8 +1378,8 @@ def _simpdiv_strategy_solve(
 
 
 def _ipa_strategy_solve(
-        pert: object, nash_callback: object = None,
-        event_callback: object = None
+        pert: _StrategyProfileDouble, nash_callback: _StrategyCallbackDouble = None,
+        event_callback: _IPAEventCallback = None
 ) -> IPAResult:
     try:
         result: c_IPAStrategyResult = IPAStrategySolve(
@@ -1330,13 +1399,13 @@ def _ipa_strategy_solve(
 
 
 def _gnm_strategy_solve(
-        pert: object,
+        pert: _StrategyProfileDouble,
         end_lambda: float,
         steps: int,
         local_newton_interval: int,
         local_newton_maxits: int,
-        nash_callback: object = None,
-        event_callback: object = None,
+        nash_callback: _StrategyCallbackDouble = None,
+        event_callback: _GNMEventCallback = None,
 ) -> GNMResult:
     try:
         result: c_GNMStrategyResult = GNMStrategySolve(
@@ -1360,7 +1429,7 @@ def _gnm_strategy_solve(
 
 def _nashsupport_strategy_solve(
         game: Game
-) -> typing.Generator[StrategySupportProfile, None, None]:
+) -> typing.Generator[StrategySupportProfile]:
     generator: shared_ptr[c_PossibleNashStrategySupports] = (
         shared_ptr[c_PossibleNashStrategySupports](
             new c_PossibleNashStrategySupports(game.game)
@@ -1376,11 +1445,11 @@ def _nashsupport_strategy_solve(
 
 def _enumpoly_strategy_solve(
         game: Game,
-        stop_after,
+        stop_after: int | None,
         maxregret: float,
         max_rectangles: int,
-        nash_callback: object = None,
-        event_callback: object = None,
+        nash_callback: _StrategyCallbackDouble = None,
+        event_callback: _EnumPolyEventCallback = None,
 ) -> EnumPolyResult:
     cdef optional[size_t] c_stop_after
     if stop_after is not None:
@@ -1399,11 +1468,11 @@ def _enumpoly_strategy_solve(
 
 def _enumpoly_behavior_solve(
         game: Game,
-        stop_after,
+        stop_after: int | None,
         maxregret: float,
         max_rectangles: int,
-        nash_callback: object = None,
-        event_callback: object = None,
+        nash_callback: _BehaviorCallbackDouble = None,
+        event_callback: _EnumPolyEventCallback = None,
 ) -> EnumPolyResult:
     cdef optional[size_t] c_stop_after
     if stop_after is not None:
@@ -1422,7 +1491,7 @@ def _enumpoly_behavior_solve(
 
 def _logit_strategy_solve(
         game: Game, maxregret: float, first_step: float, max_accel: float,
-        event_callback: object = None,
+        event_callback: _LogitEventCallback = None,
 ) -> LogitResult:
     result: c_LogitStrategyResult = LogitStrategySolveEquilibrium(
         deref(make_shared[c_LogitQREMixedStrategyProfile](game.game)),
@@ -1441,7 +1510,7 @@ def _logit_strategy_solve(
 
 def _logit_behavior_solve(
         game: Game, maxregret: float, first_step: float, max_accel: float,
-        event_callback: object = None,
+        event_callback: _LogitEventCallback = None,
 ) -> LogitResult:
     result: c_LogitBehaviorResult = LogitBehaviorSolveEquilibrium(
         deref(make_shared[c_LogitQREMixedBehaviorProfile](game.game)),
@@ -1462,7 +1531,7 @@ def _logit_behavior_solve(
 class LogitQREMixedStrategyProfile:
     thisptr = cython.declare(shared_ptr[c_LogitQREMixedStrategyProfile])
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a LogitQREMixedStrategyProfile outside a Game.")
 
     @staticmethod
@@ -1474,17 +1543,17 @@ class LogitQREMixedStrategyProfile:
         obj.thisptr = profile
         return obj
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "LogitQREMixedStrategyProfile(lam=%f,profile=%s)" % (self.lam, self.profile)
 
-    def __len__(self):
+    def __len__(self) -> int:
         return deref(self.thisptr).size()
 
-    def __getitem__(self, int i):
+    def __getitem__(self, i: cython.int) -> float:
         return deref(self.thisptr).getitem(i+1)
 
     @property
-    def game(self) -> Game:
+    def game(self) -> ExtensiveGame | StrategicGame | ActionGraphGame:
         """The game on which this mixed strategy profile is defined."""
         return Game._wrap(deref(self.thisptr).GetGame())
 
@@ -1506,11 +1575,15 @@ class LogitQREMixedStrategyProfile:
         )
 
 
+_LogitQREStrategy = LogitQREMixedStrategyProfile | BAGGLogitQREMixedBehaviorProfile
+
+
 def _logit_strategy_estimate(profile: MixedStrategyProfileDouble,
                              local_max: bool = False,
                              first_step: float = .03,
                              max_accel: float = 1.1,
-                             event_callback: object = None) -> LogitQREMixedStrategyProfile:
+                             event_callback: _LogitEventCallback = None
+                             ) -> LogitQREMixedStrategyProfile:
     """Estimate QRE corresponding to mixed strategy profile using
     maximum likelihood along the principal branch.
     """
@@ -1526,13 +1599,13 @@ def _logit_strategy_lambda(game: Game,
                            lam: float | list[float],
                            first_step: float = .03,
                            max_accel: float = 1.1,
-                           event_callback: object = None,
-                           _with_stats: bool = False):
+                           event_callback: _LogitEventCallback = None
+                           ) -> tuple[list[_LogitQREStrategy], list[_TracePathStats]]:
     """Compute the first QRE encountered along the principal branch of the strategic
     game corresponding to lambda value `lam`.
 
-    If `_with_stats` is True, return a pair of the list of QREs and the list of path-tracing
-    statistics, one per value of `lam`.
+    Return a pair of the list of QREs and the list of path-tracing statistics, one per
+    value of `lam`.
     """
     try:
         iter(lam)
@@ -1545,31 +1618,32 @@ def _logit_strategy_lambda(game: Game,
         MakeLogitEventCallback[c_LogitQREMixedStrategyProfile](event_callback)
     )
     profiles = [_wrap_qre_strategy(profile) for profile in result.first]
-    if _with_stats:
-        return profiles, _convert_trace_stats(result.second)
-    return profiles
+    return profiles, _convert_trace_stats(result.second)
 
 
 def _logit_strategy_branch(game: Game,
                            maxregret: float,
                            first_step: float,
-                           max_accel: float,
-                           _with_stats: bool = False):
+                           max_accel: float
+                           ) -> tuple[list[_LogitQREStrategy], list[_TracePathStats]]:
+    """Trace the principal branch of the strategic game.
+
+    Return a pair of the list of QREs along the branch and the list of path-tracing
+    statistics.
+    """
     result: pair[
         stdlist[c_LogitQREMixedStrategyProfile], stdvector[c_TracePathStats]
     ] = LogitStrategyPrincipalBranchWrapper(game.game, maxregret, first_step, max_accel)
     profiles = [_wrap_qre_strategy(profile)
                 for profile in make_list_of_pointer(result.first)]
-    if _with_stats:
-        return profiles, _convert_trace_stats(result.second)
-    return profiles
+    return profiles, _convert_trace_stats(result.second)
 
 
 @cython.cclass
 class LogitQREMixedBehaviorProfile:
     thisptr = cython.declare(shared_ptr[c_LogitQREMixedBehaviorProfile])
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a LogitQREMixedBehaviorProfile outside a Game.")
 
     @staticmethod
@@ -1581,17 +1655,17 @@ class LogitQREMixedBehaviorProfile:
         obj.thisptr = profile
         return obj
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"LogitQREMixedBehaviorProfile(lam={self.lam},profile={self.profile})"
 
-    def __len__(self):
+    def __len__(self) -> int:
         return deref(self.thisptr).size()
 
-    def __getitem__(self, int i):
+    def __getitem__(self, i: cython.int) -> float:
         return deref(self.thisptr).getitem(i+1)
 
     @property
-    def game(self) -> Game:
+    def game(self) -> ExtensiveGame:
         """The game on which this mixed strategy profile is defined."""
         return Game._wrap(deref(self.thisptr).GetGame())
 
@@ -1617,7 +1691,8 @@ def _logit_behavior_estimate(profile: MixedBehaviorProfileDouble,
                              local_max: bool = False,
                              first_step: float = .03,
                              max_accel: float = 1.1,
-                             event_callback: object = None) -> LogitQREMixedBehaviorProfile:
+                             event_callback: _LogitEventCallback = None
+                             ) -> LogitQREMixedBehaviorProfile:
     """Estimate QRE corresponding to mixed behavior profile using
     maximum likelihood along the principal branch.
     """
@@ -1633,13 +1708,13 @@ def _logit_behavior_lambda(game: Game,
                            lam: float | list[float],
                            first_step: float = .03,
                            max_accel: float = 1.1,
-                           event_callback: object = None,
-                           _with_stats: bool = False):
+                           event_callback: _LogitEventCallback = None
+                           ) -> tuple[list[LogitQREMixedBehaviorProfile], list[_TracePathStats]]:
     """Compute the first QRE encountered along the principal branch of the extensive
     game corresponding to lambda value `lam`.
 
-    If `_with_stats` is True, return a pair of the list of QREs and the list of path-tracing
-    statistics, one per value of `lam`.
+    Return a pair of the list of QREs and the list of path-tracing statistics, one per
+    value of `lam`.
     """
     try:
         iter(lam)
@@ -1652,30 +1727,31 @@ def _logit_behavior_lambda(game: Game,
         MakeLogitEventCallback[c_LogitQREMixedBehaviorProfile](event_callback)
     )
     profiles = [LogitQREMixedBehaviorProfile.wrap(profile) for profile in result.first]
-    if _with_stats:
-        return profiles, _convert_trace_stats(result.second)
-    return profiles
+    return profiles, _convert_trace_stats(result.second)
 
 
 def _logit_behavior_branch(game: Game,
                            maxregret: float,
                            first_step: float,
-                           max_accel: float,
-                           _with_stats: bool = False):
+                           max_accel: float
+                           ) -> tuple[list[LogitQREMixedBehaviorProfile], list[_TracePathStats]]:
+    """Trace the principal branch of the extensive game.
+
+    Return a pair of the list of QREs along the branch and the list of path-tracing
+    statistics.
+    """
     result: pair[
         stdlist[c_LogitQREMixedBehaviorProfile], stdvector[c_TracePathStats]
     ] = LogitBehaviorPrincipalBranchWrapper(game.game, maxregret, first_step, max_accel)
     profiles = [LogitQREMixedBehaviorProfile.wrap(profile)
                 for profile in make_list_of_pointer(result.first)]
-    if _with_stats:
-        return profiles, _convert_trace_stats(result.second)
-    return profiles
+    return profiles, _convert_trace_stats(result.second)
 
 
 def _hp_strategy_solve(
-        prior: object,
+        prior: _StrategyProfileDouble,
         maxregret: float,
-        event_callback: object = None,
+        event_callback: _HPEventCallback = None,
 ) -> HPResult:
     result: c_HPStrategyResult = HPStrategySolve(
         deref(_strategic_profile_d(prior, "prior")), maxregret, MakeStrategyCallback[double](None),

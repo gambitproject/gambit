@@ -37,25 +37,26 @@ from collections.abc import Callable, Iterator
 from numbers import Integral
 
 import pygambit.gambit as libgbt
-from pygambit.gambit import (  # noqa: F401
-    EnumMixedResult,
-    EnumPolyResult,
-    EnumPureResult,
-    GNMResult,
-    HPResult,
-    IPAResult,
-    LcpBehaviorResult,
-    LcpStrategyResult,
-    LiapResult,
-    LogitResult,
-    LpResult,
-    MixedBehaviorEquilibriumSet,
-    MixedStrategyEquilibriumSet,
-    NashComponent,
-    NashPolytope,
-    NashResultBase,
-    SimpdivResult,
+from pygambit.gambit import (
+    BAGGMixedBehaviorEquilibriumSet as BAGGMixedBehaviorEquilibriumSet,
 )
+from pygambit.gambit import EnumMixedResult as EnumMixedResult
+from pygambit.gambit import EnumPolyResult as EnumPolyResult
+from pygambit.gambit import EnumPureResult as EnumPureResult
+from pygambit.gambit import GNMResult as GNMResult
+from pygambit.gambit import HPResult as HPResult
+from pygambit.gambit import IPAResult as IPAResult
+from pygambit.gambit import LcpBehaviorResult as LcpBehaviorResult
+from pygambit.gambit import LcpStrategyResult as LcpStrategyResult
+from pygambit.gambit import LiapResult as LiapResult
+from pygambit.gambit import LogitResult as LogitResult
+from pygambit.gambit import LpResult as LpResult
+from pygambit.gambit import MixedBehaviorEquilibriumSet as MixedBehaviorEquilibriumSet
+from pygambit.gambit import MixedStrategyEquilibriumSet as MixedStrategyEquilibriumSet
+from pygambit.gambit import NashComponent as NashComponent
+from pygambit.gambit import NashPolytope as NashPolytope
+from pygambit.gambit import NashResultBase as NashResultBase
+from pygambit.gambit import SimpdivResult as SimpdivResult
 
 from . import nashlrs, nashphc, util
 
@@ -85,25 +86,28 @@ def _normalize_perturbation(
     converted to floating-point via `as_float()`.  On a Bayesian game only the profile is
     accepted.  Returns (game, perturbation).
     """
+    game: libgbt.Game
+    profile: libgbt.MixedStrategyProfileDouble | libgbt.BAGGMixedBehaviorProfileDouble
     if isinstance(perturbation, libgbt.BayesianActionGraphGame):
         _reject_game_as_profile(perturbation, "perturbation", solver)
-    if isinstance(perturbation, libgbt.Game):
+    if isinstance(perturbation, libgbt._StrategicFormBase):
         game = perturbation
-        perturbation = game.mixed_strategy_profile(rational=False)
+        strategic_profile = game.mixed_strategy_profile(rational=False)
         for player in game.get_players():
             strategies = game.get_strategies(player)
-            perturbation[player] = {
+            strategic_profile[player] = {
                 s: (1.0 if s == strategies[0] else 0.0) for s in strategies
             }
+        profile = strategic_profile
     elif isinstance(perturbation, libgbt.MixedStrategyProfile | libgbt.BAGGMixedBehaviorProfile):
         game = perturbation.game
-        perturbation = perturbation.as_float()
+        profile = perturbation.as_float()
     else:
         raise TypeError(
             f"{solver}(): perturbation must be Game, MixedStrategyProfile or "
             f"BAGGMixedBehaviorProfile, not {perturbation.__class__.__name__}"
         )
-    return game, perturbation
+    return game, profile
 
 
 def _reject_game_as_profile(value: object, name: str, solver: str) -> None:
@@ -119,7 +123,10 @@ def _reject_game_as_profile(value: object, name: str, solver: str) -> None:
 
 def enumpure_solve(
         game: libgbt.Game,
-        nash_callback: Callable[[libgbt.MixedStrategyProfileRational], None] | None = None,
+        nash_callback: Callable[
+            [libgbt.MixedStrategyProfileRational | libgbt.BAGGMixedBehaviorProfileRational],
+            None,
+        ] | None = None,
 ) -> EnumPureResult:
     """Compute all :ref:`pure-strategy Nash equilibria <enumpure>` of game.
 
@@ -138,7 +145,8 @@ def enumpure_solve(
     game : Game
         The game to compute equilibria in.
 
-    nash_callback : Callable[[MixedStrategyProfileRational], None], optional
+    nash_callback : Callable[[MixedStrategyProfileRational | \
+BAGGMixedBehaviorProfileRational], None], optional
         If specified, called with each equilibrium as it is found, before
         the method continues searching for any further equilibria.
 
@@ -202,7 +210,7 @@ def enummixed_solve(
         rational: bool = True,
         lrsnash_path: pathlib.Path | str | None = None,
         nash_callback: Callable[
-            [libgbt.MixedStrategyProfile], None
+            [libgbt.MixedStrategyProfile | libgbt.BAGGMixedBehaviorProfile], None
         ] | None = None,
         components: bool = False,
 ) -> EnumMixedResult:
@@ -224,7 +232,7 @@ def enummixed_solve(
 
         .. versionadded:: 16.3.0
 
-    nash_callback : Callable[[MixedStrategyProfile], None], optional
+    nash_callback : Callable[[MixedStrategyProfile | BAGGMixedBehaviorProfile], None], optional
         If specified, called with each equilibrium as it is found, before
         the method continues searching for any further equilibria.  Not
         available when `lrsnash_path` is specified.
@@ -298,7 +306,12 @@ def lcp_solve(
         stop_after: int | None = None,
         max_depth: int | None = None,
         nash_callback: Callable[
-            [libgbt.MixedStrategyProfile | libgbt.MixedBehaviorProfile], None
+            [
+                libgbt.MixedStrategyProfile
+                | libgbt.MixedBehaviorProfile
+                | libgbt.BAGGMixedBehaviorProfile
+            ],
+            None,
         ] | None = None,
 ) -> LcpStrategyResult | LcpBehaviorResult:
     """Compute Nash equilibria of a two-player game using :ref:`linear
@@ -326,7 +339,8 @@ def lcp_solve(
         If specified, will limit the recursive search, but may result in some accessible
         equilibria not being found.
 
-    nash_callback : Callable[[MixedStrategyProfile | MixedBehaviorProfile], None], optional
+    nash_callback : Callable[[MixedStrategyProfile | MixedBehaviorProfile | \
+BAGGMixedBehaviorProfile], None], optional
         If specified, called with each equilibrium as it is found, before
         the method continues searching for any further equilibria.
 
@@ -380,7 +394,12 @@ def lp_solve(
         rational: bool = True,
         use_strategic: bool = False,
         nash_callback: Callable[
-            [libgbt.MixedStrategyProfile | libgbt.MixedBehaviorProfile], None
+            [
+                libgbt.MixedStrategyProfile
+                | libgbt.MixedBehaviorProfile
+                | libgbt.BAGGMixedBehaviorProfile
+            ],
+            None,
         ] | None = None,
 ) -> LpResult:
     """Compute Nash equilibria of a two-player constant-sum game using :ref:`linear
@@ -399,7 +418,8 @@ def lp_solve(
         Whether to use the strategic form.  If `True`, always uses the strategic
         representation even if the game's native representation is extensive.
 
-    nash_callback : Callable[[MixedStrategyProfile | MixedBehaviorProfile], None], optional
+    nash_callback : Callable[[MixedStrategyProfile | MixedBehaviorProfile | \
+BAGGMixedBehaviorProfile], None], optional
         If specified, called with each equilibrium as it is found, before
         the method continues searching for any further equilibria.
 
@@ -435,7 +455,10 @@ def liap_solve(
         start: libgbt.MixedStrategyProfile | libgbt.BAGGMixedBehaviorProfile,
         maxregret: float = 1.0e-4,
         maxiter: int = 1000,
-        nash_callback: Callable[[libgbt.MixedStrategyProfileDouble], None] | None = None,
+        nash_callback: Callable[
+            [libgbt.MixedStrategyProfileDouble | libgbt.BAGGMixedBehaviorProfileDouble],
+            None,
+        ] | None = None,
         event_callback: Callable[
             [libgbt.LiapStartEvent | libgbt.LiapEndEvent], None
         ] | None = None,
@@ -483,7 +506,8 @@ def liap_solve(
 
         .. versionadded:: 16.2.0
 
-    nash_callback : Callable[[MixedStrategyProfileDouble], None], optional
+    nash_callback : Callable[[MixedStrategyProfileDouble | \
+BAGGMixedBehaviorProfileDouble], None], optional
         If specified, called with the equilibrium found, if any.
 
         .. versionadded:: 17.0.0
@@ -594,7 +618,10 @@ def simpdiv_solve(
         maxregret: libgbt.Rational | None = None,
         refine: int = 2,
         leash: int | None = None,
-        nash_callback: Callable[[libgbt.MixedStrategyProfileRational], None] | None = None,
+        nash_callback: Callable[
+            [libgbt.MixedStrategyProfileRational | libgbt.BAGGMixedBehaviorProfileRational],
+            None,
+        ] | None = None,
         event_callback: Callable[
             [libgbt.SimpdivStartEvent | libgbt.SimpdivRefinementEvent], None
         ] | None = None,
@@ -637,7 +664,8 @@ def simpdiv_solve(
         may explore.  This trades off the possibility of finding an equilibrium more
         quickly by giving up the guarantee than an equilibrium will necessarily be found.
 
-    nash_callback : Callable[[MixedStrategyProfileRational], None], optional
+    nash_callback : Callable[[MixedStrategyProfileRational | \
+BAGGMixedBehaviorProfileRational], None], optional
         If specified, called with the equilibrium found, if any.
 
         .. versionadded:: 17.0.0
@@ -669,7 +697,10 @@ def simpdiv_solve(
 
 def ipa_solve(
         perturbation: libgbt.Game | libgbt.MixedStrategyProfile | libgbt.BAGGMixedBehaviorProfile,
-        nash_callback: Callable[[libgbt.MixedStrategyProfileDouble], None] | None = None,
+        nash_callback: Callable[
+            [libgbt.MixedStrategyProfileDouble | libgbt.BAGGMixedBehaviorProfileDouble],
+            None,
+        ] | None = None,
         event_callback: Callable[
             [libgbt.IPAStepEvent | libgbt.IPATerminationEvent], None
         ] | None = None,
@@ -701,7 +732,8 @@ def ipa_solve(
            Accept a `BAGGMixedBehaviorProfile` on a Bayesian action-graph game, whose
            equilibria are returned as `BAGGMixedBehaviorProfile` objects.
 
-    nash_callback : Callable[[MixedStrategyProfileDouble], None], optional
+    nash_callback : Callable[[MixedStrategyProfileDouble | \
+BAGGMixedBehaviorProfileDouble], None], optional
         If specified, called with the equilibrium found, if any.
 
         .. versionadded:: 17.0.0
@@ -734,7 +766,10 @@ def gnm_solve(
         steps: int = 100,
         local_newton_interval: int = 3,
         local_newton_maxits: int = 10,
-        nash_callback: Callable[[libgbt.MixedStrategyProfileDouble], None] | None = None,
+        nash_callback: Callable[
+            [libgbt.MixedStrategyProfileDouble | libgbt.BAGGMixedBehaviorProfileDouble],
+            None,
+        ] | None = None,
         event_callback: Callable[
             [
                 libgbt.GNMPerturbationEvent
@@ -797,7 +832,8 @@ def gnm_solve(
 
         .. versionadded:: 16.2.0
 
-    nash_callback : Callable[[MixedStrategyProfileDouble], None], optional
+    nash_callback : Callable[[MixedStrategyProfileDouble | \
+BAGGMixedBehaviorProfileDouble], None], optional
         If specified, called with each equilibrium as it is found, before
         the method continues tracing the path.
 
@@ -880,7 +916,12 @@ def enumpoly_solve(
         max_rectangles: int = 20_000,
         phcpack_path: pathlib.Path | str | None = None,
         nash_callback: Callable[
-            [libgbt.MixedStrategyProfile | libgbt.MixedBehaviorProfile], None
+            [
+                libgbt.MixedStrategyProfile
+                | libgbt.MixedBehaviorProfile
+                | libgbt.BAGGMixedBehaviorProfile
+            ],
+            None,
         ] | None = None,
         event_callback: Callable[
             [
@@ -931,7 +972,8 @@ def enumpoly_solve(
         This argument specifies the path to the PHCpack executable.
         With this method, only enumeration on the strategic game is supported.
 
-    nash_callback : Callable[[MixedStrategyProfile | MixedBehaviorProfile], None], optional
+    nash_callback : Callable[[MixedStrategyProfile | MixedBehaviorProfile | \
+BAGGMixedBehaviorProfile], None], optional
         If specified, called with each equilibrium as it is found, before
         the method continues searching for any further equilibria.  Not
         available when `phcpack_path` is specified.

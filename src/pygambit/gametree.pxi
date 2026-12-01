@@ -513,7 +513,7 @@ class ExtensiveGame(_StrategicFormBase):
         return [Node.wrap(member) for member in infoset_handle.deref().GetMembers()]
 
     @cython.cfunc
-    def _group_nodes(self, grouped: GroupedSelector) -> dict:
+    def _group_nodes(self, grouped: GroupedSelector) -> dict[typing.Any, list[Node]]:
         """Internal: like `_get_groups`, but keeps `Node` objects rather than
         materializing each into a `History` -- used by mutation methods that
         need to resolve straight back to concrete nodes, avoiding a
@@ -554,7 +554,7 @@ class ExtensiveGame(_StrategicFormBase):
             result = next_result
         return result
 
-    def _get_groups(self, grouped: GroupedSelector) -> dict:
+    def _get_groups(self, grouped: GroupedSelector) -> dict[typing.Any, list[History]]:
         """Evaluate a `.by(callable)`-built `GroupedSelector` against this
         game, returning a dict from each distinct key to the list of
         Histories that produced it.
@@ -683,8 +683,9 @@ class ExtensiveGame(_StrategicFormBase):
 
     def _fill_behavior_profile(self,
                                profile: MixedBehaviorProfile,
-                               data: list | None,
-                               typefunc: typing.Callable) -> MixedBehaviorProfile:
+                               data: list[list[typing.Any]] | None,
+                               typefunc: typing.Callable[[typing.Any], ProfileDType]
+                               ) -> MixedBehaviorProfile:
         """Utility function to fill a `MixedBehaviorProfile` with the data from a nested list."""
         if data is None:
             return profile
@@ -822,7 +823,7 @@ class ExtensiveGame(_StrategicFormBase):
             return profile
 
     def behavior_support_profile(
-            self, actions: typing.Callable | None = None
+            self, actions: typing.Callable[[HistoryView, str], bool] | None = None
     ) -> BehaviorSupportProfile:
         """Create a new `BehaviorSupportProfile` on the game.
 
@@ -1037,9 +1038,9 @@ class ExtensiveGame(_StrategicFormBase):
         )
 
     def _resolve_probs(self,
-                       probs: typing.Sequence | typing.Mapping,
+                       probs: typing.Sequence[typing.Any] | typing.Mapping[str, typing.Any],
                        action_labels: list[str],
-                       funcname: str) -> list:
+                       funcname: str) -> list[typing.Any]:
         """Resolve a probability specification against an ordered list of action labels.
 
         `probs` may be a sequence (positional; must have exactly one entry per action)
@@ -1190,7 +1191,7 @@ class ExtensiveGame(_StrategicFormBase):
             self.game.deref().AppendMove(cython.cast(Node, n).node, infoset_handle)
 
     def append_event(self, nodes: Selector | GroupedSelector,
-                     actions: typing.Mapping) -> None:
+                     actions: typing.Mapping[str, typing.Any]) -> None:
         """Add a chance move at terminal `nodes`, with actions and their probabilities
         given by `actions`.  All elements of `nodes` become part of a new event.
 
@@ -1236,7 +1237,9 @@ class ExtensiveGame(_StrategicFormBase):
             )
         self._append_event_at(nodes, actions)
 
-    def _append_event_at(self, nodes: Selector | list[Node], actions: typing.Mapping) -> None:
+    def _append_event_at(
+        self, nodes: Selector | list[Node], actions: typing.Mapping[str, typing.Any]
+    ) -> None:
         """Internal: shared body of `append_event`, taking either a `Selector` or an
         already-resolved list of `Node` (the latter used for one group at a time,
         dispatched from a `GroupedSelector`)."""
@@ -1345,7 +1348,7 @@ class ExtensiveGame(_StrategicFormBase):
         )
         self.game.deref().InsertMove(resolved_node.node, resolved_infoset_node._infoset_handle())
 
-    def insert_event(self, node: Selector, actions: typing.Mapping) -> None:
+    def insert_event(self, node: Selector, actions: typing.Mapping[str, typing.Any]) -> None:
         """Insert a chance move prior to the node identified by `node`, with actions
         and their probabilities given by `actions`.  The node becomes the first
         child of the newly-inserted node.
@@ -1624,7 +1627,7 @@ class ExtensiveGame(_StrategicFormBase):
 
     def set_event_actions(self,
                           event: Selector,
-                          probs: typing.Mapping,
+                          probs: typing.Mapping[str, typing.Any],
                           drop: bool = False,
                           add: bool = True) -> None:
         """Set the actions at the event that the node identified by `event`
@@ -1714,7 +1717,7 @@ class ExtensiveGame(_StrategicFormBase):
 
     def make_event(self,
                    nodes: Selector | GroupedSelector,
-                   probs: typing.Mapping,
+                   probs: typing.Mapping[str, typing.Any],
                    label: str | None = None) -> None:
         """Form `nodes` into a single event with distribution `probs`.
 
@@ -1998,7 +2001,7 @@ class ExtensiveGame(_StrategicFormBase):
 
     def make_outcome(self,
                      location: Selector | GroupedSelector,
-                     payoffs: typing.Mapping,
+                     payoffs: typing.Mapping[str, typing.Any],
                      label: str) -> None:
         """Create an outcome with `payoffs` and `label` and attach it at `location`.
 
@@ -2151,7 +2154,7 @@ class ExtensiveGame(_StrategicFormBase):
         """
         return _get_outcome_payoffs(self, label)
 
-    def set_outcome_payoffs(self, label: str, payoffs: typing.Mapping) -> None:
+    def set_outcome_payoffs(self, label: str, payoffs: typing.Mapping[str, typing.Any]) -> None:
         """Sets the payoff to each player at the outcome labeled `label`.
 
         .. versionadded:: 17.0.0

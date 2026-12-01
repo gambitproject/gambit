@@ -4,7 +4,7 @@ import tempfile
 import typing
 
 from pygambit.error import UnsupportedForBayesianGameError
-from pygambit.gambit import BayesianActionGraphGame, Game
+from pygambit.gambit import ActionGraphGame, ExtensiveGame, Game, StrategicGame
 
 
 @contextlib.contextmanager
@@ -27,7 +27,9 @@ def make_temporary(content: str | None = None) -> typing.Generator[pathlib.Path,
         filepath.unlink(missing_ok=True)
 
 
-def reject_bayesian(game: Game, solver: str) -> None:
+def reject_bayesian(
+    game: Game, solver: str
+) -> ExtensiveGame | StrategicGame | ActionGraphGame:
     """Raise if `game` is a Bayesian action-graph game.
 
     Parameters
@@ -37,10 +39,16 @@ def reject_bayesian(game: Game, solver: str) -> None:
     solver : str
         The name of the solver, used in the error message.
 
+    Returns
+    -------
+    ExtensiveGame or StrategicGame or ActionGraphGame
+        `game` itself, which has a strategic form.
+
     Raises
     ------
     UnsupportedForBayesianGameError
         If `game` is a Bayesian action-graph game.
     """
-    if isinstance(game, BayesianActionGraphGame):
-        raise UnsupportedForBayesianGameError(f"{solver}(): not defined for Bayesian games")
+    if isinstance(game, ExtensiveGame | StrategicGame | ActionGraphGame):
+        return game
+    raise UnsupportedForBayesianGameError(f"{solver}(): not defined for Bayesian games")

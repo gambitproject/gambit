@@ -42,7 +42,7 @@ class InfosetIndexedVector(_LabeledVector):
     _label_kind = "information set or event"
     _game = cython.declare(Game)
 
-    def __init__(self, game: Game, values: collections.abc.Mapping) -> None:
+    def __init__(self, game: Game, values: collections.abc.Mapping[History, typing.Any]) -> None:
         self._game = game
         _LabeledVector.__init__(self, values)
 
@@ -175,7 +175,7 @@ class MixedAction:
     _history = cython.declare(object)
     _values = cython.declare(dict)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a MixedAction outside a Game.")
 
     @staticmethod
@@ -217,7 +217,7 @@ class MixedAction:
     def __len__(self) -> int:
         return len(self._values)
 
-    def __iter__(self) -> typing.Iterator[tuple[str, ProfileDType], None, None]:
+    def __iter__(self) -> typing.Iterator[tuple[str, ProfileDType]]:
         """Iterate over the probabilities assigned to actions by the mixed action.
 
         .. versionchanged:: 17.0.0
@@ -275,7 +275,7 @@ class MixedBehavior:
     _values = cython.declare(dict)
     _game = cython.declare(Game)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a MixedBehavior outside a Game.")
 
     @staticmethod
@@ -316,7 +316,7 @@ class MixedBehavior:
     def __len__(self) -> int:
         return len(self._values)
 
-    def __iter__(self) -> typing.Iterator[tuple[History, MixedAction], None, None]:
+    def __iter__(self) -> typing.Iterator[tuple[History, MixedAction]]:
         """Iterate over the mixed actions specified by the mixed behavior.
 
         A ``MixedBehavior`` is a collection of ``MixedAction``\\ s, one per information
@@ -395,7 +395,7 @@ class MixedBehaviorProfile:
     MixedStrategyProfile
         Represents a mixed strategy profile over a ``Game``.
     """
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a MixedBehaviorProfile outside a Game.")
 
     def __repr__(self) -> str:
@@ -413,11 +413,11 @@ class MixedBehaviorProfile:
         )
 
     @property
-    def game(self) -> Game:
+    def game(self) -> ExtensiveGame:
         """The game on which this mixed behavior profile is defined."""
         return self._game
 
-    def __iter__(self) -> typing.Iterator[MixedBehavior, None, None]:
+    def __iter__(self) -> typing.Iterator[MixedBehavior]:
         """Iterate over the mixed behaviors in the profile, one per player.
 
         .. versionchanged:: 17.0.0
@@ -434,7 +434,14 @@ class MixedBehaviorProfile:
         for player in self.game.get_players():
             yield self[player]
 
-    def __getitem__(self, index: typing.Any) -> MixedBehavior | MixedAction:
+    if typing.TYPE_CHECKING:
+        @typing.overload
+        def __getitem__(self, index: str) -> MixedBehavior: ...
+
+        @typing.overload
+        def __getitem__(self, index: Selector) -> MixedAction: ...
+
+    def __getitem__(self, index: str | Selector) -> MixedBehavior | MixedAction:
         """Access a component of the mixed behavior profile specified by `index`.
 
         Parameters
@@ -607,7 +614,7 @@ class MixedBehaviorProfile:
         return MixedAction.wrap(_history_of(node), values)
 
     def _setprob_infoset(
-        self, node: Node, distribution: collections.abc.Mapping, sparse: bool
+        self, node: Node, distribution: collections.abc.Mapping[str, typing.Any], sparse: bool
     ) -> None:
         """Validates and sets the whole mixed action for node's information set.
 
@@ -622,7 +629,9 @@ class MixedBehaviorProfile:
         for a in cython.cast(Node, node)._infoset_handle().deref().GetActions():
             self._setprob_action(a, values[a.deref().GetLabel().decode("utf-8")])
 
-    def __setitem__(self, index: Selector, distribution: collections.abc.Mapping) -> None:
+    def __setitem__(
+        self, index: Selector, distribution: collections.abc.Mapping[str, typing.Any]
+    ) -> None:
         """Sets the mixed action at the information set containing `index`.
 
         `distribution` need not specify a weight for every one of the information
@@ -667,7 +676,10 @@ class MixedBehaviorProfile:
         self._setprob_infoset(infoset, distribution, sparse=True)
 
     def set_mixed_action(
-        self, index: Selector, distribution: collections.abc.Mapping, sparse: bool = False
+        self,
+        index: Selector,
+        distribution: collections.abc.Mapping[str, typing.Any],
+        sparse: bool = False,
     ) -> None:
         """Sets the mixed action at the information set containing `index`.
 

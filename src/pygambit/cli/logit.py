@@ -24,12 +24,15 @@
 from __future__ import annotations
 
 import pathlib
+from collections.abc import Callable
 
 import click
 
 import pygambit as gbt
+import pygambit.util as util
 
 from .common import (
+    AnyProfile,
     handle_errors,
     load_game,
     render_profile_csv,
@@ -41,7 +44,16 @@ DESCRIPTION = "Compute a branch of the logit equilibrium correspondence"
 PROG_NAME = "gambit-logit"
 
 
-def _render_qre_row(qre, decimals: int) -> str:
+def _render_qre_row(
+    qre: (
+        gbt.LogitQREMixedStrategyProfile
+        | gbt.LogitQREMixedBehaviorProfile
+        | gbt.BAGGLogitQREMixedBehaviorProfile
+        | gbt.qre.LogitQREMixedStrategyFitResult
+        | gbt.qre.LogitQREMixedBehaviorFitResult
+    ),
+    decimals: int,
+) -> str:
     """Render a QRE point (anything exposing `lam`, `profile`, and `log_like`, as
     `LogitQREMixedStrategyProfile`/`LogitQREMixedBehaviorProfile` and
     `LogitQREMixedStrategyFitResult`/`LogitQREMixedBehaviorFitResult` all do) as a
@@ -57,7 +69,7 @@ def _render_qre_row(qre, decimals: int) -> str:
     return text
 
 
-def _render_bifurcation_comment(event, decimals: int) -> str:
+def _render_bifurcation_comment(event: gbt.LogitBifurcationEvent, decimals: int) -> str:
     """Render a `LogitBifurcationEvent` as a comment line reporting the lambda
     interval bracketing the detected bifurcation.
     """
@@ -65,7 +77,7 @@ def _render_bifurcation_comment(event, decimals: int) -> str:
     return f"# bifurcation: lambda in [{lo:.{decimals}f}, {hi:.{decimals}f}]"
 
 
-def _render_perturbation_comment(event, decimals: int) -> str:
+def _render_perturbation_comment(event: gbt.LogitPerturbationEvent, decimals: int) -> str:
     """Render a `LogitPerturbationEvent` as a comment line."""
     state = "started" if event.active else "ended"
     return f"# perturbation {state} near lambda={event.qre.lam:.{decimals}f}"
@@ -76,6 +88,7 @@ def _read_frequencies(path: str, game: gbt.Game) -> gbt.MixedStrategyProfileDoub
     comma-separated list of counts, one per strategy, in the same order as a profile's
     CSV row, matching the C++ tool's `ReadProfile`.
     """
+    game = util.reject_bayesian(game, "logit_estimate")
     count = sum(len(game.get_strategies(player)) for player in game.get_players())
     try:
         fields = pathlib.Path(path).read_text().split(",")
@@ -191,13 +204,15 @@ def main(
     if not game.is_perfect_recall():
         raise ValueError("Computing equilibria of games with imperfect recall is not supported.")
 
-    def render_equilibrium(profile) -> None:
+    def render_equilibrium(profile: AnyProfile) -> None:
         if detail:
             click.echo(render_profile_detail(profile, decimals, fixed=False))
         else:
             click.echo(render_profile_csv(profile, "NE", decimals, fixed=False))
 
-    def stream(event) -> None:
+    def stream(
+        event: gbt.LogitPathEvent | gbt.LogitBifurcationEvent | gbt.LogitPerturbationEvent,
+    ) -> None:
         if isinstance(event, gbt.LogitPathEvent):
             click.echo(_render_qre_row(event.qre, decimals))
         elif isinstance(event, gbt.LogitBifurcationEvent):
@@ -205,10 +220,18 @@ def main(
         elif isinstance(event, gbt.LogitPerturbationEvent):
             click.echo(_render_perturbation_comment(event, decimals))
 
-    def stream_bifurcations_only(event) -> None:
+    def stream_bifurcations_only(
+        event: gbt.LogitPathEvent | gbt.LogitBifurcationEvent | gbt.LogitPerturbationEvent,
+    ) -> None:
         if isinstance(event, gbt.LogitBifurcationEvent):
             click.echo(_render_bifurcation_comment(event, decimals))
 
+    event_callback: (
+        Callable[
+            [gbt.LogitPathEvent | gbt.LogitBifurcationEvent | gbt.LogitPerturbationEvent], None
+        ]
+        | None
+    )
     if terminal_only:
         event_callback = stream_bifurcations_only if report_bifurcations else None
     else:

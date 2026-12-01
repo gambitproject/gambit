@@ -62,7 +62,7 @@ class BehaviorSupport:
     _values = cython.declare(dict)
     _game = cython.declare(Game)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a BehaviorSupport outside a Game.")
 
     @staticmethod
@@ -93,7 +93,7 @@ class BehaviorSupport:
     def __len__(self) -> int:
         return len(self._values)
 
-    def __iter__(self) -> typing.Generator[ActionSupport, None, None]:
+    def __iter__(self) -> typing.Generator[ActionSupport]:
         """Iterate over the action supports specified by the behavior support, one per
         information set belonging to the player.
 
@@ -147,7 +147,7 @@ class BehaviorSupportProfile:
     """
     profile = cython.declare(shared_ptr[c_BehaviorSupportProfile])
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a BehaviorSupportProfile outside a Game.")
 
     @staticmethod
@@ -158,7 +158,7 @@ class BehaviorSupportProfile:
         return obj
 
     @property
-    def game(self) -> Game:
+    def game(self) -> ExtensiveGame:
         """The `Game` on which the support profile is defined."""
         return Game._wrap(deref(self.profile).GetGame())
 
@@ -175,7 +175,7 @@ class BehaviorSupportProfile:
             deref(self.profile) == deref(cython.cast(BehaviorSupportProfile, other).profile)
         )
 
-    def __iter__(self) -> typing.Generator[BehaviorSupport, None, None]:
+    def __iter__(self) -> typing.Generator[BehaviorSupport]:
         """Iterate over the behavior supports in the profile, one per player.
 
         Yields
@@ -186,7 +186,14 @@ class BehaviorSupportProfile:
         for player in self.game.get_players():
             yield self[player]
 
-    def __getitem__(self, index: typing.Any) -> BehaviorSupport | ActionSupport:
+    if typing.TYPE_CHECKING:
+        @typing.overload
+        def __getitem__(self, index: str) -> BehaviorSupport: ...
+
+        @typing.overload
+        def __getitem__(self, index: Selector) -> ActionSupport: ...
+
+    def __getitem__(self, index: str | Selector) -> BehaviorSupport | ActionSupport:
         """Access a component of the support profile specified by `index`.
 
         Parameters

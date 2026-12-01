@@ -87,8 +87,7 @@ def test_logit_estimate_behavior_completes(use_empirical: bool, local_max: bool)
 
 def _logit_strategy_path(game: gbt.Game, lam: float) -> tuple[np.ndarray, list[tuple[int, int]]]:
     events = []
-    _, stats = gbt.gambit._logit_strategy_lambda(game, [lam], 0.03, 1.1, events.append,
-                                                 _with_stats=True)
+    _, stats = gbt.gambit._logit_strategy_lambda(game, [lam], 0.03, 1.1, events.append)
     points = np.array([
         [event.qre.lam] + [event.qre[i] for i in range(len(event.qre))]
         for event in events if isinstance(event, gbt.LogitPathEvent)

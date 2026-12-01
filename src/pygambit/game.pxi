@@ -39,7 +39,7 @@ class Game:
     """
     game = cython.declare(c_Game)
 
-    def __init__(self) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Use ExtensiveGame(...) or StrategicGame(...) to create a new game")
 
     @cython.cfunc
@@ -82,7 +82,7 @@ class Game:
         else:
             return f"{type(self).__name__}(id={hash(self)})"
 
-    def _repr_html_(self):
+    def _repr_html_(self) -> str:
         return _draw.repr_html(self)
 
     def __eq__(self, other: typing.Any) -> bool:
@@ -328,7 +328,9 @@ class _StrategicFormBase(Game):
     them: `ExtensiveGame`, `StrategicGame` and `ActionGraphGame`.  It is not public.
     """
 
-    def to_arrays(self, dtype: typing.Type = Rational) -> list[np.ndarray]:
+    def to_arrays(
+        self, dtype: typing.Callable[[Rational], typing.Any] = Rational
+    ) -> list[np.ndarray]:
         """Generate the payoff tables for players represented as numpy arrays.
 
         Parameters
@@ -474,7 +476,7 @@ class _StrategicFormBase(Game):
         return self.game.deref().IsConstSum()
 
     def _resolve_contingency(self, contingency: typing.Any, funcname: str,
-                             argname: str = "contingency") -> dict:
+                             argname: str = "contingency") -> dict[str, str]:
         """Resolve a pure-strategy contingency to a dict from player label to strategy
         label.
 
@@ -517,7 +519,7 @@ class _StrategicFormBase(Game):
             deref(deref(psp).deref()).SetStrategy(handle)
         return psp
 
-    def get_payoffs(self, contingency: typing.Mapping) -> PayoffVector:
+    def get_payoffs(self, contingency: typing.Mapping[str, str]) -> PayoffVector:
         """Returns the payoff to each player at a pure-strategy contingency.
 
         Works for any game representation.  For extensive-form and action-graph games
@@ -559,8 +561,9 @@ class _StrategicFormBase(Game):
 
     def _fill_strategy_profile(self,
                                profile: MixedStrategyProfile,
-                               data: list | None,
-                               typefunc: typing.Callable) -> MixedStrategyProfile:
+                               data: list[list[typing.Any]] | None,
+                               typefunc: typing.Callable[[typing.Any], ProfileDType]
+                               ) -> MixedStrategyProfile:
         """Utility function to fill a `MixedStrategyProfile` with the data from a nested list."""
         if data is None:
             return profile
@@ -691,7 +694,7 @@ class _StrategicFormBase(Game):
             return profile
 
     def strategy_support_profile(
-            self, strategies: typing.Callable | None = None
+            self, strategies: typing.Callable[[str, str], bool] | None = None
     ) -> StrategySupportProfile:
         """Create a new `StrategySupportProfile` on the game.
 
@@ -776,6 +779,12 @@ class _StrategicFormBase(Game):
         """
         return _draw.draw(self, style, **options)
 
+    @typing.overload
+    def to_html(self, filepath_or_buffer: None = None) -> str: ...
+
+    @typing.overload
+    def to_html(self, filepath_or_buffer: str | pathlib.Path | io.IOBase) -> None: ...
+
     def to_html(
         self,
         filepath_or_buffer: str | pathlib.Path | io.IOBase | None = None
@@ -803,6 +812,12 @@ class _StrategicFormBase(Game):
         ExtensiveGame.to_efg, to_nfg, to_latex
         """
         return self._to_format(WriteHTMLFile, filepath_or_buffer)
+
+    @typing.overload
+    def to_latex(self, filepath_or_buffer: None = None) -> str: ...
+
+    @typing.overload
+    def to_latex(self, filepath_or_buffer: str | pathlib.Path | io.IOBase) -> None: ...
 
     def to_latex(
         self,

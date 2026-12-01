@@ -129,12 +129,13 @@ indent-style = "space"
 
 [tool.mypy]
 strict = true
-# Only the Python leaf modules (src/pygambit/_*.py) are checked, and they import nothing compiled.
-# Naming them pulls in __init__.py, which star-imports the extension; it has no stub yet.
-follow_imports = "silent"
+# The compiled module is checked through its stub, src/pygambit/gambit.pyi, which
+# build_support/generate_stubs.py generates from the Cython sources.
+mypy_path = "src"
+packages = ["pygambit"]
 
 [[tool.mypy.overrides]]
-module = ["pygambit", "pygambit.gambit", "gtdraw"]
+module = ["gtdraw", "pyspiel", "open_spiel", "open_spiel.*"]
 ignore_missing_imports = true
 
 
@@ -187,7 +188,7 @@ packages = ["pygambit", "pygambit.cli"]
 package-dir = { "pygambit" = "src/pygambit" }
 
 [tool.setuptools.package-data]
-pygambit = ["catalog_data/**/*"]
+pygambit = ["catalog_data/**/*", "py.typed", "gambit.pyi"]
 
 [tool.setuptools.dynamic]
 version = {file = "build_support/GAMBIT_VERSION"}

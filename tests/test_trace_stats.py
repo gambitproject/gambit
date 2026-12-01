@@ -58,7 +58,7 @@ def _check_timings(stats) -> None:
     ],
 )
 def test_logit_branch_trace_stats(game: gbt.Game, branch):
-    profiles, stats = branch(game, 0.01, 0.1, 1.1, _with_stats=True)
+    profiles, stats = branch(game, 0.01, 0.1, 1.1)
     assert len(stats) == 1
     # The tracer reports the starting point and then each accepted step.
     assert stats[0].accepted_steps == len(profiles) - 1
@@ -67,14 +67,14 @@ def test_logit_branch_trace_stats(game: gbt.Game, branch):
 
 def test_logit_branch_trace_stats_on_a_bagg_carry_bagg_qre_profiles():
     game = games.read_from_file("bagg/2x2_fraction_types.bagg")
-    profiles, stats = gbt.gambit._logit_strategy_branch(game, 0.01, 0.1, 1.1, _with_stats=True)
+    profiles, stats = gbt.gambit._logit_strategy_branch(game, 0.01, 0.1, 1.1)
     assert all(isinstance(p, gbt.BAGGLogitQREMixedBehaviorProfile) for p in profiles)
     assert stats[0].accepted_steps == len(profiles) - 1
 
 
 def test_logit_branch_without_stats_returns_profiles_only():
     game = games.create_stripped_down_poker_efg()
-    profiles = gbt.gambit._logit_behavior_branch(game, 0.01, 0.1, 1.1)
+    profiles, _ = gbt.gambit._logit_behavior_branch(game, 0.01, 0.1, 1.1)
     assert isinstance(profiles, list)
     assert all(isinstance(p, gbt.LogitQREMixedBehaviorProfile) for p in profiles)
 
@@ -85,7 +85,7 @@ def test_logit_branch_without_stats_returns_profiles_only():
 def test_logit_lambda_trace_stats_one_entry_per_target(lam_solve):
     game = games.create_stripped_down_poker_efg()
     targets = [0.5, 1.0, 2.0]
-    profiles, stats = lam_solve(game, targets, 0.1, 1.1, _with_stats=True)
+    profiles, stats = lam_solve(game, targets, 0.1, 1.1)
     assert [p.lam for p in profiles] == pytest.approx(targets)
     assert len(stats) == len(targets)
     for entry in stats:
@@ -97,7 +97,7 @@ def test_logit_lambda_records_orientation_rejection_at_bifurcation():
     (see test_logit_solve_lambda_reports_bifurcation_and_perturbation_events);
     detecting it rejects at least one step for a flip in tangent orientation."""
     game = games.create_2x2_symmetric_coordination_nfg()
-    _, stats = gbt.gambit._logit_strategy_lambda(game, [20.0], 0.03, 1.1, _with_stats=True)
+    _, stats = gbt.gambit._logit_strategy_lambda(game, [20.0], 0.03, 1.1)
     assert stats[0].rejected_orientation >= 1
     _check_trace_invariants(stats[0])
 

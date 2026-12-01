@@ -11,10 +11,11 @@ import subprocess
 import typing
 
 import pygambit as gbt
+import pygambit.gambit as libgbt
 import pygambit.util as util
 
 
-def _process_phc_output(output: str) -> list[dict]:
+def _process_phc_output(output: str) -> list[dict[str, typing.Any]]:
     """Parse the output file from a run of PHC pack and produce a list of dictionaries,
     with each element in the list corresponding to one of the solutions found.
     """
@@ -72,7 +73,10 @@ def _process_phc_output(output: str) -> list[dict]:
     return solutions
 
 
-def _run_phc(phcpack_path: pathlib.Path | str, equations: list[str]) -> list[dict]:
+def _run_phc(
+        phcpack_path: pathlib.Path | str,
+        equations: list[str]
+) -> list[dict[str, typing.Any]]:
     """Call PHCpack via an external binary to solve a set of equations, and return
     the details on solutions found.
 
@@ -120,7 +124,11 @@ def _run_phc(phcpack_path: pathlib.Path | str, equations: list[str]) -> list[dic
 _playerletters = [c for c in string.ascii_lowercase if c not in ("e", "i", "j")]
 
 
-def _strategy_index(game: gbt.Game, player: str, label: str) -> int:
+def _strategy_index(
+    game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+    player: str,
+    label: str,
+) -> int:
     """The index of the strategy labeled `label` within `player`'s full strategy list.
 
     This is the basis of the PHC variable-naming scheme (player letter + this index),
@@ -146,7 +154,7 @@ def _contingencies(
         yield list(profile)
 
 
-def _equilibrium_equations(support: gbt.StrategySupportProfile, player: str) -> list:
+def _equilibrium_equations(support: gbt.StrategySupportProfile, player: str) -> list[str]:
     """Generate the equations that the strategy of `player` must satisfy in any
     totally-mixed equilibrium on `support`.
     """
@@ -167,7 +175,7 @@ def _equilibrium_equations(support: gbt.StrategySupportProfile, player: str) -> 
         for strategy in strategies:
             profile[player_index[player]] = strategy
             payoff_vec = game.get_payoffs(
-                {p: strat for p, strat in zip(players, profile, strict=True)}
+                {p: strat for p, strat in zip(players, profile, strict=True) if strat is not None}
             )
             if payoff_vec[player] != 0:
                 payoffs[strategy].append(f"({payoff_vec[player]}*{contingency})")
@@ -191,7 +199,9 @@ def _is_nash(profile: gbt.MixedStrategyProfile, maxregret: float, negtol: float)
     return profile.max_regret() < maxregret
 
 
-def _solution_to_profile(game: gbt.Game, entry: dict) -> gbt.MixedStrategyProfileDouble:
+def _solution_to_profile(
+    game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+    entry: dict[str, typing.Any]) -> gbt.MixedStrategyProfileDouble:
     profile = game.mixed_strategy_profile()
     for i, player in enumerate(game.get_players()):
         playerchar = _playerletters[i]
@@ -205,7 +215,7 @@ def _solution_to_profile(game: gbt.Game, entry: dict) -> gbt.MixedStrategyProfil
     return profile
 
 
-def _format_support(support, label: str) -> str:
+def _format_support(support: gbt.StrategySupportProfile, label: str) -> str:
     game = support.game
     strings = [
         "".join(str(int(strategy in support[player])) for strategy in game.get_strategies(player))
@@ -244,8 +254,12 @@ def _solve_support(support: gbt.StrategySupportProfile,
                    phcpack_path: pathlib.Path | str,
                    maxregret: float,
                    negtol: float,
-                   onsupport=lambda x, label: None,
-                   onequilibrium=lambda x, label: None) -> list[gbt.MixedStrategyProfileDouble]:
+                   onsupport: typing.Callable[[gbt.StrategySupportProfile, str], None] = (
+                       lambda x, label: None
+                   ),
+                   onequilibrium: typing.Callable[[gbt.MixedStrategyProfileDouble, str], None] = (
+                       lambda x, label: None
+                   )) -> list[gbt.MixedStrategyProfileDouble]:
     onsupport(support, "candidate")
     if len(support) == len(support.game.get_players()):
         profiles = [_profile_from_support(support)]
@@ -272,7 +286,7 @@ def _solve_support(support: gbt.StrategySupportProfile,
 
 def phcpack_solve(game: gbt.Game, phcpack_path: pathlib.Path | str,
                   maxregret: float) -> list[gbt.MixedStrategyProfileDouble]:
-    util.reject_bayesian(game, "phcpack_solve")
+    game = util.reject_bayesian(game, "phcpack_solve")
     negtol = 1.0e-6
     return [
         eqm

@@ -36,7 +36,7 @@ class StrategyBehavior:
     _player_label = cython.declare(str)
     _strategy_label = cython.declare(str)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a StrategyBehavior outside a Game.")
 
     @staticmethod
@@ -140,14 +140,14 @@ class StrategyBehavior:
             if self._action_at(node) is not None:
                 yield node
 
-    def __iter__(self) -> typing.Iterator[tuple]:
+    def __iter__(self) -> typing.Iterator[History]:
         for node in self._reachable_nodes():
             yield _canonical_history(node)
 
     def __len__(self) -> int:
         return sum(1 for _ in self)
 
-    def keys(self) -> list[tuple]:
+    def keys(self) -> list[History]:
         """The Histories identifying the information sets at which the strategy
         prescribes an action."""
         return list(self)
@@ -156,7 +156,7 @@ class StrategyBehavior:
         """The labels of the prescribed actions, in the order of `keys`."""
         return [self._action_at(node) for node in self._reachable_nodes()]
 
-    def items(self) -> list[tuple[tuple, str]]:
+    def items(self) -> list[tuple[History, str]]:
         """(History, action label) pairs, in the order of `keys`."""
         return [
             (_canonical_history(node), self._action_at(node))

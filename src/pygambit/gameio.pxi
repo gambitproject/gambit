@@ -72,7 +72,7 @@ def read_gbt(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
     return read_game(filepath_or_buffer, parser=ParseGbtGame)
 
 
-def read_efg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
+def read_efg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> ExtensiveGame:
     """Construct a game from its serialised representation in an EFG file.
 
     Parameters
@@ -99,7 +99,7 @@ def read_efg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
     return read_game(filepath_or_buffer, parser=ParseEfgGame)
 
 
-def read_nfg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
+def read_nfg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> StrategicGame:
     """Construct a game from its serialised representation in a NFG file.
 
     Parameters
@@ -126,7 +126,7 @@ def read_nfg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
     return read_game(filepath_or_buffer, parser=ParseNfgGame)
 
 
-def read_agg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
+def read_agg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> ActionGraphGame:
     """Construct a game from its serialised representation in an AGG file.
 
     Parameters
@@ -153,7 +153,7 @@ def read_agg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
     return read_game(filepath_or_buffer, parser=ParseAggGame)
 
 
-def read_bagg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
+def read_bagg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> BayesianActionGraphGame:
     """Construct a game from its serialised representation in a BAGG file.
 
     Parameters
@@ -180,7 +180,7 @@ def read_bagg(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
     return read_game(filepath_or_buffer, parser=ParseBaggGame)
 
 
-def read_gtdraw(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> Game:
+def read_gtdraw(filepath_or_buffer: str | pathlib.Path | io.IOBase) -> ExtensiveGame:
     """Construct an extensive game from a drawing in gtdraw's format.
 
     A drawing restates a game: its players, the moves along each history, its

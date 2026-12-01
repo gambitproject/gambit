@@ -31,6 +31,7 @@ import click
 import pygambit as gbt
 
 from .common import (
+    AnyProfile,
     handle_errors,
     load_game,
     render_profile_csv,
@@ -105,13 +106,13 @@ def main(
     game = load_game(quiet, DESCRIPTION, file, PROG_NAME, _EXTRA_BANNER)
     perturbations = resolve_starts(game, n_vectors, seed, start_file)
 
-    def render(profile, label: str = "NE") -> None:
+    def render(profile: AnyProfile, label: str = "NE") -> None:
         if detail:
             click.echo(render_profile_detail(profile, decimals))
         else:
             click.echo(render_profile_csv(profile, label, decimals))
 
-    def render_event(event) -> None:
+    def render_event(event: gbt.IPAStepEvent | gbt.IPATerminationEvent) -> None:
         if not verbose:
             return
         if isinstance(event, gbt.IPAStepEvent):

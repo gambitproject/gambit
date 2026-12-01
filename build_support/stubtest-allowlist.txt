@@ -1,0 +1,8 @@
+# Runtime members of pygambit.gambit that the stub deliberately leaves out.
+# Each entry is a stubtest regular expression with the reason it is excluded.
+
+# Pickling hooks that Cython adds to every extension type and to the module.
+pygambit\.gambit\.(.*\.)?__reduce_cython__
+pygambit\.gambit\.(.*\.)?__setstate_cython__
+# Cython's table of embedded doctests.
+pygambit\.gambit\.__test__

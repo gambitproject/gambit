@@ -37,7 +37,7 @@ class _LabelSet:
     _owner = cython.declare(object)
     _labels = cython.declare(tuple)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError(f"Cannot create an {type(self).__name__} outside a Game.")
 
     def __repr__(self) -> str:
@@ -54,7 +54,7 @@ class _LabelSet:
     def __len__(self) -> int:
         return len(self._labels)
 
-    def __iter__(self) -> typing.Generator[str, None, None]:
+    def __iter__(self) -> typing.Generator[str]:
         yield from self._labels
 
     def __contains__(self, label: str) -> bool:
@@ -96,7 +96,7 @@ class StrategySupportProfile:
     """
     profile = cython.declare(shared_ptr[c_StrategySupportProfile])
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a StrategySupportProfile outside a Game.")
 
     @staticmethod
@@ -107,7 +107,7 @@ class StrategySupportProfile:
         return obj
 
     @property
-    def game(self) -> Game:
+    def game(self) -> ExtensiveGame | StrategicGame | ActionGraphGame:
         """The `Game` on which the support profile is defined."""
         return Game._wrap(deref(self.profile).GetGame())
 
@@ -124,7 +124,7 @@ class StrategySupportProfile:
             deref(self.profile) == deref(cython.cast(StrategySupportProfile, other).profile)
         )
 
-    def __iter__(self) -> typing.Generator[StrategySupport, None, None]:
+    def __iter__(self) -> typing.Generator[StrategySupport]:
         """Iterate over the strategy supports in the profile, one per player.
 
         Yields

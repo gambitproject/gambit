@@ -28,6 +28,7 @@ import click
 import pygambit as gbt
 
 from .common import (
+    AnyProfile,
     handle_errors,
     load_game,
     render_profile_csv,
@@ -66,7 +67,7 @@ def main(
     game = load_game(quiet, DESCRIPTION, file, PROG_NAME)
     rational = decimals is None
 
-    def echo_profile(profile, label: str) -> None:
+    def echo_profile(profile: AnyProfile, label: str) -> None:
         if detail:
             click.echo(render_profile_detail(profile, decimals or 0))
         else:
@@ -78,7 +79,7 @@ def main(
         nash_callback=lambda profile: echo_profile(profile, "NE"),
         components=cliques,
     )
-    if cliques:
+    if cliques and result.components is not None:
         polytopes = [
             polytope for component in result.components for polytope in component.polytopes
         ]

@@ -128,13 +128,11 @@ def _trace(case: GoldenCase) -> dict:
         else (gbt.gambit._logit_behavior_branch, gbt.gambit._logit_behavior_lambda)
     )
     if case.lams is None:
-        profiles, stats = branch(game, case.maxregret, FIRST_STEP, MAX_ACCEL, _with_stats=True)
+        profiles, stats = branch(game, case.maxregret, FIRST_STEP, MAX_ACCEL)
         points = [_point(qre) for qre in profiles]
     else:
         events = []
-        _, stats = at_lambda(
-            game, list(case.lams), FIRST_STEP, MAX_ACCEL, events.append, _with_stats=True
-        )
+        _, stats = at_lambda(game, list(case.lams), FIRST_STEP, MAX_ACCEL, events.append)
         points = [_point(e.qre) for e in events if isinstance(e, gbt.LogitPathEvent)]
     return {
         "counts": [{f: getattr(s, f) for f in COUNT_FIELDS} for s in stats],

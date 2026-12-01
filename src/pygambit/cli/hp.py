@@ -31,6 +31,7 @@ import click
 import pygambit as gbt
 
 from .common import (
+    AnyProfile,
     handle_errors,
     load_game,
     render_profile_csv,
@@ -113,7 +114,7 @@ def main(
     game = load_game(quiet, DESCRIPTION, file, PROG_NAME)
     priors = resolve_starts(game, n_priors, seed, start_file)
 
-    def render(profile, label: str) -> None:
+    def render(profile: AnyProfile, label: str) -> None:
         if detail:
             click.echo(render_profile_detail(profile, decimals))
         else:

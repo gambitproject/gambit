@@ -40,6 +40,9 @@ def logit_solve_branch(
         maxregret: float = 1.0e-8,
         first_step: float = .03,
         max_accel: float = 1.1,
+) -> (
+        list[libgbt.LogitQREMixedStrategyProfile | libgbt.BAGGLogitQREMixedBehaviorProfile]
+        | list[libgbt.LogitQREMixedBehaviorProfile]
 ):
     if maxregret <= 0.0:
         raise ValueError("logit_solve_branch(): maxregret argument must be positive")
@@ -48,9 +51,9 @@ def logit_solve_branch(
     if max_accel < 1.0:
         raise ValueError("logit_solve_branch(): max_accel argument must be at least 1.0")
     if not isinstance(game, libgbt.ExtensiveGame) or use_strategic:
-        return libgbt._logit_strategy_branch(game, maxregret, first_step, max_accel)
+        return libgbt._logit_strategy_branch(game, maxregret, first_step, max_accel)[0]
     else:
-        return libgbt._logit_behavior_branch(game, maxregret, first_step, max_accel)
+        return libgbt._logit_behavior_branch(game, maxregret, first_step, max_accel)[0]
 
 
 def logit_solve_lambda(
@@ -63,6 +66,9 @@ def logit_solve_lambda(
             [libgbt.LogitPathEvent | libgbt.LogitBifurcationEvent | libgbt.LogitPerturbationEvent],
             None,
         ] | None = None,
+) -> (
+        list[libgbt.LogitQREMixedStrategyProfile | libgbt.BAGGLogitQREMixedBehaviorProfile]
+        | list[libgbt.LogitQREMixedBehaviorProfile]
 ):
     """Compute the QRE(s) at the specified value(s) of `lam` along the principal branch.
 
@@ -87,11 +93,11 @@ def logit_solve_lambda(
     if not isinstance(game, libgbt.ExtensiveGame) or use_strategic:
         return libgbt._logit_strategy_lambda(
             game, lam, first_step, max_accel, event_callback
-        )
+        )[0]
     else:
         return libgbt._logit_behavior_lambda(
             game, lam, first_step, max_accel, event_callback
-        )
+        )[0]
 
 
 class LogitQREMixedStrategyFitResult:
@@ -102,7 +108,14 @@ class LogitQREMixedStrategyFitResult:
     --------
     logit_estimate
     """
-    def __init__(self, data, method, lam, profile, log_like):
+    def __init__(
+        self,
+        data: libgbt.MixedStrategyProfile,
+        method: str,
+        lam: float,
+        profile: libgbt.MixedStrategyProfileDouble,
+        log_like: float,
+    ) -> None:
         self._data = data
         self._method = method
         self._lam = lam
@@ -115,7 +128,7 @@ class LogitQREMixedStrategyFitResult:
         return self._method
 
     @property
-    def data(self) -> libgbt.MixedStrategyProfileDouble:
+    def data(self) -> libgbt.MixedStrategyProfile:
         """The empirical strategy frequencies used to estimate the QRE."""
         return self._data
 
@@ -149,7 +162,14 @@ class LogitQREMixedBehaviorFitResult:
     --------
     logit_estimate
     """
-    def __init__(self, data, method, lam, profile, log_like):
+    def __init__(
+        self,
+        data: libgbt.MixedBehaviorProfile,
+        method: str,
+        lam: float,
+        profile: libgbt.MixedBehaviorProfileDouble,
+        log_like: float,
+    ) -> None:
         self._data = data
         self._method = method
         self._lam = lam
@@ -162,7 +182,7 @@ class LogitQREMixedBehaviorFitResult:
         return self._method
 
     @property
-    def data(self) -> libgbt.MixedBehaviorProfileDouble:
+    def data(self) -> libgbt.MixedBehaviorProfile:
         """The empirical actions frequencies used to estimate the QRE."""
         return self._data
 
@@ -193,7 +213,10 @@ def _estimate_strategy_fixedpoint(
         local_max: bool = False,
         first_step: float = .03,
         max_accel: float = 1.1,
-        event_callback: object = None,
+        event_callback: Callable[
+            [libgbt.LogitPathEvent | libgbt.LogitBifurcationEvent | libgbt.LogitPerturbationEvent],
+            None,
+        ] | None = None,
 ) -> LogitQREMixedStrategyFitResult:
     res = libgbt._logit_strategy_estimate(data.as_float(), local_max=local_max,
                                           first_step=first_step, max_accel=max_accel,
@@ -208,7 +231,10 @@ def _estimate_behavior_fixedpoint(
         local_max: bool = False,
         first_step: float = .03,
         max_accel: float = 1.1,
-        event_callback: object = None,
+        event_callback: Callable[
+            [libgbt.LogitPathEvent | libgbt.LogitBifurcationEvent | libgbt.LogitPerturbationEvent],
+            None,
+        ] | None = None,
 ) -> LogitQREMixedBehaviorFitResult:
     res = libgbt._logit_behavior_estimate(data.as_float(), local_max=local_max,
                                           first_step=first_step, max_accel=max_accel,
@@ -218,7 +244,7 @@ def _estimate_behavior_fixedpoint(
     )
 
 
-def _empirical_log_logit_probs(lam: float, regrets: list) -> list:
+def _empirical_log_logit_probs(lam: float, regrets: list[list[float]]) -> list[float]:
     """Given empirical choice regrets and a value of lambda (`lam`), compute the
     log-probabilities given by the logit choice model.
     """
@@ -229,7 +255,11 @@ def _empirical_log_logit_probs(lam: float, regrets: list) -> list:
     return [lam*a - s for (r, s) in zip(regrets, log_sums, strict=True) for a in r]
 
 
-def _empirical_log_like(lam: float, regrets: list, flattened_data: list) -> float:
+def _empirical_log_like(
+        lam: float,
+        regrets: list[list[float]],
+        flattened_data: list[float | libgbt.Rational],
+) -> float:
     """Given empirical choice regrets and a list of frequencies of choices, compute
     the log-likelihood of the choices given the regrets and assuming the logit
     choice model with lambda `lam`."""

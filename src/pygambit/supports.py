@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import pygambit as gbt
 import pygambit.gambit as libgbt
+import pygambit.util as util
 
 
 def undominated_strategies_solve(
@@ -57,5 +58,7 @@ def undominated_strategies_solve(
         A new support profile containing only the strategies which are not dominated.
     """
     if isinstance(profile, gbt.Game):
-        profile = profile.strategy_support_profile()
+        profile = util.reject_bayesian(
+            profile, "undominated_strategies_solve"
+        ).strategy_support_profile()
     return libgbt._undominated_strategies_solve(profile, strict, external)
