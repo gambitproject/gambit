@@ -90,6 +90,10 @@ class ExtensiveGame(_StrategicFormBase):
         The nodes are positioned by the layout that Gambit computes for a game tree.
         The format draws at most four players.
 
+        Labels are written as plain text: a character that TeX treats as markup, such as
+        ``$``, ``%``, ``&`` or ``#``, is escaped.  Subscripts and superscripts
+        such as ``r_Y`` or ``x^2`` are not escaped.
+
         .. versionadded:: 17.0.0
 
         Parameters
