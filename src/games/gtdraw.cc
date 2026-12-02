@@ -21,12 +21,14 @@
 //
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <iomanip>
 #include <map>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 
 #include "games.h"
 #include "gametree.h"
@@ -41,17 +43,100 @@ namespace {
 // players, the moves along each history, the information sets, chance probabilities and
 // payoffs.  Only the reader checks positions, for syntax, and drops them.
 
-constexpr int kGtdrawMaxPlayers = 4;
+constexpr int c_gtdrawMaxPlayers = 4;
 
 //=========================================================================
 //                  Writer
 //=========================================================================
 
-// Labels in gtdraw's format contain no spaces; "~" is a non-breaking space in TeX
-std::string GtdrawText(std::string p_text)
+// A label in gtdraw's format is TeX text without spaces.  A character TeX would read as markup
+// is written as a command that prints it.  None of these contains "$", "_", "^" or "~", which
+// gtdraw itself looks for in a label.
+constexpr std::array<std::pair<char, std::string_view>, 13> c_gtdrawEscapes{{
+    {'\\', "\\textbackslash{}"},
+    {'{', "\\{"},
+    {'}', "\\}"},
+    {'$', "\\textdollar{}"},
+    {'&', "\\&"},
+    {'#', "\\#"},
+    {'%', "\\%"},
+    {'_', "\\textunderscore{}"},
+    {'^', "\\textasciicircum{}"},
+    {'~', "\\textasciitilde{}"},
+    {'<', "\\textless{}"},
+    {'>', "\\textgreater{}"},
+    {'|', "\\textbar{}"},
+}};
+
+// gtdraw sets "_x" and "^x" (a letter or digit, or a short group of them in braces) as a
+// subscript or superscript.  This is how a label such as "r_Y" is drawn, so it is kept as is.
+// Returns how many characters the script takes, or 0 if the character at p_pos is not the
+// start of one.
+size_t GtdrawScriptLength(const std::string &p_text, const size_t p_pos)
 {
-  std::ranges::replace(p_text, ' ', '~');
-  return p_text;
+  if (p_text[p_pos] != '_' && p_text[p_pos] != '^') {
+    return 0;
+  }
+  const auto isAlnum = [](const char c) { return std::isalnum(static_cast<unsigned char>(c)); };
+  size_t end = p_pos + 1;
+  if (end < p_text.size() && p_text[end] == '{') {
+    size_t close = end + 1;
+    while (close < p_text.size() && (isAlnum(p_text[close]) || p_text[close] == ',')) {
+      close++;
+    }
+    return (close < p_text.size() && p_text[close] == '}' && close > end + 1) ? close + 1 - p_pos
+                                                                              : 0;
+  }
+  while (end < p_text.size() && isAlnum(p_text[end])) {
+    end++;
+  }
+  return (end > p_pos + 1) ? end - p_pos : 0;
+}
+
+// The text of a label or name, as it is written in gtdraw's format.  "~" is a non-breaking
+// space in TeX.
+std::string GtdrawText(const std::string &p_text)
+{
+  std::string result;
+  for (size_t i = 0; i < p_text.size(); i++) {
+    if (const auto script = GtdrawScriptLength(p_text, i); script > 0) {
+      result += p_text.substr(i, script);
+      i += script - 1;
+    }
+    else if (p_text[i] == ' ') {
+      result += '~';
+    }
+    else if (const auto escape = std::ranges::find(c_gtdrawEscapes, p_text[i],
+                                                   &std::pair<char, std::string_view>::first);
+             escape != c_gtdrawEscapes.end()) {
+      result += escape->second;
+    }
+    else {
+      result += p_text[i];
+    }
+  }
+  return result;
+}
+
+// The inverse of GtdrawText's escapes, for reading a drawing that Gambit wrote.  The spaces
+// are restored first, since the escapes contain no "~".
+std::string GtdrawUnescape(std::string p_text)
+{
+  std::ranges::replace(p_text, '~', ' ');
+  std::string result;
+  for (size_t i = 0; i < p_text.size();) {
+    const std::string_view rest = std::string_view(p_text).substr(i);
+    const auto escape = std::ranges::find_if(
+        c_gtdrawEscapes, [&](const auto &entry) { return rest.starts_with(entry.second); });
+    if (escape != c_gtdrawEscapes.end()) {
+      result += escape->first;
+      i += escape->second.size();
+    }
+    else {
+      result += p_text[i++];
+    }
+  }
+  return result;
 }
 
 std::string FormatGtdrawReal(const double p_value)
@@ -339,8 +424,8 @@ std::string CanonicalLevel(const double p_level)
 
 int GtdrawPlayerNumber(const int p_line, const std::string &p_text)
 {
-  if (!AllDigits(p_text) || p_text.size() > 3 || std::stoi(p_text) > kGtdrawMaxPlayers) {
-    GtdrawError(p_line, "player must be a number from 0 to " + std::to_string(kGtdrawMaxPlayers) +
+  if (!AllDigits(p_text) || p_text.size() > 3 || std::stoi(p_text) > c_gtdrawMaxPlayers) {
+    GtdrawError(p_line, "player must be a number from 0 to " + std::to_string(c_gtdrawMaxPlayers) +
                             ", not '" + p_text + "'");
   }
   return std::stoi(p_text);
@@ -496,10 +581,10 @@ size_t ParseGtdrawField(GtdrawFile &p_file, GtdrawNode &p_node,
   }
   else if (key == "payoffs") {
     const auto numbers = p_words.size() - p_first - 1;
-    if (numbers > kGtdrawMaxPlayers) {
+    if (numbers > c_gtdrawMaxPlayers) {
       GtdrawError(p_node.line, std::to_string(numbers) +
                                    " payoffs, but the format draws at most " +
-                                   std::to_string(kGtdrawMaxPlayers) + " players");
+                                   std::to_string(c_gtdrawMaxPlayers) + " players");
     }
     for (size_t i = p_first + 1; i < p_words.size(); i++) {
       p_node.payoffs.push_back(RequireGtdrawNumber(p_node.line, p_words[i], "payoff"));
@@ -540,8 +625,7 @@ void ParseGtdrawPlayer(GtdrawFile &p_file, const int p_line,
   if (p_words.size() != 4 || p_words[2] != "name") {
     GtdrawError(p_line, "expected 'player <number> name <name>'");
   }
-  auto name = p_words[3];
-  std::ranges::replace(name, '~', ' ');
+  const auto name = GtdrawUnescape(p_words[3]);
   const auto player = GtdrawPlayerNumber(p_line, p_words[1]);
   if (player > 0 && !IsValidLabel(name)) {
     GtdrawError(p_line, "'" + p_words[3] + "' is not a valid player name");
@@ -748,17 +832,15 @@ GtdrawChanceMove ParseGtdrawChanceMove(const GtdrawNode &p_child)
   }
   std::string label;
   for (const auto &part : parts) {
-    label += (label.empty() ? "" : " ") + part;
+    label += (label.empty() ? "" : "~") + part;
   }
-  return {.label = label, .probability = Number(*probability)};
+  return {.label = GtdrawUnescape(label), .probability = Number(*probability)};
 }
 
 /// The label of the action a node's move, whose '~' stand for spaces
 std::string GtdrawActionLabel(const GtdrawNode &p_child)
 {
-  auto label = p_child.move.value_or("");
-  std::ranges::replace(label, '~', ' ');
-  return label;
+  return GtdrawUnescape(p_child.move.value_or(""));
 }
 
 /// The label a node's move gives its action, which must be one a game can hold
@@ -891,9 +973,9 @@ Game BuildGtdrawGame(const GtdrawFile &p_file)
 
 std::string WriteGtdrawFile(const Game &p_game, const GtdrawOptions &p_options)
 {
-  if (p_game->NumPlayers() > kGtdrawMaxPlayers) {
+  if (p_game->NumPlayers() > c_gtdrawMaxPlayers) {
     throw std::invalid_argument("gtdraw's format draws at most " +
-                                std::to_string(kGtdrawMaxPlayers) + " players");
+                                std::to_string(c_gtdrawMaxPlayers) + " players");
   }
   if (!(p_options.levelScaling >= 0 && p_options.sublevelScaling >= 0 &&
         p_options.widthScaling >= 0)) {
