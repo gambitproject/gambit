@@ -45,12 +45,16 @@ class StrategicGame(_StrategicFormBase):
         is used.
     """
 
-    def __init__(self, dim, title: str = "Untitled strategic game") -> None:
+    def __init__(
+        self, dim: typing.Iterable[int], title: str = "Untitled strategic game"
+    ) -> None:
         self.game = NewTable(list(dim), True)
         self.title = title
 
     @classmethod
-    def from_arrays(cls, *arrays, title: str = "Untitled strategic game") -> StrategicGame:
+    def from_arrays(
+        cls, *arrays: typing.Any, title: str = "Untitled strategic game"
+    ) -> StrategicGame:
         """Create a new strategic game from payoff arrays.
 
         Each entry in `arrays` gives the payoff matrix for the
@@ -102,7 +106,9 @@ class StrategicGame(_StrategicFormBase):
         return g
 
     @classmethod
-    def from_dict(cls, payoffs, title: str = "Untitled strategic game") -> StrategicGame:
+    def from_dict(
+        cls, payoffs: typing.Mapping[str, typing.Any], title: str = "Untitled strategic game"
+    ) -> StrategicGame:
         """Create a new strategic game from a dict of payoff arrays.
 
         Each entry in `payoffs` is a key-value pair
@@ -158,7 +164,7 @@ class StrategicGame(_StrategicFormBase):
 
     @cython.cfunc
     def _get_contingency_outcome(
-        self, contingency: typing.Mapping, funcname: str
+        self, contingency: typing.Mapping[str, str], funcname: str
     ) -> c_GameOutcome:
         """Resolve the outcome attached at a pure-strategy `contingency` in a
         strategic (table) game, as a raw C++ handle. Not part of the public API;
@@ -305,7 +311,7 @@ class StrategicGame(_StrategicFormBase):
             c_labels.push_back(label.encode("utf-8"))
         self.game.deref().SetStrategies(resolved_player, c_labels)
 
-    def get_outcome(self, location: typing.Mapping) -> str | None:
+    def get_outcome(self, location: typing.Mapping[str, str]) -> str | None:
         """Returns the label of the outcome attached at `location`.
 
         `location` is a pure-strategy contingency -- a complete mapping from the
@@ -366,8 +372,10 @@ class StrategicGame(_StrategicFormBase):
         return [self._resolve_contingency(entry, funcname, "location") for entry in entries]
 
     def make_outcome(self,
-                     location: typing.Mapping | typing.Iterable[typing.Mapping],
-                     payoffs: typing.Mapping,
+                     location: (
+                         typing.Mapping[str, str] | typing.Iterable[typing.Mapping[str, str]]
+                     ),
+                     payoffs: typing.Mapping[str, typing.Any],
                      label: str) -> None:
         """Create an outcome with `payoffs` and `label` and attach it at `location`.
 
@@ -424,7 +432,9 @@ class StrategicGame(_StrategicFormBase):
         self.game.deref().MakeOutcome(c_contingencies, c_payoffs, label.encode("utf-8"))
 
     def make_outcome_null(self,
-                          location: typing.Mapping | typing.Iterable[typing.Mapping]) -> None:
+                          location: (
+                              typing.Mapping[str, str] | typing.Iterable[typing.Mapping[str, str]]
+                          )) -> None:
         """Reset the outcome at `location` to the null outcome.
 
         `location` is a pure-strategy contingency -- a complete mapping from the
@@ -532,7 +542,7 @@ class StrategicGame(_StrategicFormBase):
         """
         return _get_outcome_payoffs(self, label)
 
-    def set_outcome_payoffs(self, label: str, payoffs: typing.Mapping) -> None:
+    def set_outcome_payoffs(self, label: str, payoffs: typing.Mapping[str, typing.Any]) -> None:
         """Sets the payoff to each player at the outcome labeled `label`.
 
         .. versionadded:: 17.0.0

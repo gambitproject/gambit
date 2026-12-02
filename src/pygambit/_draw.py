@@ -27,7 +27,7 @@ import shutil
 import typing
 
 if typing.TYPE_CHECKING:
-    from .gambit import _StrategicFormBase
+    import pygambit.gambit as libgbt
 
 _LAYOUT_OPTIONS = ("level_scaling", "sublevel_scaling", "width_scaling", "shared_terminal_depth")
 
@@ -39,7 +39,9 @@ class _HtmlTable(str):
         return str(self)
 
 
-def repr_html(game: _StrategicFormBase) -> str:
+def repr_html(
+    game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+) -> str:
     """The HTML that a notebook displays for a game; it never runs TeX."""
     from .gambit import ExtensiveGame
 
@@ -72,19 +74,21 @@ def _missing() -> str | None:
     return None
 
 
-def draw(game: _StrategicFormBase, style: typing.Any = None, **options: typing.Any) -> typing.Any:
+def draw(
+    game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+    style: typing.Any = None,
+    **options: typing.Any,
+) -> typing.Any:
     """Implementation of `draw` on the games that have a strategic form."""
     from .gambit import ExtensiveGame
 
-    tree = isinstance(game, ExtensiveGame)
-
     reason = _missing()
     if reason is not None:
-        return _NotDrawn(reason) if tree else _HtmlTable(game.to_html())
+        return _NotDrawn(reason) if isinstance(game, ExtensiveGame) else _HtmlTable(game.to_html())
 
     import gtdraw
 
-    if tree:
+    if isinstance(game, ExtensiveGame):
         layout = {name: options.pop(name) for name in _LAYOUT_OPTIONS if name in options}
         text = game.to_gtdraw(**layout)
         return gtdraw.draw(io.StringIO(text), format="ef", style=style, **options)

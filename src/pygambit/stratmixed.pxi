@@ -75,7 +75,7 @@ class MixedStrategy:
     _player = cython.declare(str)
     _values = cython.declare(dict)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a MixedStrategy outside a Game.")
 
     @staticmethod
@@ -117,7 +117,7 @@ class MixedStrategy:
     def __len__(self) -> int:
         return len(self._values)
 
-    def __iter__(self) -> typing.Iterator[typing.Tuple[str, ProfileDType], None, None]:
+    def __iter__(self) -> typing.Iterator[tuple[str, ProfileDType]]:
         """Iterate over the probabilities assigned to strategies by the mixed strategy.
 
         .. versionchanged:: 17.0.0
@@ -185,7 +185,7 @@ class MixedStrategyProfile:
         Represents a mixed behavior profile over a ``Game`` with an extensive
         representation.
     """
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a MixedStrategyProfile outside a Game.")
 
     def __repr__(self) -> str:
@@ -203,11 +203,11 @@ class MixedStrategyProfile:
         )
 
     @property
-    def game(self) -> Game:
+    def game(self) -> ExtensiveGame | StrategicGame | ActionGraphGame:
         """The game on which this mixed strategy profile is defined."""
         return self._game
 
-    def __iter__(self) -> typing.Iterator[MixedStrategy, None, None]:
+    def __iter__(self) -> typing.Iterator[MixedStrategy]:
         """Iterate over the mixed strategies in the profile, one per player.
 
         .. versionchanged:: 17.0.0
@@ -248,7 +248,7 @@ class MixedStrategyProfile:
         return MixedStrategy.wrap(player, values)
 
     def _setprob_player(
-        self, player: str, distribution: collections.abc.Mapping, sparse: bool
+        self, player: str, distribution: collections.abc.Mapping[str, typing.Any], sparse: bool
     ) -> None:
         """Validates and sets the whole mixed strategy for player.
 
@@ -265,7 +265,9 @@ class MixedStrategyProfile:
         for s in strategies:
             self._setprob_strategy(player, s, values[s])
 
-    def __setitem__(self, player: str, distribution: collections.abc.Mapping) -> None:
+    def __setitem__(
+        self, player: str, distribution: collections.abc.Mapping[str, typing.Any]
+    ) -> None:
         """Sets the mixed strategy for the player with label `player`.
 
         `distribution` need not specify a weight for every one of the player's
@@ -306,7 +308,10 @@ class MixedStrategyProfile:
         self._setprob_player(player, distribution, sparse=True)
 
     def set_mixed_strategy(
-        self, player: str, distribution: collections.abc.Mapping, sparse: bool = False
+        self,
+        player: str,
+        distribution: collections.abc.Mapping[str, typing.Any],
+        sparse: bool = False,
     ) -> None:
         """Sets the mixed strategy for the player with label `player`.
 
@@ -640,7 +645,7 @@ class MixedStrategyProfileDouble(MixedStrategyProfile):
         if self.profile.use_count() != 1:
             self.profile = make_shared[c_MixedStrategyProfile[double]](deref(self.profile))
 
-    def _setprob_strategy(self, player: str, label: str, value) -> None:
+    def _setprob_strategy(self, player: str, label: str, value: float) -> None:
         game: _StrategicFormBase = cython.cast(_StrategicFormBase, self.game)
         handle = game._resolve_strategy(player, label, "_setprob_strategy")
         self._ensure_unshared()
@@ -740,7 +745,7 @@ class MixedStrategyProfileRational(MixedStrategyProfile):
         if self.profile.use_count() != 1:
             self.profile = make_shared[c_MixedStrategyProfile[c_Rational]](deref(self.profile))
 
-    def _setprob_strategy(self, player: str, label: str, value) -> None:
+    def _setprob_strategy(self, player: str, label: str, value: Rational) -> None:
         if not isinstance(value, (int, fractions.Fraction)):
             raise TypeError("probability should be int or Fraction instance; received {}"
                             .format(value.__class__.__name__))

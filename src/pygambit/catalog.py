@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import tomllib
+from collections.abc import Callable
 from importlib.resources import as_file, files
 from importlib.resources.abc import Traversable
 from pathlib import Path
@@ -14,10 +15,11 @@ from typing import Any
 import pandas as pd
 
 import pygambit as gbt
+import pygambit.gambit as libgbt
 
 from ._catalog_fetch import CatalogError, fetch, is_release
 
-READERS = {
+READERS: dict[str, Callable[[str], libgbt.ExtensiveGame | libgbt.StrategicGame]] = {
     ".nfg": gbt.read_nfg,
     ".efg": gbt.read_efg,
 }
@@ -44,7 +46,7 @@ def _load_manifest(root: Traversable) -> Any:
     return json.loads(root.joinpath("manifest.json").read_text(encoding="utf-8"))
 
 
-def _locate(ref: str, cache_dir: str | os.PathLike | None) -> tuple[str, Traversable]:
+def _locate(ref: str, cache_dir: str | os.PathLike[str] | None) -> tuple[str, Traversable]:
     """Return the key and games directory of the catalog named by *ref*."""
     if is_release(ref):
         try:
@@ -57,7 +59,7 @@ def _locate(ref: str, cache_dir: str | os.PathLike | None) -> tuple[str, Travers
     return key, unpacked / "games"
 
 
-def _read_manifest(root: Traversable, name: str) -> dict:
+def _read_manifest(root: Traversable, name: str) -> dict[str, Any]:
     """Read the manifest in *root* and check it is one this pygambit understands."""
     try:
         manifest = _load_manifest(root)
@@ -120,12 +122,12 @@ def _installed_root() -> Traversable:
     That is the catalog bundled with pygambit or, in a source checkout, the pinned release
     fetched into it.
     """
-    bundled = files("pygambit") / "catalog_data"
+    bundled = files("pygambit").joinpath("catalog_data")
     if bundled.joinpath("manifest.json").is_file():
         return bundled
     if _REPO_PIN.is_file():
         with open(_REPO_PIN, "rb") as f:
-            version = tomllib.load(f)["version"]
+            version: str = tomllib.load(f)["version"]
         fetched = _REPO_ROOT / ".catalog" / version / f"gambit-catalog-{version}" / "games"
         if (fetched / "manifest.json").is_file():
             return fetched
@@ -136,7 +138,7 @@ def _installed_root() -> Traversable:
     raise FileNotFoundError("No games catalog is installed with pygambit")
 
 
-def _manifest() -> tuple[Traversable, dict]:
+def _manifest() -> tuple[Traversable, dict[str, Any]]:
     """Return the games directory of the default catalog and its manifest."""
     catalog = Catalog()
     return catalog.path, catalog._manifest
@@ -150,10 +152,14 @@ def version() -> str:
     str
         The catalog's version, e.g. ``"0.3.0"``.
     """
-    return Catalog()._manifest["catalog_version"]
+    catalog_version: str = Catalog()._manifest["catalog_version"]
+    return catalog_version
 
 
-def _read(root: Traversable, entry: dict) -> gbt.Game:
+def _read(
+    root: Traversable,
+    entry: dict[str, Any],
+) -> libgbt.ExtensiveGame | libgbt.StrategicGame:
     """Read the game file of the manifest *entry*."""
     resource = root.joinpath(*entry["game"].split("/"))
     with as_file(resource) as path:
@@ -188,7 +194,7 @@ class Catalog:
     ref : str or None
         The release version or full commit SHA of the catalog; ``None`` for a catalog read
         from a local directory.
-    path : pathlib.Path
+    path : pathlib.Path or Traversable
         The directory holding the catalog's games.
 
     Raises
@@ -201,13 +207,14 @@ class Catalog:
     """
 
     ref: str | None
+    path: Traversable
 
     def __init__(
         self,
         ref: str | None = None,
         *,
-        path: str | os.PathLike | None = None,
-        cache_dir: str | os.PathLike | None = None,
+        path: str | os.PathLike[str] | None = None,
+        cache_dir: str | os.PathLike[str] | None = None,
     ):
         if ref is not None and path is not None:
             raise ValueError("Give either a ref or a path to a catalog, not both")
@@ -318,7 +325,9 @@ class Catalog:
         """
         records: list[dict[str, Any]] = []
 
-        def check_filters(game: gbt.Game) -> bool:
+        def check_filters(
+            game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+        ) -> bool:
             if n_actions is not None:
                 if not isinstance(game, gbt.ExtensiveGame):
                     return False
@@ -363,8 +372,8 @@ class Catalog:
 
         def append_record(
             slug: str,
-            game: gbt.Game,
-            entry: dict,
+            game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+            entry: dict[str, Any],
         ) -> None:
             record = {
                 "Game": slug,
@@ -390,7 +399,7 @@ class Catalog:
         return pd.DataFrame.from_records(records, columns=["Game", "Title"])
 
 
-def generate_openspiel(game_name: str, params: dict | None = None) -> gbt.Game:
+def generate_openspiel(game_name: str, params: dict[str, Any] | None = None) -> gbt.Game:
     """
     Generate a game using the OpenSpiel library.
 
@@ -466,7 +475,7 @@ def generate_openspiel(game_name: str, params: dict | None = None) -> gbt.Game:
 
 def generate_gamut(
     game_class: str,
-    params: dict | None = None,
+    params: dict[str, Any] | None = None,
     gamut_jar: Path | str | None = None,
 ) -> gbt.Game:
     """

@@ -8,10 +8,13 @@ import pathlib
 import subprocess
 
 import pygambit as gbt
+import pygambit.gambit as libgbt
 import pygambit.util as util
 
 
-def _generate_lrs_input(game: gbt.Game) -> str:
+def _generate_lrs_input(
+    game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+) -> str:
     p1, p2 = game.get_players()
     s1 = game.get_strategies(p1)
     s2 = game.get_strategies(p2)
@@ -30,7 +33,10 @@ def _generate_lrs_input(game: gbt.Game) -> str:
     return s
 
 
-def _parse_lrs_output(game: gbt.Game, txt: str) -> list[gbt.MixedStrategyProfileRational]:
+def _parse_lrs_output(
+    game: libgbt.ExtensiveGame | libgbt.StrategicGame | libgbt.ActionGraphGame,
+    txt: str,
+) -> list[gbt.MixedStrategyProfileRational]:
     data = "\n".join([x for x in txt.splitlines() if not x.startswith("*")]).strip()
     eqa = []
     for component in data.split("\n\n"):
@@ -44,7 +50,7 @@ def _parse_lrs_output(game: gbt.Game, txt: str) -> list[gbt.MixedStrategyProfile
 
 def lrsnash_solve(game: gbt.Game,
                   lrsnash_path: pathlib.Path | str) -> list[gbt.MixedStrategyProfileRational]:
-    util.reject_bayesian(game, "lrsnash_solve")
+    game = util.reject_bayesian(game, "lrsnash_solve")
     if len(game.get_players()) != 2:
         raise RuntimeError("Method only valid for two-player games.")
     with util.make_temporary(_generate_lrs_input(game)) as infn:

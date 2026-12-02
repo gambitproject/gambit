@@ -30,6 +30,7 @@ import click
 import pygambit as gbt
 
 from .common import (
+    AnyProfile,
     handle_errors,
     load_game,
     render_profile_csv,
@@ -73,7 +74,7 @@ def main(
     rational = decimals is None
     render_decimals = decimals or 0
 
-    def render(profile) -> None:
+    def render(profile: AnyProfile) -> None:
         if detail:
             click.echo(render_profile_detail(profile, render_decimals))
         else:

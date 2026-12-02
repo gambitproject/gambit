@@ -28,6 +28,7 @@ import click
 import pygambit as gbt
 
 from .common import (
+    AnyProfile,
     handle_errors,
     load_game,
     render_profile_csv,
@@ -62,11 +63,14 @@ PROG_NAME = "gambit-enumpure"
 def main(file: str | None, strategic: bool, agent: bool, detail: bool, quiet: bool) -> None:
     game = load_game(quiet, DESCRIPTION, file, PROG_NAME)
 
-    def render(profile) -> None:
-        is_behavior = hasattr(profile, "as_strategy")
-        if strategic and is_behavior:
+    def render(profile: AnyProfile) -> None:
+        if strategic and isinstance(profile, gbt.MixedBehaviorProfile):
             profile = profile.as_strategy()
-        elif not strategic and isinstance(game, gbt.ExtensiveGame) and not is_behavior:
+        elif (
+            not strategic
+            and isinstance(game, gbt.ExtensiveGame)
+            and isinstance(profile, gbt.MixedStrategyProfile)
+        ):
             profile = profile.as_behavior()
         if detail:
             click.echo(render_profile_detail(profile, 0))

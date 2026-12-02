@@ -20,12 +20,16 @@
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 #
 
-Branch = collections.namedtuple("Branch", ["node", "label"])
-Branch.__doc__ = """The action labeled `label`, taken at `node`. Not part of the
-public API; internal return type of the private `Node._prior_action`, pending a
-`Game`/`History`-based design. `node` is the node at which the action was taken
-(not the node it leads to), so ``branch.node.actions`` is always well-defined.
-"""
+
+class Branch(typing.NamedTuple):
+    """The action labeled `label`, taken at `node`. Not part of the
+    public API; internal return type of the private `Node._prior_action`, pending a
+    `Game`/`History`-based design. `node` is the node at which the action was taken
+    (not the node it leads to), so ``branch.node.actions`` is always well-defined.
+    """
+
+    node: Node
+    label: str
 
 
 @cython.cclass
@@ -33,7 +37,7 @@ class NodeChildren:
     """The set of nodes which are direct descendants of a node."""
     parent = cython.declare(c_GameNode)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create NodeChildren outside a Game.")
 
     @staticmethod
@@ -101,7 +105,7 @@ class Node:
     """A node in a ``Game``."""
     node = cython.declare(c_GameNode)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a Node outside a Game.")
 
     @staticmethod

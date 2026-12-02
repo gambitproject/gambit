@@ -57,7 +57,9 @@ def _resolve_outcome(
 
 
 @cython.cfunc
-def _resolve_payoff_mapping(self: Game, payoffs: typing.Mapping, funcname: str) -> dict:
+def _resolve_payoff_mapping(
+    self: Game, payoffs: typing.Mapping[str, typing.Any], funcname: str
+) -> dict[str, typing.Any]:
     """Validate `payoffs` as a complete mapping from the game's players to payoff
     values: every player of the game must appear exactly once. Not part of the
     public API; shared by `make_outcome` and `set_outcome_payoffs`.
@@ -133,7 +135,7 @@ def _get_outcome_payoffs(self: Game, label: str) -> PayoffVector:
     return PayoffVector(values)
 
 
-def _set_outcome_payoffs(self: Game, label: str, payoffs: typing.Mapping) -> None:
+def _set_outcome_payoffs(self: Game, label: str, payoffs: typing.Mapping[str, typing.Any]) -> None:
     resolved_outcome: c_GameOutcome = _resolve_outcome(self, label, "set_outcome_payoffs")
     resolved_payoffs = _resolve_payoff_mapping(self, payoffs, "set_outcome_payoffs")
     for player in self.get_players():

@@ -48,6 +48,13 @@ jobs:
         run: |
           pip install pytest-cov
           pytest --run-tutorials --cov=pygambit --cov-report=term-missing
+      - name: The type stub matches the built module
+        if: matrix.python-version == '3.14'
+        run: |
+          pip install mypy scipy-stubs pandas-stubs
+          python -m mypy.stubtest pygambit.gambit \
+            --allowlist build_support/stubtest-allowlist.txt \
+            --mypy-config-file pyproject.toml
 
   macos-latest:
     runs-on: macos-latest

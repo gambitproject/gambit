@@ -32,8 +32,10 @@ import click
 import numpy as np
 
 import pygambit as gbt
+import pygambit.util as util
 
 from .common import (
+    AnyProfile,
     bagg_slots,
     handle_errors,
     open_game_file,
@@ -60,6 +62,7 @@ def _default_start(
         for slot in bagg_slots(game):
             bagg_start[slot.player, slot.infoset] = {slot.actions[0]: 1}
         return bagg_start
+    game = util.reject_bayesian(game, "simpdiv_solve")
     start = game.mixed_strategy_profile(rational=True)
     for player in game.get_players():
         first_strategy = next(iter(game.get_strategies(player)))
@@ -173,25 +176,29 @@ def main(
             list(resolve_starts(game, None, None, start_file)),
         )
     elif rand_denom is not None:
-        draw = (
-            game.random_behavior_profile
-            if isinstance(game, gbt.BayesianActionGraphGame)
-            else game.random_strategy_profile
-        )
-        starts = [
-            draw(denom=rand_denom, gen=np.random.default_rng(seed))
-            for _ in range(n_tries if n_tries is not None else 1)
-        ]
+        if isinstance(game, gbt.BayesianActionGraphGame):
+            starts = [
+                game.random_behavior_profile(denom=rand_denom, gen=np.random.default_rng(seed))
+                for _ in range(n_tries if n_tries is not None else 1)
+            ]
+        else:
+            strategic = util.reject_bayesian(game, "simpdiv_solve")
+            starts = [
+                strategic.random_strategy_profile(
+                    denom=rand_denom, gen=np.random.default_rng(seed)
+                )
+                for _ in range(n_tries if n_tries is not None else 1)
+            ]
     else:
         starts = [_default_start(game)]
 
-    def render(profile, label: str = "NE") -> None:
+    def render(profile: AnyProfile, label: str = "NE") -> None:
         if detail:
             click.echo(render_profile_detail(profile, decimals, as_float=as_float))
         else:
             click.echo(render_profile_csv(profile, label, decimals, as_float=as_float))
 
-    def render_event(event) -> None:
+    def render_event(event: gbt.SimpdivStartEvent | gbt.SimpdivRefinementEvent) -> None:
         if not verbose:
             return
         if isinstance(event, gbt.SimpdivStartEvent):

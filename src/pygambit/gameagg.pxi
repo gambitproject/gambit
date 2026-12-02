@@ -326,5 +326,5 @@ class BayesianActionGraphGame(Game):
                 )
         return profile
 
-    def _repr_html_(self):
+    def _repr_html_(self) -> str:
         return repr(self)

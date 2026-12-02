@@ -34,6 +34,11 @@ import click
 import numpy as np
 
 import pygambit as gbt
+import pygambit.util as util
+
+AnyProfile: typing.TypeAlias = (
+    gbt.MixedStrategyProfile | gbt.MixedBehaviorProfile | gbt.BAGGMixedBehaviorProfile
+)
 
 _GAME_FORMATS = (
     ("NFG", gbt.read_nfg),
@@ -157,7 +162,7 @@ def handle_errors(f: typing.Callable[..., typing.Any]) -> typing.Callable[..., t
     """
 
     @functools.wraps(f)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: typing.Any, **kwargs: typing.Any) -> None:
         try:
             f(*args, **kwargs)
         except (ValueError, RuntimeError, OSError) as exc:
@@ -205,12 +210,8 @@ def format_value(
     return f"{value:.{decimals}f}" if fixed else f"{value:.{decimals}g}"
 
 
-def _is_behavior_profile(profile) -> bool:
-    return "Behavior" in type(profile).__name__
-
-
 def render_profile_csv(
-    profile: gbt.MixedStrategyProfile | gbt.MixedBehaviorProfile,
+    profile: AnyProfile,
     label: str,
     decimals: int,
     fixed: bool = True,
@@ -221,7 +222,8 @@ def render_profile_csv(
     `MixedBehaviorProfileCSVRenderer` in the C++ tools.  See `format_value` for
     the meaning of `fixed` and `as_float`.
     """
-    if _is_behavior_profile(profile):
+    values: list[float | gbt.Rational]
+    if isinstance(profile, gbt.MixedBehaviorProfile | gbt.BAGGMixedBehaviorProfile):
         values = [
             prob
             for player in profile.game.get_players()
@@ -252,7 +254,9 @@ def render_support_csv(
             )
             for player in support.game.get_players()
             for history, action_support in zip(
-                support.game.get_infosets(player), support[player], strict=True
+                support.game.get_infosets(player),
+                support[player],
+                strict=True
             )
         ]
     else:
@@ -267,7 +271,7 @@ def render_support_csv(
 
 
 def render_profile_detail(
-    profile: gbt.MixedStrategyProfile | gbt.MixedBehaviorProfile,
+    profile: AnyProfile,
     decimals: int,
     fixed: bool = True,
     as_float: bool = False,
@@ -348,7 +352,8 @@ def _render_behavior_detail(
         # matched against the same numbering in the History table below, rather than
         # a description; see that table's own comment.
         for infoset_number, (history, (_, mixed_action)) in enumerate(
-            zip(profile.game.get_infosets(player), profile[player], strict=True), start=1
+            zip(profile.game.get_infosets(player), profile[player], strict=True),
+            start=1
         ):
             selector = gbt.H.path(*history.actions)
             values = action_values[selector]
@@ -406,7 +411,7 @@ def _render_behavior_detail(
 
 def read_strategy_profiles_csv(
     path: str,
-    game: gbt.Game,
+    game: gbt.ExtensiveGame | gbt.StrategicGame | gbt.ActionGraphGame,
 ) -> list[gbt.MixedStrategyProfileRational]:
     """Read one mixed strategy profile per line from `path`, each a flat comma-separated
     list of probabilities in the same order as a profile's CSV row (excluding any
@@ -457,7 +462,11 @@ def bagg_slots(game: gbt.BayesianActionGraphGame) -> list[BAGGSlot]:
     """
     profile = game.mixed_behavior_profile()
     return [
-        BAGGSlot(player, infoset, [label for label, _prob in profile[player][infoset]])
+        BAGGSlot(
+            player,
+            infoset,
+            [label for label, _prob in profile[player][infoset]],
+        )
         for player in game.get_players()
         for infoset in game.get_infosets(player)
     ]
@@ -546,6 +555,7 @@ def resolve_starts(
     """
     if isinstance(game, gbt.BayesianActionGraphGame):
         return resolve_behavior_starts(game, n, seed, start_file, default_count)
+    game = util.reject_bayesian(game, "resolve_starts")
     _validate_random_start_options(n, seed, start_file)
     if start_file is not None:
         return read_strategy_profiles_csv(start_file, game)

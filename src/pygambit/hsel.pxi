@@ -23,7 +23,7 @@
 #
 
 
-def _matches_suffix(node: Node, labels: tuple) -> bool:
+def _matches_suffix(node: Node, labels: tuple[str, ...]) -> bool:
     """Whether `node`'s own history ends with exactly `labels`."""
     current: Node = node
     for label in reversed(labels):
@@ -176,7 +176,7 @@ def _node_last_action_key(node: c_GameNode, player: str) -> object:
     return None
 
 
-def _last_action_key(node: Node, player: str) -> tuple | None:
+def _last_action_key(node: Node, player: str) -> tuple[History, str] | None:
     """The `(infoset, label)` pair identifying `player`'s last action on the
     path to `node`, wherever it fell -- `None` if `player` hasn't acted yet.
     Used by `.by_last_action(player)`'s evaluation, which still works in
@@ -207,7 +207,7 @@ class HistoryView:
     _node = cython.declare(c_GameNode)
     _history = cython.declare(object)
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
         raise ValueError("Cannot create a HistoryView directly.")
 
     @staticmethod
@@ -224,7 +224,16 @@ class HistoryView:
     def __len__(self) -> int:
         return len(self._history)
 
-    def __getitem__(self, index: typing.Any) -> typing.Any:
+    if typing.TYPE_CHECKING:
+        @typing.overload
+        def __getitem__(self, index: typing.SupportsIndex) -> HistoryTransition: ...
+
+        @typing.overload
+        def __getitem__(self, index: slice) -> tuple[HistoryTransition, ...]: ...
+
+    def __getitem__(
+        self, index: typing.SupportsIndex | slice
+    ) -> HistoryTransition | tuple[HistoryTransition, ...]:
         return self._history[index]
 
     @property
