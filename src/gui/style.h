@@ -61,6 +61,9 @@ TreeFont ToTreeFont(const wxFont &p_font);
 /// on a menu item or button.
 wxBitmap MakeColorSwatch(const wxColour &p_color, int p_size = 16);
 
+/// The player's label, or "Chance" or "Player N" when it has none
+wxString PlayerLabel(const GamePlayer &p_player);
+
 } // namespace Gambit::GUI
 
 #endif // STYLE_H

@@ -53,14 +53,14 @@ constexpr int kMaxGridHeightDIP = 200;
 } // namespace
 
 // Floating window for viewing/editing a node's outcome -- its label and one payoff per player --
-// opened by double-clicking the outcome/payoff area of a node (efgnodemenu.cc's
-// OnLeftDoubleClick). Built to the same architecture and conventions as AppendMovePopup below: a
+// opened by clicking the outcome/payoff area of a node (EfgDisplay::OnSingleClick) or from
+// its context menu. Built to the same architecture and conventions as AppendMovePopup below: a
 // wxDialog, shown via Show() rather than ShowModal(), for the keyboard-focus reasons explained on
 // AppendMovePopup's own declaration -- this class is the one that ran into that problem first (as
 // a wxPopupTransientWindow), which is what AppendMovePopup's comment refers to when it says it
 // started out "matching OutcomeEditorPopup". Commits the same way too: Enter, or losing window
 // activation, commits; Escape cancels; and a short one-shot timer defers the initial
-// Show()/SetFocus() past the double-click's own event handling, the same race AppendMovePopup
+// Show()/SetFocus() past the click's own event handling, the same race AppendMovePopup
 // defers past a closing wxMenu for.
 class OutcomeEditorPopup : public wxDialog {
 public:
@@ -88,11 +88,13 @@ private:
   void OnKeyDown(wxKeyEvent &p_event);
   // Fires when this window gains or loses activation -- losing it (the user clicked the tree
   // canvas, another window, or another app) commits, the same way AppendMovePopup does. Gaining
-  // activation is ignored.
+  // activation is ignored. A loss within the double-click interval of opening is the second press
+  // of a double-click on the canvas, not a dismissal: the editor takes activation back instead.
   void OnActivate(wxActivateEvent &p_event);
   void OnDismiss();
-  // BeginEdit() is called directly from OnLeftDoubleClick (efgnodemenu.cc), still running as
-  // part of that mouse event's own dispatch; showing and focusing this window synchronously
+  void FocusInitialField();
+  // BeginEdit() is called from the canvas's click handlers, still running as part of that mouse
+  // event's own dispatch; showing and focusing this window synchronously
   // there can lose a focus race the same way AppendMovePopup's menu-close race can. A short
   // one-shot timer reliably lands after it's done.
   void OnOpenTimer(wxTimerEvent &p_event);
@@ -137,6 +139,8 @@ private:
   // one; the colour ValidatePayoffs() restores a field to once it's valid again.
   wxColour m_defaultPayoffBg;
   wxTimer m_openTimer;
+  // Running since the editor was last shown.
+  wxStopWatch m_shownClock;
 
   int m_initialPlayer{0};
   bool m_cancelled{false};
@@ -366,7 +370,12 @@ void OutcomeEditorPopup::OnOpenTimer(wxTimerEvent &)
     return; // superseded by a Cancel()/Commit() (or another BeginEdit) before this fired
   }
   Show();
+  m_shownClock.Start();
+  FocusInitialField();
+}
 
+void OutcomeEditorPopup::FocusInitialField()
+{
   if (m_initialPlayer > 0 && std::cmp_less_equal(m_initialPlayer, m_payoffRows.size())) {
     wxTextCtrl *ctrl = m_payoffRows[m_initialPlayer - 1].payoffCtrl;
     ctrl->SetFocus();
@@ -378,10 +387,28 @@ void OutcomeEditorPopup::OnOpenTimer(wxTimerEvent &)
   }
 }
 
+namespace {
+long DoubleClickInterval()
+{
+  const int interval = wxSystemSettings::GetMetric(wxSYS_DCLICK_MSEC);
+  return (interval > 0) ? interval : 500;
+}
+} // namespace
+
 void OutcomeEditorPopup::OnActivate(wxActivateEvent &p_event)
 {
   if (!p_event.GetActive()) {
-    OnDismiss();
+    if (m_node && IsShown() && m_shownClock.Time() < DoubleClickInterval()) {
+      CallAfter([this] {
+        if (m_node && IsShown()) {
+          Raise();
+          FocusInitialField();
+        }
+      });
+    }
+    else {
+      OnDismiss();
+    }
   }
   p_event.Skip();
 }

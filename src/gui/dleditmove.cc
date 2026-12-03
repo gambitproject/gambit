@@ -90,6 +90,8 @@ public:
   std::vector<Number> GetActiveProbs() const;
 
   void AddAction();
+  // Focuses and selects the label of the row at p_index, once the dialog is showing
+  void FocusLabel(size_t p_index);
   // Marks an existing row deleted (or restores an already-deleted one); removes a row added
   // in this dialog outright. A no-op if this would leave no active (non-deleted) rows.
   void ToggleDeleted(int p_index);
@@ -309,6 +311,19 @@ void ActionPanel::ScheduleRebuild(bool p_scrollToBottom)
   });
 }
 
+void ActionPanel::FocusLabel(size_t p_index)
+{
+  if (p_index >= m_labelCtrls.size()) {
+    return;
+  }
+  CallAfter([this, p_index] {
+    if (p_index < m_labelCtrls.size()) {
+      m_labelCtrls[p_index]->SetFocus();
+      m_labelCtrls[p_index]->SelectAll();
+    }
+  });
+}
+
 void ActionPanel::AddAction()
 {
   if (m_rebuilding) {
@@ -404,7 +419,7 @@ wxString ActionPanel::CheckProbabilities()
 //======================================================================
 
 EditMoveDialog::EditMoveDialog(wxWindow *p_parent, const std::shared_ptr<GameDocument> &p_doc,
-                               const GameInfoset &p_infoset)
+                               const GameInfoset &p_infoset, const GameAction &p_focusAction)
   : wxDialog(p_parent, wxID_ANY, _("Move properties"), wxDefaultPosition, wxDefaultSize,
              wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER),
     m_doc(p_doc), m_infoset(p_infoset)
@@ -520,6 +535,14 @@ EditMoveDialog::EditMoveDialog(wxWindow *p_parent, const std::shared_ptr<GameDoc
   SetSize(GetBestSize());
   SetMinSize(GetSize());
   CenterOnParent();
+
+  if (p_focusAction) {
+    // The rows are in the order of the information set's actions until the user edits them.
+    const auto &actions = p_infoset->GetActions();
+    if (const auto it = std::ranges::find(actions, p_focusAction); it != actions.end()) {
+      m_actionPanel->FocusLabel(static_cast<size_t>(std::ranges::distance(actions.begin(), it)));
+    }
+  }
 }
 
 void EditMoveDialog::UpdateValidation()

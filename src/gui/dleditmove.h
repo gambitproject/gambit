@@ -45,8 +45,9 @@ class EditMoveDialog final : public wxDialog {
 
 public:
   // Lifecycle
+  // Opens with the label of p_focusAction, if given, focused and selected
   EditMoveDialog(wxWindow *p_parent, const std::shared_ptr<GameDocument> &p_doc,
-                 const GameInfoset &p_infoset);
+                 const GameInfoset &p_infoset, const GameAction &p_focusAction = nullptr);
 
   // Data access (only valid when ShowModal() returns with wxID_OK)
   // The information set label, player, and actions (added, deleted, reordered, relabelled,

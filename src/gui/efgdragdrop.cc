@@ -20,6 +20,8 @@
 // Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 //
 
+#include <utility>
+
 #include <wx/wxprec.h>
 #ifndef WX_PRECOMP
 #include <wx/wx.h>
@@ -379,6 +381,8 @@ wxCursor HoverCursor(const HitResult &p_hit, const TreeStyle &p_style)
   case BranchAbove:
   case BranchBelow:
     return IsActionLabel(p_hit, p_style) ? wxCursor(wxCURSOR_HAND) : wxNullCursor;
+  case AppendPlayer:
+    return {wxCURSOR_HAND};
   case None:
     break;
   }
@@ -392,26 +396,29 @@ wxString HoverHint(const HitResult &p_hit, const TreeStyle &p_style)
   std::vector<wxString> parts;
   switch (p_hit.region) {
   case Node:
-    if (!p_hit.node->IsTerminal()) {
-      parts.push_back(_("Drag to move or copy the subtree"));
-    }
+    parts.push_back(p_hit.node->IsTerminal() ? _("Click a player's dot to append a move")
+                                             : _("Drag to move or copy the subtree"));
     parts.push_back(_("Double-click for node properties"));
     break;
   case Outcome:
   case Payoff:
     if (p_hit.node->GetOutcome()->IsNull()) {
-      parts.push_back(_("Double-click to add an outcome"));
+      parts.push_back(_("Click to add payoffs"));
       break;
     }
-    parts.push_back((p_hit.region == Payoff) ? _("Double-click to edit this payoff")
-                                             : _("Double-click to edit the outcome"));
+    parts.push_back((p_hit.region == Payoff) ? _("Click to edit this payoff")
+                                             : _("Click to edit the outcome"));
     parts.push_back(_("Drag to move or copy the outcome"));
     break;
   case BranchAbove:
   case BranchBelow:
     if (IsActionLabel(p_hit, p_style)) {
-      parts.push_back(_("Double-click for move properties"));
+      parts.push_back(_("Click to edit this action's label"));
     }
+    break;
+  case AppendPlayer:
+    parts.push_back(
+        wxString::Format(_("Click to append a move for %s"), PlayerLabel(p_hit.player)));
     break;
   case None:
     return {};
@@ -436,15 +443,14 @@ void EfgDisplay::OnMouseMotion(wxMouseEvent &p_event)
     return;
   }
   if (p_event.LeftIsDown() && p_event.Dragging()) {
+    // A drag begins once the pointer leaves the press's threshold, from the element pressed;
+    // until then the press may still be a click.
+    if (!m_pressHit || !IsPastDragThreshold(p_event.GetPosition())) {
+      return;
+    }
+    const HitResult hit = std::exchange(m_pressHit, {});
     DismissNodeInfo();
     ClearHover();
-
-    int x, y;
-    CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
-    x = DeviceToLayout(x);
-    y = DeviceToLayout(y);
-
-    const auto hit = m_layout.HitTest(x, y);
 
     if (hit.region == Node && !hit.node->IsTerminal()) {
       wxString label;
@@ -487,12 +493,7 @@ void EfgDisplay::OnMouseMotion(wxMouseEvent &p_event)
     return;
   }
 
-  int x, y;
-  CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
-  x = DeviceToLayout(x);
-  y = DeviceToLayout(y);
-
-  const auto hit = m_layout.HitTest(x, y);
+  const auto hit = HitAt(p_event.GetPosition());
   if (hit == m_hover) {
     return;
   }
@@ -544,7 +545,8 @@ void EfgDisplay::DrawHoverHighlight(wxDC &p_dc) const
     break;
   case Payoff:
     p_dc.DrawRoundedRectangle(
-        wxRect(entry->GetPayoffExtent(m_hover.payoffPlayer)).Inflate(padding, padding), radius);
+        wxRect(entry->GetPayoffExtent(m_hover.player->GetNumber())).Inflate(padding, padding),
+        radius);
     break;
   case BranchAbove:
     p_dc.DrawRoundedRectangle(wxRect(entry->GetBranchAboveExtent()).Inflate(padding, padding),
@@ -554,6 +556,7 @@ void EfgDisplay::DrawHoverHighlight(wxDC &p_dc) const
     p_dc.DrawRoundedRectangle(wxRect(entry->GetBranchBelowExtent()).Inflate(padding, padding),
                               radius);
     break;
+  case AppendPlayer:
   case None:
     break;
   }

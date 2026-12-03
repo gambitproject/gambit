@@ -33,7 +33,7 @@ namespace Gambit::GUI {
 /// (set by the layout pass -- TreeLayout::ComputeNodeDepths/Layout() -- not
 /// by ComputeGeometry() below), its own token (the shape drawn there -- a
 /// circle, box, diamond, dot, or horizontal line, per style), the outcome
-/// label (or "no outcome" hint), one payoff cell per player (1-indexed,
+/// label (or missing-outcome placeholder), one payoff cell per player (1-indexed,
 /// matching player numbers), and the two incoming-branch labels. Everything
 /// but position is computed once, up front, by TreeLayout::ComputeGeometry()
 /// -- not as a side effect of painting -- so that hit-testing is always
@@ -125,20 +125,22 @@ public:
 /// branch was hit (not its parent) -- callers wanting the parent (e.g. to
 /// select the node whose move is being edited) call node->GetParent().
 /// Payoff reports which player's cell (1-indexed) within the outcome region
-/// was hit; Outcome covers the rest of the outcome region (including the
-/// "no outcome" hint).
-enum class HitRegion { None, Node, Outcome, Payoff, BranchAbove, BranchBelow };
+/// was hit, including a slot of the placeholder for a missing outcome; Outcome
+/// covers the rest of the outcome region. AppendPlayer is one of the player dots
+/// the canvas draws beside a hovered terminal node, to append a move for that
+/// player; the layout itself never reports it.
+enum class HitRegion { None, Node, Outcome, Payoff, BranchAbove, BranchBelow, AppendPlayer };
 
 struct HitResult {
   HitRegion region{HitRegion::None};
   GameNode node;
-  int payoffPlayer{0}; // valid only when region == HitRegion::Payoff
+  GamePlayer player{}; // the payoff's player, or the dot's, for Payoff and AppendPlayer
   explicit operator bool() const { return region != HitRegion::None; }
   bool operator==(const HitResult &) const = default;
 };
 
-/// Whether p_hit is a branch label that shows the action's name, and so edits the move on
-/// double-click.
+/// Whether p_hit is a branch label that shows the action's name, and so edits the move on a
+/// click.
 inline bool IsActionLabel(const HitResult &p_hit, const TreeStyle &p_style)
 {
   switch (p_hit.region) {
@@ -161,7 +163,6 @@ class TreeLayout final : public GameView {
   mutable wxFont m_labelFont;
   const wxFont m_outcomeFont{10, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD};
   const wxFont m_payoffFont{9, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD};
-  const wxFont m_noOutcomeFont{9, wxFONTFAMILY_SWISS, wxFONTSTYLE_ITALIC, wxFONTWEIGHT_BOLD};
   const wxFont m_fractionFont{7, wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD};
   int m_infosetSpacing{40};
 
@@ -222,6 +223,8 @@ public:
   HitResult HitTest(int, int) const;
 
   void Render(wxDC &, bool p_noHints) const;
+  /// Draws the dashed box, one slot per player, that stands for a node's missing outcome
+  void DrawOutcomePlaceholder(wxDC &, const GameNode &) const;
 };
 } // namespace Gambit::GUI
 
