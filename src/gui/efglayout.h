@@ -94,9 +94,11 @@ public:
   const double &GetActionProb() const { return m_actionProb; }
   void SetActionProb(const double &p_prob) { m_actionProb = p_prob; }
 
+  /// Whether the point is on the node's token, or within a few layout units of it
   bool NodeHitTest(const int p_x, const int p_y) const
   {
-    return (m_geometry.token.Contains(p_x, p_y));
+    constexpr int c_hitSlop = 4;
+    return wxRect(m_geometry.token).Inflate(c_hitSlop, c_hitSlop).Contains(p_x, p_y);
   }
   bool OutcomeHitTest(const int p_x, const int p_y) const
   {
@@ -114,6 +116,8 @@ public:
   const wxRect &GetOutcomeExtent() const { return m_geometry.outcome; }
   const wxRect &GetPayoffExtent(int pl) const { return m_geometry.payoffs[pl]; }
   const wxRect &GetTokenExtent() const { return m_geometry.token; }
+  const wxRect &GetBranchAboveExtent() const { return m_geometry.branchAbove; }
+  const wxRect &GetBranchBelowExtent() const { return m_geometry.branchBelow; }
 };
 
 /// What was hit by a point query against the rendered tree, and which node it
@@ -130,7 +134,22 @@ struct HitResult {
   GameNode node;
   int payoffPlayer{0}; // valid only when region == HitRegion::Payoff
   explicit operator bool() const { return region != HitRegion::None; }
+  bool operator==(const HitResult &) const = default;
 };
+
+/// Whether p_hit is a branch label that shows the action's name, and so edits the move on
+/// double-click.
+inline bool IsActionLabel(const HitResult &p_hit, const TreeStyle &p_style)
+{
+  switch (p_hit.region) {
+  case HitRegion::BranchAbove:
+    return p_style.GetBranchAboveLabel() == GBT_BRANCH_LABEL_LABEL;
+  case HitRegion::BranchBelow:
+    return p_style.GetBranchBelowLabel() == GBT_BRANCH_LABEL_LABEL;
+  default:
+    return false;
+  }
+}
 
 class TreeLayout final : public GameView {
   std::list<std::shared_ptr<NodeEntry>> m_nodeList;

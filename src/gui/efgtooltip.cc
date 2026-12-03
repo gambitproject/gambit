@@ -1605,7 +1605,6 @@ void EfgDisplay::BeginInsertMove(const GameNode &p_node, const GamePlayer &p_pla
 void EfgDisplay::DismissNodeInfo()
 {
   m_hoverTimer.Stop();
-  m_hoverNode = nullptr;
   if (m_nodeInfoPopup->IsShown()) {
     m_nodeInfoPopup->Dismiss();
   }
@@ -1613,15 +1612,16 @@ void EfgDisplay::DismissNodeInfo()
 
 void EfgDisplay::OnHoverTimer(wxTimerEvent &)
 {
-  if (!m_hoverNode || m_doc->GetWorkspace().GetCurrentProfile() <= 0) {
+  if (m_hover.region != HitRegion::Node || m_doc->GetWorkspace().GetCurrentProfile() <= 0) {
     return;
   }
-  m_nodeInfoPopup->ShowForNode(m_hoverNode);
+  m_nodeInfoPopup->ShowForNode(m_hover.node);
 }
 
 void EfgDisplay::OnLeaveWindow(wxMouseEvent &p_event)
 {
   DismissNodeInfo();
+  ClearHover();
   p_event.Skip();
 }
 } // namespace Gambit::GUI

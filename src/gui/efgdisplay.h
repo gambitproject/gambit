@@ -43,10 +43,12 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   TreeLayout m_layout;
   int m_zoom{100};
   wxMenu *m_nodeMenu{nullptr};
-  // The node the right-click (or double-click) node menu was last shown for -- the target
-  // of whichever of that menu's commands the user picks. Purely local to the tree display;
+  // The node the last context menu (or double-click) targeted -- the target of whichever of
+  // that menu's commands the user picks. Purely local to the tree display;
   // there is no persistent "selected node" elsewhere (see UpdateNodeMenu()).
   GameNode m_contextNode;
+  // The player whose payoff cell the outcome menu was last shown for.
+  GamePlayer m_contextPlayer;
   // "Append move for"/"Insert move for" -- creates a fresh move for the chosen player. Always
   // present regardless of node type; see UpdateNewMoveMenu.
   wxMenu *m_newMoveMenu{nullptr};
@@ -61,7 +63,9 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   AppendMovePopup *m_appendMoveEditor{nullptr};
   NodeInfoPopup *m_nodeInfoPopup{nullptr};
   wxTimer m_hoverTimer;
-  GameNode m_hoverNode;
+  // The element under the pointer, outside of drags; shared by the node-info popup, the cursor,
+  // the hover highlight and the status-bar hint.
+  HitResult m_hover;
   bool m_pendingInitialZoom{true};
 
   // Set for the duration of a node move/copy drag (see OnMouseMotion) to the node being
@@ -92,9 +96,17 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void UpdateNodeMenu(const GameNode &p_node);
   void UpdateNewMoveMenu();
   void UpdateReassignPlayerMenu();
+  // Pop up the context menu for an outcome or payoff cell, or for the move a branch belongs to.
+  void ShowOutcomeMenu(const HitResult &p_hit);
+  void ShowMoveMenu(const GameNode &p_node);
+  // Pop up the game-level context menu for empty canvas.
+  void ShowCanvasMenu();
   void AdjustScrollbarSteps();
-  // Clears the hovered-node tracking and hides the node info popup, if shown.
+  // Stops the node-info timer and hides the node info popup, if shown.
   void DismissNodeInfo();
+  // Records p_hit as the hovered element and updates the cursor to match.
+  void SetHover(const HitResult &p_hit);
+  void ClearHover() { SetHover({}); }
   // Forwards to m_outcomeEditor->BeginEdit(); lets OnLeftDoubleClick (efgnodemenu.cc) start
   // an outcome edit without needing OutcomeEditorPopup's complete type.
   void BeginEditOutcome(const GameNode &p_node, int p_initialPlayer = 0);
@@ -104,6 +116,8 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void BeginAppendMove(const GameNode &p_node, const GamePlayer &p_player);
   void BeginInsertMove(const GameNode &p_node, const GamePlayer &p_player);
   void DrawDragOverHighlight(wxDC &p_dc);
+  // Draws the highlight behind the hovered element; screen only, never in printouts or images.
+  void DrawHoverHighlight(wxDC &p_dc) const;
 
   /// @name Event handlers
   //@{
@@ -124,6 +138,8 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void OnEditRefineInfosets(wxCommandEvent &);
   void OnEditNode(wxCommandEvent &);
   void OnEditMove(wxCommandEvent &);
+  void OnEditOutcome(wxCommandEvent &);
+  void OnEditPayoff(wxCommandEvent &);
   //@}
 
   /// @name Overriding GameView members

@@ -96,7 +96,8 @@ void TreeLayout::DrawNode(wxDC &p_dc, const std::shared_ptr<NodeEntry> &p_entry,
   const bool isLine = (tokenStyle == GBT_NODE_TOKEN_LINE);
   // For every style but "line", this is exactly the shape drawn below --
   // computed once by ComputeTokenGeometry, not recomputed here, so drawing
-  // and hit-testing (NodeEntry::NodeHitTest) can never silently disagree.
+  // and hit-testing (NodeEntry::NodeHitTest, which adds a fixed margin) can
+  // never silently disagree.
   const wxRect &token = p_entry->m_geometry.token;
 
   if (p_entry->m_node->GetParent()) {

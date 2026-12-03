@@ -42,6 +42,8 @@ enum MenuItems {
   GBT_MENU_EDIT_GAME = 1419,
   GBT_MENU_EDIT_NODE = 1420,
   GBT_MENU_EDIT_MOVE = 1421,
+  GBT_MENU_EDIT_OUTCOME = 1422,
+  GBT_MENU_EDIT_PAYOFF = 1423,
 
   // Reserves a block of IDs for the "Append/Insert move for" submenu on the node context
   // menu, one per player (plus chance); see EfgDisplay::UpdateNewMoveMenu.
