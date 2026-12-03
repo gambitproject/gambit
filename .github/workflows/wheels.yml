@@ -62,3 +62,54 @@ jobs:
         with:
           name: sdist
           path: ./dist/*.tar.gz
+
+  publish:
+    needs: [wheels, sdist]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pygambit
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag is a release of the version in GAMBIT_VERSION
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version="${REF_NAME#v}"
+          if ! [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+            echo "::error::${REF_NAME} is not a release tag"
+            exit 1
+          fi
+          recorded="$(tr -d '[:space:]' < build_support/GAMBIT_VERSION)"
+          if [[ "${version}" != "${recorded}" ]]; then
+            echo "::error::Tag ${REF_NAME} does not match GAMBIT_VERSION ${recorded}"
+            exit 1
+          fi
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist/
+          merge-multiple: true
+      - name: Check every Python version has a wheel for every platform
+        run: |
+          shopt -s nullglob
+          missing=0
+          for tag in cp311 cp312 cp313 cp314 cp315; do
+            for platform in win macosx manylinux; do
+              wheels=(dist/*-"${tag}"-*"${platform}"*.whl)
+              if (( ${#wheels[@]} == 0 )); then
+                echo "::error::No ${tag} wheel for ${platform}"
+                missing=1
+              fi
+            done
+          done
+          sdists=(dist/*.tar.gz)
+          if (( ${#sdists[@]} != 1 )); then
+            echo "::error::Expected one sdist, found ${#sdists[@]}"
+            missing=1
+          fi
+          exit "${missing}"
+      - uses: pypa/gh-action-pypi-publish@release/v1
