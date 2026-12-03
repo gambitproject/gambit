@@ -120,8 +120,8 @@ The GitHub Actions workflows are in ``.github/workflows``:
      - Builds a ``pygambit`` wheel and checks that it installs and imports.
        Runs on every pull request.
    * - ``wheels.yml``
-     - Builds the ``pygambit`` wheels and source distribution for publication.
-       Runs on version tags, and monthly.
+     - Builds the ``pygambit`` wheels and source distribution.  Runs on version tags, and
+       monthly; on a version tag, also publishes them to PyPI.
    * - ``osxbinary.yml``
      - Builds the macOS graphical interface binary.  Runs on version tags, and weekly.
    * - ``sanitizers.yml``
