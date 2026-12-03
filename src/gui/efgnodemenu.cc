@@ -36,19 +36,6 @@
 
 namespace Gambit::GUI {
 
-namespace {
-
-wxString PlayerMenuLabel(const GamePlayer &p_player)
-{
-  if (const auto label = wxString::FromUTF8(p_player->GetLabel()); !label.empty()) {
-    return label;
-  }
-  return p_player->IsChance() ? wxString(_("Chance"))
-                              : wxString::Format(_("Player %d"), p_player->GetNumber());
-}
-
-} // namespace
-
 void EfgDisplay::MakeMenus()
 {
   m_nodeMenu = new wxMenu;
@@ -106,7 +93,7 @@ void EfgDisplay::UpdateNewMoveMenu()
     const int id = GBT_MENU_EDIT_NEW_MOVE_BASE + static_cast<int>(m_newMoveList.size());
     m_newMoveList.push_back(player);
 
-    auto *item = new wxMenuItem(m_newMoveMenu, id, PlayerMenuLabel(player));
+    auto *item = new wxMenuItem(m_newMoveMenu, id, PlayerLabel(player));
     item->SetBitmap(MakeColorSwatch(m_doc->GetPlayerColor(player)));
     m_newMoveMenu->Append(item);
   }
@@ -141,7 +128,7 @@ void EfgDisplay::UpdateReassignPlayerMenu()
         GBT_MENU_EDIT_REASSIGN_PLAYER_BASE + static_cast<int>(m_reassignPlayerList.size());
     m_reassignPlayerList.push_back(player);
 
-    auto *item = new wxMenuItem(m_reassignPlayerMenu, id, PlayerMenuLabel(player));
+    auto *item = new wxMenuItem(m_reassignPlayerMenu, id, PlayerLabel(player));
     item->SetBitmap(MakeColorSwatch(m_doc->GetPlayerColor(player)));
     m_reassignPlayerMenu->Append(item);
 
@@ -213,34 +200,19 @@ void EfgDisplay::UpdateNodeMenu(const GameNode &p_node)
 }
 
 //
-// Left mouse button double-click: brings up the properties dialog for whatever was hit.
+// Left mouse button double-click: brings up the node properties dialog. Outcomes, payoffs and
+// action labels open on a single click (OnSingleClick).
 //
 void EfgDisplay::OnLeftDoubleClick(wxMouseEvent &p_event)
 {
-  using enum HitRegion;
   int x, y;
   CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
   x = DeviceToLayout(x);
   y = DeviceToLayout(y);
 
-  const auto hit = m_layout.HitTest(x, y);
-
-  if (hit.region == Node) {
+  if (const auto hit = m_layout.HitTest(x, y); hit.region == HitRegion::Node) {
     m_contextNode = hit.node;
     const wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, GBT_MENU_EDIT_NODE);
-    wxPostEvent(this, event);
-    return;
-  }
-
-  if (hit.region == Outcome || hit.region == Payoff) {
-    const int initialPlayer = (hit.region == Payoff) ? hit.payoffPlayer : 0;
-    BeginEditOutcome(hit.node, initialPlayer);
-    return;
-  }
-
-  if (IsActionLabel(hit, m_doc->GetStyle())) {
-    m_contextNode = hit.node->GetParent();
-    const wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, GBT_MENU_EDIT_MOVE);
     wxPostEvent(this, event);
   }
 }
@@ -251,15 +223,11 @@ void EfgDisplay::OnLeftDoubleClick(wxMouseEvent &p_event)
 void EfgDisplay::OnRightClick(wxMouseEvent &p_event)
 {
   using enum HitRegion;
-  int x, y;
-  CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
-  x = DeviceToLayout(x);
-  y = DeviceToLayout(y);
-
   DismissNodeInfo();
-  const auto hit = m_layout.HitTest(x, y);
+  const auto hit = HitAt(p_event.GetPosition());
   switch (hit.region) {
   case Node:
+  case AppendPlayer:
     UpdateNodeMenu(hit.node);
     PopupMenu(m_nodeMenu);
     break;
@@ -294,9 +262,7 @@ void EfgDisplay::ShowCanvasMenu()
 void EfgDisplay::ShowOutcomeMenu(const HitResult &p_hit)
 {
   m_contextNode = p_hit.node;
-  m_contextPlayer = (p_hit.region == HitRegion::Payoff)
-                        ? m_doc->GetGame()->GetPlayer(p_hit.payoffPlayer)
-                        : nullptr;
+  m_contextPlayer = (p_hit.region == HitRegion::Payoff) ? p_hit.player : nullptr;
 
   wxMenu menu;
   if (m_contextNode->GetOutcome()->IsNull()) {
@@ -308,7 +274,7 @@ void EfgDisplay::ShowOutcomeMenu(const HitResult &p_hit)
                 _("Edit the label and payoffs of this outcome"));
     if (m_contextPlayer) {
       menu.Append(GBT_MENU_EDIT_PAYOFF,
-                  wxString::Format(_("Edit &payoff for %s..."), PlayerMenuLabel(m_contextPlayer)),
+                  wxString::Format(_("Edit &payoff for %s..."), PlayerLabel(m_contextPlayer)),
                   _("Edit this player's payoff in the outcome"));
     }
     menu.AppendSeparator();
@@ -402,14 +368,16 @@ void EfgDisplay::OnEditPayoff(wxCommandEvent &)
   BeginEditOutcome(m_contextNode, m_contextPlayer ? m_contextPlayer->GetNumber() : 0);
 }
 
-void EfgDisplay::OnEditMove(wxCommandEvent &)
+void EfgDisplay::OnEditMove(wxCommandEvent &) { EditMoveAt(m_contextNode, nullptr); }
+
+void EfgDisplay::EditMoveAt(const GameNode &p_node, const GameAction &p_focusAction)
 {
-  const GameInfoset infoset = m_contextNode->GetInfoset();
+  const GameInfoset infoset = p_node->GetInfoset();
   if (!infoset) {
     return;
   }
 
-  EditMoveDialog dialog(this, m_doc, infoset);
+  EditMoveDialog dialog(this, m_doc, infoset, p_focusAction);
   if (dialog.ShowModal() == wxID_OK) {
     try {
       m_doc->Apply(dialog.GetEdit());

@@ -23,6 +23,7 @@
 #ifndef GAMBIT_GUI_EFGDISPLAY_H
 #define GAMBIT_GUI_EFGDISPLAY_H
 
+#include <utility>
 #include <vector>
 
 #include "gamedoc.h"
@@ -72,6 +73,11 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   // client position and the view's scroll position (in pixels) when it began.
   bool m_panning{false};
   wxPoint m_panStartPointer, m_panStartView;
+
+  // The element under a left press, and the press's client position, until the button is
+  // released or a drag begins; a release over the same element is a single click on it.
+  HitResult m_pressHit;
+  wxPoint m_pressPoint;
 
   // Set for the duration of a node move/copy drag (see OnMouseMotion) to the node being
   // dragged; used only for live drag-over feedback, not for the drop itself.
@@ -133,6 +139,18 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void OnLeaveWindow(wxMouseEvent &);
   void OnLeftClick(wxMouseEvent &);
   void OnLeftUp(wxMouseEvent &);
+  // Acts on a press and release over the same element, with no drag between.
+  void OnSingleClick(const HitResult &p_hit);
+  // Whether the pointer at p_point has moved far enough from the press to begin a drag.
+  bool IsPastDragThreshold(const wxPoint &p_point) const;
+  /// The element at a point in client coordinates, including the canvas's own controls
+  HitResult HitAt(const wxPoint &p_clientPoint) const;
+  /// The terminal node showing its append preview (ghost branches and player dots), or null
+  GameNode AppendPreviewNode() const;
+  /// The player dots beside a terminal node, each with its hit area in layout coordinates
+  std::vector<std::pair<GamePlayer, wxRect>> AppendDots(const GameNode &p_node) const;
+  /// Draws the append preview, if one is showing; screen only
+  void DrawAppendPreview(wxDC &p_dc) const;
   void OnCaptureLost(wxMouseCaptureLostEvent &);
   void EndPan();
   void OnRightClick(wxMouseEvent &);
@@ -149,6 +167,9 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void OnEditRefineInfosets(wxCommandEvent &);
   void OnEditNode(wxCommandEvent &);
   void OnEditMove(wxCommandEvent &);
+  // Opens the move properties dialog for the move at p_node, with p_focusAction's label focused
+  // if given.
+  void EditMoveAt(const GameNode &p_node, const GameAction &p_focusAction);
   void OnEditOutcome(wxCommandEvent &);
   void OnEditPayoff(wxCommandEvent &);
   //@}

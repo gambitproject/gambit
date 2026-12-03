@@ -1,8 +1,15 @@
 ## [17.0.0-beta.6] - unreleased
 
+### Added
+- In the GUI, at terminal nodes a row of dots appears to select the player for an append move operation
+
 ### Changed
 - Extensive form canvas now responds to pointer context: highlights on hover, context menus offer operations
   relevant to the object being hovered over.
+- Single clicks on outcomes, payoffs, or action labels brings up the relevant popup dialog with the corresponding
+  field holding text focus.
+- The placeholder for a null outcome is a dashed box instead of "(u)".  For nonterminal nodes this appears only
+  when hovering.
 
 ## [17.0.0-beta.5] - 2026-12-03
 

@@ -22,6 +22,8 @@
 
 #include <algorithm> // for std::min
 #include <cmath>
+#include <cstdlib>
+#include <utility>
 
 #include <wx/wxprec.h>
 #ifndef WX_PRECOMP
@@ -110,9 +112,9 @@ void EfgDisplay::OnLeftClick(wxMouseEvent &p_event)
 {
   SetFocus();
 
-  int x, y;
-  CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
-  if (m_layout.HitTest(DeviceToLayout(x), DeviceToLayout(y))) {
+  m_pressHit = HitAt(p_event.GetPosition());
+  m_pressPoint = p_event.GetPosition();
+  if (m_pressHit) {
     return;
   }
   DismissNodeInfo();
@@ -124,7 +126,137 @@ void EfgDisplay::OnLeftClick(wxMouseEvent &p_event)
   CaptureMouse();
 }
 
-void EfgDisplay::OnLeftUp(wxMouseEvent &) { EndPan(); }
+void EfgDisplay::OnLeftUp(wxMouseEvent &p_event)
+{
+  if (m_panning) {
+    EndPan();
+    return;
+  }
+  const HitResult press = std::exchange(m_pressHit, {});
+  if (press && HitAt(p_event.GetPosition()) == press) {
+    OnSingleClick(press);
+  }
+}
+
+void EfgDisplay::OnSingleClick(const HitResult &p_hit)
+{
+  using enum HitRegion;
+  switch (p_hit.region) {
+  case Outcome:
+  case Payoff:
+    DismissNodeInfo();
+    BeginEditOutcome(p_hit.node, p_hit.player ? p_hit.player->GetNumber() : 0);
+    break;
+  case AppendPlayer:
+    DismissNodeInfo();
+    ClearHover();
+    BeginAppendMove(p_hit.node, p_hit.player);
+    break;
+  case BranchAbove:
+  case BranchBelow:
+    if (IsActionLabel(p_hit, m_doc->GetStyle())) {
+      DismissNodeInfo();
+      ClearHover();
+      EditMoveAt(p_hit.node->GetParent(), p_hit.node->GetPriorAction());
+    }
+    break;
+  case Node:
+  case None:
+    break;
+  }
+}
+
+bool EfgDisplay::IsPastDragThreshold(const wxPoint &p_point) const
+{
+  const int dx = std::max(wxSystemSettings::GetMetric(wxSYS_DRAG_X, this), 1);
+  const int dy = std::max(wxSystemSettings::GetMetric(wxSYS_DRAG_Y, this), 1);
+  return std::abs(p_point.x - m_pressPoint.x) >= dx || std::abs(p_point.y - m_pressPoint.y) >= dy;
+}
+
+HitResult EfgDisplay::HitAt(const wxPoint &p_clientPoint) const
+{
+  int x, y;
+  CalcUnscrolledPosition(p_clientPoint.x, p_clientPoint.y, &x, &y);
+  x = DeviceToLayout(x);
+  y = DeviceToLayout(y);
+  if (const GameNode node = AppendPreviewNode()) {
+    for (const auto &[player, rect] : AppendDots(node)) {
+      if (rect.Contains(x, y)) {
+        return {.region = HitRegion::AppendPlayer, .node = node, .player = player};
+      }
+    }
+  }
+  return m_layout.HitTest(x, y);
+}
+
+GameNode EfgDisplay::AppendPreviewNode() const
+{
+  using enum HitRegion;
+  if ((m_hover.region == Node || m_hover.region == AppendPlayer) && m_hover.node->IsTerminal() &&
+      !m_draggedNode && !m_draggedOutcomeNode) {
+    return m_hover.node;
+  }
+  return nullptr;
+}
+
+namespace {
+// The player dots: a column centred on the node, a little right of its token. Each dot's hit area
+// is a full pitch tall and reaches back to the token's own hit area, so there are no gaps for the
+// hover to fall through.
+constexpr int c_dotPitch = 12;
+constexpr int c_dotDiameter = 10;
+constexpr int c_dotGap = 8;
+// The ghost branches: from the token's right edge to this far right, and up and down.
+constexpr int c_ghostLength = 45;
+constexpr int c_ghostSpread = 28;
+} // namespace
+
+std::vector<std::pair<GamePlayer, wxRect>> EfgDisplay::AppendDots(const GameNode &p_node) const
+{
+  const wxRect &token = m_layout.GetNodeEntry(p_node)->GetTokenExtent();
+  const auto players = m_doc->GetGame()->GetPlayersWithChance();
+  const int count = static_cast<int>(m_doc->GetGame()->NumPlayers()) + 1; // with chance
+  const int left = token.GetRight() + 4;
+  const int width = token.GetRight() + c_dotGap + c_dotPitch - left;
+  int top = token.GetTop() + token.GetHeight() / 2 - count * c_dotPitch / 2;
+
+  std::vector<std::pair<GamePlayer, wxRect>> dots;
+  for (const auto &player : players) {
+    dots.emplace_back(player, wxRect(left, top, width, c_dotPitch));
+    top += c_dotPitch;
+  }
+  return dots;
+}
+
+void EfgDisplay::DrawAppendPreview(wxDC &p_dc) const
+{
+  const GameNode node = AppendPreviewNode();
+  if (!node) {
+    return;
+  }
+  const wxRect &token = m_layout.GetNodeEntry(node)->GetTokenExtent();
+  const wxPoint fork(token.GetRight(), token.GetTop() + token.GetHeight() / 2);
+  const wxColour ghost(150, 150, 150);
+  p_dc.SetPen(wxPen(ghost, 2, wxPENSTYLE_DOT));
+  p_dc.SetBrush(*wxWHITE_BRUSH);
+  for (const int direction : {-1, 1}) {
+    const wxPoint end(fork.x + c_ghostLength, fork.y + direction * c_ghostSpread);
+    p_dc.DrawLine(fork, end);
+  }
+  p_dc.SetPen(wxPen(ghost, 1, wxPENSTYLE_SOLID));
+  for (const int direction : {-1, 1}) {
+    p_dc.DrawCircle(fork.x + c_ghostLength + 3, fork.y + direction * c_ghostSpread, 4);
+  }
+
+  for (const auto &[player, rect] : AppendDots(node)) {
+    const bool hovered = (m_hover.region == HitRegion::AppendPlayer && m_hover.player == player);
+    const wxPoint centre(rect.GetRight() + 1 - c_dotPitch / 2,
+                         rect.GetTop() + rect.GetHeight() / 2);
+    p_dc.SetPen(wxPen(hovered ? wxColour(60, 60, 60) : *wxWHITE, 1, wxPENSTYLE_SOLID));
+    p_dc.SetBrush(wxBrush(m_doc->GetPlayerColor(player)));
+    p_dc.DrawCircle(centre, (hovered ? c_dotDiameter + 2 : c_dotDiameter) / 2);
+  }
+}
 
 void EfgDisplay::OnCaptureLost(wxMouseCaptureLostEvent &) { EndPan(); }
 
@@ -315,6 +447,13 @@ void EfgDisplay::OnDraw(wxDC &p_dc)
   p_dc.Clear();
   DrawHoverHighlight(p_dc);
   m_layout.Render(p_dc, false);
+  DrawAppendPreview(p_dc);
+  // A decision node's missing outcome is shown only while hovered; a terminal node's always is.
+  if ((m_hover.region == HitRegion::Outcome || m_hover.region == HitRegion::Payoff) &&
+      !m_hover.node->IsTerminal() && m_hover.node->GetOutcome()->IsNull() && !m_draggedNode &&
+      !m_draggedOutcomeNode) {
+    m_layout.DrawOutcomePlaceholder(p_dc, m_hover.node);
+  }
   DrawDragOverHighlight(p_dc);
 }
 

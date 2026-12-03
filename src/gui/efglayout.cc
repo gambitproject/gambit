@@ -336,14 +336,9 @@ void TreeLayout::DrawOutcome(wxDC &p_dc, const std::shared_ptr<NodeEntry> &p_ent
 {
   const GameOutcome outcome = p_entry->m_node->GetOutcome();
   if (outcome->IsNull()) {
-    if (p_noHints) {
-      return;
+    if (!p_noHints && p_entry->m_node->IsTerminal()) {
+      DrawOutcomePlaceholder(p_dc, p_entry->m_node);
     }
-    // Position/size were already computed by ComputeOutcomeGeometry.
-    p_dc.SetFont(m_noOutcomeFont);
-    p_dc.SetTextForeground(*wxLIGHT_GREY);
-    p_dc.DrawText(wxT("(u)"), p_entry->m_geometry.outcome.GetX(),
-                  p_entry->m_geometry.outcome.GetY());
     return;
   }
 
@@ -368,6 +363,22 @@ void TreeLayout::DrawOutcome(wxDC &p_dc, const std::shared_ptr<NodeEntry> &p_ent
   }
 }
 
+void TreeLayout::DrawOutcomePlaceholder(wxDC &p_dc, const GameNode &p_node) const
+{
+  const auto entry = GetNodeEntry(p_node);
+  const wxColour colour(190, 190, 190);
+  p_dc.SetPen(wxPen(colour, 1, wxPENSTYLE_SHORT_DASH));
+  p_dc.SetBrush(*wxTRANSPARENT_BRUSH);
+  p_dc.DrawRoundedRectangle(entry->m_geometry.outcome, 3.0);
+
+  p_dc.SetPen(wxPen(colour, 1, wxPENSTYLE_DOT));
+  const auto &slots = entry->m_geometry.payoffs;
+  for (int pl = slots.front_index() + 1; pl <= slots.back_index(); ++pl) {
+    const wxRect &slot = slots[pl];
+    p_dc.DrawLine(slot.GetLeft(), slot.GetTop() + 2, slot.GetLeft(), slot.GetBottom() - 1);
+  }
+}
+
 // Computes (without painting) the outcome/payoff regions for a node
 void TreeLayout::ComputeOutcomeGeometry(wxDC &p_dc,
                                         const std::shared_ptr<NodeEntry> &p_entry) const
@@ -377,11 +388,19 @@ void TreeLayout::ComputeOutcomeGeometry(wxDC &p_dc,
 
   const GameOutcome outcome = p_entry->m_node->GetOutcome();
   if (outcome->IsNull()) {
+    // One slot per player, each wide enough for a two-digit payoff, so that a click on a slot
+    // edits that player's payoff in a new outcome.
     int width, height;
-    p_dc.SetFont(m_noOutcomeFont);
-    p_dc.GetTextExtent(wxT("(u)"), &width, &height);
-    p_entry->m_geometry.outcome = wxRect(point.x, point.y - height / 2, width, height);
+    p_dc.SetFont(m_payoffFont);
+    p_dc.GetTextExtent(wxT("00"), &width, &height);
     p_entry->m_geometry.payoffs = Array<wxRect>();
+    for (size_t pl = 0; pl < p_entry->m_node->GetGame()->GetPlayers().size(); ++pl) {
+      p_entry->m_geometry.payoffs.push_back(
+          wxRect(point.x - 5, point.y - height / 2, width + 10, height));
+      point.x += width + 10;
+    }
+    p_entry->m_geometry.outcome = wxRect(p_entry->GetX() + nodeSize + 15, point.y - height / 2,
+                                         point.x - (p_entry->GetX() + nodeSize + 20), height);
     m_maxX = std::max(m_maxX, p_entry->m_geometry.outcome.GetRight());
     return;
   }
@@ -464,7 +483,9 @@ HitResult TreeLayout::HitTest(int p_x, int p_y) const
       const auto &payoffs = entry->m_geometry.payoffs;
       for (int pl = payoffs.front_index(); pl <= payoffs.back_index(); ++pl) {
         if (payoffs[pl].Contains(p_x, p_y)) {
-          return {.region = Payoff, .node = entry->GetNode(), .payoffPlayer = pl};
+          return {.region = Payoff,
+                  .node = entry->GetNode(),
+                  .player = entry->GetNode()->GetGame()->GetPlayer(pl)};
         }
       }
       return {.region = Outcome, .node = entry->GetNode()};

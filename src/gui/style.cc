@@ -195,4 +195,13 @@ wxBitmap MakeColorSwatch(const wxColour &p_color, int p_size)
   return bitmap;
 }
 
+wxString PlayerLabel(const GamePlayer &p_player)
+{
+  if (const auto label = wxString::FromUTF8(p_player->GetLabel()); !label.empty()) {
+    return label;
+  }
+  return p_player->IsChance() ? wxString(_("Chance"))
+                              : wxString::Format(_("Player %d"), p_player->GetNumber());
+}
+
 } // namespace Gambit::GUI
