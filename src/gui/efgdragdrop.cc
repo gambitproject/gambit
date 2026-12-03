@@ -337,11 +337,80 @@ bool EfgDisplay::ShowOutcomeDropMenu(const GameNode &p_targetNode, const GameNod
   return false;
 }
 
+namespace {
+
+// Outside macOS, wx has no open hand and this is the pointing hand.
+constexpr wxStockCursor c_draggableCursor = wxCURSOR_OPEN_HAND;
+
+// An open hand over what can be dragged; a pointing hand over what a double-click edits but
+// cannot be dragged; the default cursor elsewhere.
+wxCursor HoverCursor(const HitResult &p_hit, const TreeStyle &p_style)
+{
+  using enum HitRegion;
+  switch (p_hit.region) {
+  case Node:
+    return {p_hit.node->IsTerminal() ? wxCURSOR_HAND : c_draggableCursor};
+  case Outcome:
+  case Payoff:
+    return {p_hit.node->GetOutcome()->IsNull() ? wxCURSOR_HAND : c_draggableCursor};
+  case BranchAbove:
+  case BranchBelow:
+    return IsActionLabel(p_hit, p_style) ? wxCursor(wxCURSOR_HAND) : wxNullCursor;
+  case None:
+    break;
+  }
+  return wxNullCursor;
+}
+
+// The interactions open to the hovered element, as one line for the status bar.
+wxString HoverHint(const HitResult &p_hit, const TreeStyle &p_style)
+{
+  using enum HitRegion;
+  std::vector<wxString> parts;
+  switch (p_hit.region) {
+  case Node:
+    if (!p_hit.node->IsTerminal()) {
+      parts.push_back(_("Drag to move or copy the subtree"));
+    }
+    parts.push_back(_("Double-click for node properties"));
+    break;
+  case Outcome:
+  case Payoff:
+    if (p_hit.node->GetOutcome()->IsNull()) {
+      parts.push_back(_("Double-click to add an outcome"));
+      break;
+    }
+    parts.push_back((p_hit.region == Payoff) ? _("Double-click to edit this payoff")
+                                             : _("Double-click to edit the outcome"));
+    parts.push_back(_("Drag to move or copy the outcome"));
+    break;
+  case BranchAbove:
+  case BranchBelow:
+    if (IsActionLabel(p_hit, p_style)) {
+      parts.push_back(_("Double-click for move properties"));
+    }
+    break;
+  case None:
+    return {};
+  }
+  parts.push_back(_("Right-click for more"));
+
+  const wxString separator = wxString(" ") + wxUniChar(0x00B7) + " ";
+  wxString hint;
+  for (const auto &part : parts) {
+    hint += hint.empty() ? part : separator + part;
+  }
+  return hint;
+}
+
+} // namespace
+
 void EfgDisplay::OnMouseMotion(wxMouseEvent &p_event)
 {
   using enum HitRegion;
   if (p_event.LeftIsDown() && p_event.Dragging()) {
     DismissNodeInfo();
+    ClearHover();
 
     int x, y;
     CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
@@ -397,16 +466,64 @@ void EfgDisplay::OnMouseMotion(wxMouseEvent &p_event)
   y = DeviceToLayout(y);
 
   const auto hit = m_layout.HitTest(x, y);
-  const GameNode node = (hit.region == Node) ? hit.node : nullptr;
-
-  if (node == m_hoverNode) {
+  if (hit == m_hover) {
     return;
   }
 
   DismissNodeInfo();
-  m_hoverNode = node;
-  if (m_hoverNode) {
+  SetHover(hit);
+  if (m_hover.region == Node) {
     m_hoverTimer.StartOnce(400);
+  }
+}
+
+void EfgDisplay::SetHover(const HitResult &p_hit)
+{
+  if (p_hit == m_hover) {
+    return;
+  }
+  m_hover = p_hit;
+  SetCursor(HoverCursor(m_hover, m_doc->GetStyle()));
+  if (auto *frame = dynamic_cast<wxFrame *>(wxGetTopLevelParent(this));
+      frame && frame->GetStatusBar()) {
+    frame->SetStatusText(HoverHint(m_hover, m_doc->GetStyle()));
+  }
+  Refresh();
+}
+
+void EfgDisplay::DrawHoverHighlight(wxDC &p_dc) const
+{
+  using enum HitRegion;
+  if (!m_hover || m_draggedNode || m_draggedOutcomeNode) {
+    return;
+  }
+  const auto entry = m_layout.GetNodeEntry(m_hover.node);
+
+  p_dc.SetPen(wxPen(wxColour(150, 180, 230), 1, wxPENSTYLE_SOLID));
+  p_dc.SetBrush(wxBrush(wxColour(214, 228, 250)));
+  constexpr int padding = 3;
+  constexpr double radius = 3.0;
+  switch (m_hover.region) {
+  case Node:
+    p_dc.DrawEllipse(wxRect(entry->GetTokenExtent()).Inflate(2 * padding, 2 * padding));
+    break;
+  case Outcome:
+    p_dc.DrawRoundedRectangle(wxRect(entry->GetOutcomeExtent()).Inflate(padding, padding), radius);
+    break;
+  case Payoff:
+    p_dc.DrawRoundedRectangle(
+        wxRect(entry->GetPayoffExtent(m_hover.payoffPlayer)).Inflate(padding, padding), radius);
+    break;
+  case BranchAbove:
+    p_dc.DrawRoundedRectangle(wxRect(entry->GetBranchAboveExtent()).Inflate(padding, padding),
+                              radius);
+    break;
+  case BranchBelow:
+    p_dc.DrawRoundedRectangle(wxRect(entry->GetBranchBelowExtent()).Inflate(padding, padding),
+                              radius);
+    break;
+  case None:
+    break;
   }
 }
 } // namespace Gambit::GUI

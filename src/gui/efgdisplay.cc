@@ -57,6 +57,8 @@ EVT_MENU(GBT_MENU_EDIT_REMOVE_OUTCOME, EfgDisplay::OnEditRemoveOutcome)
 EVT_MENU(GBT_MENU_EDIT_REFINE_INFOSETS, EfgDisplay::OnEditRefineInfosets)
 EVT_MENU(GBT_MENU_EDIT_NODE, EfgDisplay::OnEditNode)
 EVT_MENU(GBT_MENU_EDIT_MOVE, EfgDisplay::OnEditMove)
+EVT_MENU(GBT_MENU_EDIT_OUTCOME, EfgDisplay::OnEditOutcome)
+EVT_MENU(GBT_MENU_EDIT_PAYOFF, EfgDisplay::OnEditPayoff)
 END_EVENT_TABLE()
 
 //----------------------------------------------------------------------
@@ -118,6 +120,7 @@ void EfgDisplay::OnUpdate()
   // The popup may be showing stale data (or a node that no longer exists) after
   // whatever changed; the next hover will bring it back.
   DismissNodeInfo();
+  ClearHover();
 
   // Force a rebuild on every change for now.
   RefreshTree();
@@ -256,6 +259,7 @@ void EfgDisplay::OnDraw(wxDC &p_dc)
 {
   p_dc.SetUserScale(GetScale(), GetScale());
   p_dc.Clear();
+  DrawHoverHighlight(p_dc);
   m_layout.Render(p_dc, false);
   DrawDragOverHighlight(p_dc);
 }

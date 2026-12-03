@@ -36,6 +36,19 @@
 
 namespace Gambit::GUI {
 
+namespace {
+
+wxString PlayerMenuLabel(const GamePlayer &p_player)
+{
+  if (const auto label = wxString::FromUTF8(p_player->GetLabel()); !label.empty()) {
+    return label;
+  }
+  return p_player->IsChance() ? wxString(_("Chance"))
+                              : wxString::Format(_("Player %d"), p_player->GetNumber());
+}
+
+} // namespace
+
 void EfgDisplay::MakeMenus()
 {
   m_nodeMenu = new wxMenu;
@@ -64,15 +77,9 @@ void EfgDisplay::MakeMenus()
   m_nodeMenu->AppendSeparator();
 
   m_nodeMenu->Append(GBT_MENU_EDIT_DELETE_TREE, _("&Delete subtree"),
-                     _("Delete the subtree starting at the selected node"));
+                     _("Delete the subtree starting at this node"));
   m_nodeMenu->Append(GBT_MENU_EDIT_DELETE_PARENT, _("Delete &parent"),
-                     _("Delete the node directly before the selected node"));
-  m_nodeMenu->Append(GBT_MENU_EDIT_REMOVE_OUTCOME, _("Remove &outcome"),
-                     _("Remove the outcome from the selected node"));
-  m_nodeMenu->AppendSeparator();
-
-  m_nodeMenu->Append(GBT_MENU_EDIT_GAME, _("&Game properties..."),
-                     _("Edit properties of the game"));
+                     _("Delete the node directly before this node"));
 }
 
 void EfgDisplay::UpdateNewMoveMenu()
@@ -99,13 +106,7 @@ void EfgDisplay::UpdateNewMoveMenu()
     const int id = GBT_MENU_EDIT_NEW_MOVE_BASE + static_cast<int>(m_newMoveList.size());
     m_newMoveList.push_back(player);
 
-    wxString label = wxString::FromUTF8(player->GetLabel());
-    if (label.empty()) {
-      label = player->IsChance() ? wxString(_("Chance"))
-                                 : wxString::Format(_("Player %d"), player->GetNumber());
-    }
-
-    auto *item = new wxMenuItem(m_newMoveMenu, id, label);
+    auto *item = new wxMenuItem(m_newMoveMenu, id, PlayerMenuLabel(player));
     item->SetBitmap(MakeColorSwatch(m_doc->GetPlayerColor(player)));
     m_newMoveMenu->Append(item);
   }
@@ -140,12 +141,7 @@ void EfgDisplay::UpdateReassignPlayerMenu()
         GBT_MENU_EDIT_REASSIGN_PLAYER_BASE + static_cast<int>(m_reassignPlayerList.size());
     m_reassignPlayerList.push_back(player);
 
-    wxString label = wxString::FromUTF8(player->GetLabel());
-    if (label.empty()) {
-      label = wxString::Format(_("Player %d"), player->GetNumber());
-    }
-
-    auto *item = new wxMenuItem(m_reassignPlayerMenu, id, label);
+    auto *item = new wxMenuItem(m_reassignPlayerMenu, id, PlayerMenuLabel(player));
     item->SetBitmap(MakeColorSwatch(m_doc->GetPlayerColor(player)));
     m_reassignPlayerMenu->Append(item);
 
@@ -209,8 +205,6 @@ void EfgDisplay::UpdateNodeMenu(const GameNode &p_node)
       p_node && m_doc->CanApply(RefineInfosets{.infoset = p_node->GetInfoset(), .players = {}}));
   m_nodeMenu->Enable(GBT_MENU_EDIT_DELETE_TREE, m_doc->CanApply(DeleteTree{.node = p_node}));
   m_nodeMenu->Enable(GBT_MENU_EDIT_DELETE_PARENT, m_doc->CanApply(DeleteParent{.node = p_node}));
-  m_nodeMenu->Enable(GBT_MENU_EDIT_REMOVE_OUTCOME,
-                     m_doc->CanApply(RemoveNodeOutcome{.node = p_node}));
   m_nodeMenu->Enable(GBT_MENU_EDIT_NODE, static_cast<bool>(p_node));
   m_nodeMenu->Enable(GBT_MENU_EDIT_MOVE, p_node && p_node->GetInfoset());
 
@@ -244,11 +238,7 @@ void EfgDisplay::OnLeftDoubleClick(wxMouseEvent &p_event)
     return;
   }
 
-  const bool aboveClickable = hit.region == BranchAbove &&
-                              m_doc->GetStyle().GetBranchAboveLabel() == GBT_BRANCH_LABEL_LABEL;
-  const bool belowClickable = hit.region == BranchBelow &&
-                              m_doc->GetStyle().GetBranchBelowLabel() == GBT_BRANCH_LABEL_LABEL;
-  if (aboveClickable || belowClickable) {
+  if (IsActionLabel(hit, m_doc->GetStyle())) {
     m_contextNode = hit.node->GetParent();
     const wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, GBT_MENU_EDIT_MOVE);
     wxPostEvent(this, event);
@@ -256,18 +246,86 @@ void EfgDisplay::OnLeftDoubleClick(wxMouseEvent &p_event)
 }
 
 //
-// Right mouse-button click: display the context-sensitive node menu, targeting
-// whichever node (if any) was clicked.
+// Right mouse-button click: display the menu for whatever was hit.
 //
 void EfgDisplay::OnRightClick(wxMouseEvent &p_event)
 {
+  using enum HitRegion;
   int x, y;
   CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
   x = DeviceToLayout(x);
   y = DeviceToLayout(y);
 
-  UpdateNodeMenu(m_layout.NodeHitTest(x, y));
-  PopupMenu(m_nodeMenu);
+  DismissNodeInfo();
+  const auto hit = m_layout.HitTest(x, y);
+  switch (hit.region) {
+  case Node:
+    UpdateNodeMenu(hit.node);
+    PopupMenu(m_nodeMenu);
+    break;
+  case Outcome:
+  case Payoff:
+    ShowOutcomeMenu(hit);
+    break;
+  case BranchAbove:
+  case BranchBelow:
+    ShowMoveMenu(hit.node->GetParent());
+    break;
+  case None:
+    ShowCanvasMenu();
+    break;
+  }
+}
+
+void EfgDisplay::ShowCanvasMenu()
+{
+  wxMenu menu;
+  menu.Append(GBT_MENU_EDIT_GAME, _("&Game properties..."),
+              _("Edit the title, description and players of the game"));
+  menu.AppendSeparator();
+  menu.Append(GBT_MENU_VIEW_ZOOMFIT, _("Zoom to &fit"),
+              _("Rescale to show entire tree in window"));
+  menu.AppendSeparator();
+  menu.Append(GBT_MENU_FORMAT_LAYOUT, _("&Layout..."), _("Set tree layout parameters"));
+  menu.Append(GBT_MENU_FORMAT_LABELS, _("La&bels..."), _("Set labels for parts of trees"));
+  PopupMenu(&menu);
+}
+
+void EfgDisplay::ShowOutcomeMenu(const HitResult &p_hit)
+{
+  m_contextNode = p_hit.node;
+  m_contextPlayer = (p_hit.region == HitRegion::Payoff)
+                        ? m_doc->GetGame()->GetPlayer(p_hit.payoffPlayer)
+                        : nullptr;
+
+  wxMenu menu;
+  if (m_contextNode->GetOutcome()->IsNull()) {
+    menu.Append(GBT_MENU_EDIT_OUTCOME, _("&Add outcome..."),
+                _("Attach a new outcome to this node"));
+  }
+  else {
+    menu.Append(GBT_MENU_EDIT_OUTCOME, _("&Edit outcome..."),
+                _("Edit the label and payoffs of this outcome"));
+    if (m_contextPlayer) {
+      menu.Append(GBT_MENU_EDIT_PAYOFF,
+                  wxString::Format(_("Edit &payoff for %s..."), PlayerMenuLabel(m_contextPlayer)),
+                  _("Edit this player's payoff in the outcome"));
+    }
+    menu.AppendSeparator();
+    menu.Append(GBT_MENU_EDIT_REMOVE_OUTCOME, _("&Remove outcome"),
+                _("Remove the outcome from this node"));
+  }
+  PopupMenu(&menu);
+}
+
+void EfgDisplay::ShowMoveMenu(const GameNode &p_node)
+{
+  m_contextNode = p_node;
+
+  wxMenu menu;
+  menu.Append(GBT_MENU_EDIT_MOVE, _("&Move properties..."),
+              _("Rename actions or change probabilities"));
+  PopupMenu(&menu);
 }
 
 //---------------------------------------------------------------------
@@ -335,6 +393,13 @@ void EfgDisplay::OnEditNode(wxCommandEvent &)
       ShowInternalError(this, ex.what());
     }
   }
+}
+
+void EfgDisplay::OnEditOutcome(wxCommandEvent &) { BeginEditOutcome(m_contextNode); }
+
+void EfgDisplay::OnEditPayoff(wxCommandEvent &)
+{
+  BeginEditOutcome(m_contextNode, m_contextPlayer ? m_contextPlayer->GetNumber() : 0);
 }
 
 void EfgDisplay::OnEditMove(wxCommandEvent &)
