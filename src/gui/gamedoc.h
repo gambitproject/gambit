@@ -124,6 +124,8 @@ public:
   void Apply(const GameEdit &p_edit) { m_gameWorkspace.Apply(p_edit); }
 
   bool CanUndo() const { return m_gameWorkspace.CanUndo(); }
+  std::string GetUndoName() const { return m_gameWorkspace.GetUndoName(); }
+  std::string GetRedoName() const { return m_gameWorkspace.GetRedoName(); }
   void Undo() { m_gameWorkspace.Undo(); }
   bool CanRedo() const { return m_gameWorkspace.CanRedo(); }
   void Redo() { m_gameWorkspace.Redo(); }

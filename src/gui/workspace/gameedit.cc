@@ -688,7 +688,37 @@ GameModificationType Perform(const Game &p_game, const SetContingencyPayoff &p_e
   return GamePayoffs;
 }
 
+// Short names for the edits, as shown in "Undo <name>"
+std::string Name(const EditGameProperties &) { return "Edit game properties"; }
+std::string Name(const SetStrategies &) { return "Edit strategies"; }
+std::string Name(const EditMove &) { return "Edit move"; }
+std::string Name(const EditNode &) { return "Edit node"; }
+std::string Name(const RefineInfosets &) { return "Refine information sets"; }
+std::string Name(const JoinInfoset &) { return "Join information set"; }
+std::string Name(const AppendMoveInInfoset &) { return "Append move in information set"; }
+std::string Name(const AppendMove &) { return "Append move"; }
+std::string Name(const InsertMove &) { return "Insert move"; }
+std::string Name(const CopyTree &) { return "Copy subtree"; }
+std::string Name(const MoveTree &) { return "Move subtree"; }
+std::string Name(const DeleteParent &) { return "Delete parent"; }
+std::string Name(const DeleteTree &) { return "Delete subtree"; }
+std::string Name(const SetMovePlayer &) { return "Assign move to player"; }
+std::string Name(const SetNodeOutcome &) { return "Set outcome"; }
+std::string Name(const RemoveNodeOutcome &) { return "Remove outcome"; }
+std::string Name(const MoveOutcome &) { return "Move outcome"; }
+std::string Name(const SetNodeOutcomeData &) { return "Edit outcome"; }
+std::string Name(const SetOutcomeData &) { return "Edit outcome"; }
+std::string Name(const SetContingencyOutcome &) { return "Set outcome"; }
+std::string Name(const RemoveContingencyOutcome &) { return "Remove outcome"; }
+std::string Name(const SetContingencyPayoff &) { return "Edit payoff"; }
+std::string Name(const SetTreeStyle &) { return "Change tree style"; }
+
 } // namespace
+
+std::string EditName(const GameEdit &p_edit)
+{
+  return std::visit([](const auto &p_variant) { return Name(p_variant); }, p_edit);
+}
 
 std::optional<std::string> CheckEdit(const Game &p_game, const GameEdit &p_edit)
 {

@@ -21,6 +21,7 @@
 //
 
 #include <algorithm> // for std::min
+#include <cmath>
 
 #include <wx/wxprec.h>
 #ifndef WX_PRECOMP
@@ -42,8 +43,11 @@ BEGIN_EVENT_TABLE(EfgDisplay, wxScrolledWindow)
 EVT_MOTION(EfgDisplay::OnMouseMotion)
 EVT_LEAVE_WINDOW(EfgDisplay::OnLeaveWindow)
 EVT_LEFT_DOWN(EfgDisplay::OnLeftClick)
+EVT_LEFT_UP(EfgDisplay::OnLeftUp)
+EVT_MOUSE_CAPTURE_LOST(EfgDisplay::OnCaptureLost)
 EVT_LEFT_DCLICK(EfgDisplay::OnLeftDoubleClick)
 EVT_MAGNIFY(EfgDisplay::OnMagnify)
+EVT_MOUSEWHEEL(EfgDisplay::OnMouseWheel)
 EVT_RIGHT_DOWN(EfgDisplay::OnRightClick)
 EVT_SIZE(EfgDisplay::OnSize)
 EVT_MENU_RANGE(GBT_MENU_EDIT_NEW_MOVE_BASE, GBT_MENU_EDIT_NEW_MOVE_BASE + gbtPlayerMenuCount - 1,
@@ -97,11 +101,43 @@ void EfgDisplay::OnSize(wxSizeEvent &p_event)
   p_event.Skip();
 }
 
-void EfgDisplay::OnLeftClick(wxMouseEvent &)
+namespace {
+// Outside macOS, wx has no closed hand and this is the pointing hand.
+constexpr wxStockCursor c_panningCursor = wxCURSOR_CLOSED_HAND;
+} // namespace
+
+void EfgDisplay::OnLeftClick(wxMouseEvent &p_event)
 {
-  // Just claims keyboard focus for the canvas (e.g. for scroll/zoom); there's no longer
-  // any notion of a node being "selected" by a plain click.
   SetFocus();
+
+  int x, y;
+  CalcUnscrolledPosition(p_event.GetX(), p_event.GetY(), &x, &y);
+  if (m_layout.HitTest(DeviceToLayout(x), DeviceToLayout(y))) {
+    return;
+  }
+  DismissNodeInfo();
+  ClearHover();
+  m_panning = true;
+  m_panStartPointer = p_event.GetPosition();
+  m_panStartView = GetViewPixel();
+  SetCursor(wxCursor(c_panningCursor));
+  CaptureMouse();
+}
+
+void EfgDisplay::OnLeftUp(wxMouseEvent &) { EndPan(); }
+
+void EfgDisplay::OnCaptureLost(wxMouseCaptureLostEvent &) { EndPan(); }
+
+void EfgDisplay::EndPan()
+{
+  if (!m_panning) {
+    return;
+  }
+  m_panning = false;
+  if (HasCapture()) {
+    ReleaseMouse();
+  }
+  SetCursor(wxNullCursor);
 }
 
 void EfgDisplay::OnMagnify(wxMouseEvent &p_event)
@@ -109,6 +145,19 @@ void EfgDisplay::OnMagnify(wxMouseEvent &p_event)
   if (const double factor = 1.0 + static_cast<double>(p_event.GetMagnification()); factor > 0.0) {
     ZoomByFactor(factor, p_event.GetPosition());
   }
+}
+
+void EfgDisplay::OnMouseWheel(wxMouseEvent &p_event)
+{
+  if (!p_event.ControlDown() || p_event.GetWheelAxis() != wxMOUSE_WHEEL_VERTICAL ||
+      p_event.GetWheelDelta() == 0) {
+    p_event.Skip();
+    return;
+  }
+  constexpr double c_zoomPerNotch = 1.1;
+  const double notches = static_cast<double>(p_event.GetWheelRotation()) /
+                         static_cast<double>(p_event.GetWheelDelta());
+  ZoomByFactor(std::pow(c_zoomPerNotch, notches), p_event.GetPosition());
 }
 
 //---------------------------------------------------------------------
@@ -230,29 +279,34 @@ void EfgDisplay::ZoomByFactor(double p_factor, const wxPoint &p_clientPoint)
   const int targetUnscrolledX = static_cast<int>(std::lround(layoutX * newScale));
   const int targetUnscrolledY = static_cast<int>(std::lround(layoutY * newScale));
 
+  ScrollToPixel({targetUnscrolledX - p_clientPoint.x, targetUnscrolledY - p_clientPoint.y});
+}
+
+void EfgDisplay::ScrollToPixel(const wxPoint &p_pixel)
+{
   int pixelsPerUnitX, pixelsPerUnitY;
   GetScrollPixelsPerUnit(&pixelsPerUnitX, &pixelsPerUnitY);
-
   if (pixelsPerUnitX <= 0 || pixelsPerUnitY <= 0) {
     return;
   }
 
-  const int targetScrollX = targetUnscrolledX - p_clientPoint.x;
-  const int targetScrollY = targetUnscrolledY - p_clientPoint.y;
-
   int clientWidth, clientHeight;
   GetClientSize(&clientWidth, &clientHeight);
-
   int virtualWidth, virtualHeight;
   GetVirtualSize(&virtualWidth, &virtualHeight);
 
-  const int maxPixelX = std::max(0, virtualWidth - clientWidth);
-  const int maxPixelY = std::max(0, virtualHeight - clientHeight);
+  const int clampedX = std::clamp(p_pixel.x, 0, std::max(0, virtualWidth - clientWidth));
+  const int clampedY = std::clamp(p_pixel.y, 0, std::max(0, virtualHeight - clientHeight));
+  Scroll(clampedX / pixelsPerUnitX, clampedY / pixelsPerUnitY);
+}
 
-  const int clampedScrollX = std::clamp(targetScrollX, 0, maxPixelX);
-  const int clampedScrollY = std::clamp(targetScrollY, 0, maxPixelY);
-
-  Scroll(clampedScrollX / pixelsPerUnitX, clampedScrollY / pixelsPerUnitY);
+wxPoint EfgDisplay::GetViewPixel() const
+{
+  int scrollX, scrollY;
+  GetViewStart(&scrollX, &scrollY);
+  int pixelsPerUnitX, pixelsPerUnitY;
+  GetScrollPixelsPerUnit(&pixelsPerUnitX, &pixelsPerUnitY);
+  return {scrollX * pixelsPerUnitX, scrollY * pixelsPerUnitY};
 }
 
 void EfgDisplay::OnDraw(wxDC &p_dc)
@@ -295,19 +349,6 @@ void EfgDisplay::FocusNode(const GameNode &p_node, double p_xFrac, double p_yFra
 
   const int targetX = LayoutToDevice(entry->GetX()) - clientWidth * p_xFrac;
   const int targetY = LayoutToDevice(entry->GetY()) - clientHeight * p_yFrac;
-
-  int pixelsPerUnitX, pixelsPerUnitY;
-  GetScrollPixelsPerUnit(&pixelsPerUnitX, &pixelsPerUnitY);
-
-  int virtualWidth, virtualHeight;
-  GetVirtualSize(&virtualWidth, &virtualHeight);
-
-  const int maxPixelX = std::max(0, virtualWidth - clientWidth);
-  const int maxPixelY = std::max(0, virtualHeight - clientHeight);
-
-  const int clampedX = std::clamp(targetX, 0, maxPixelX);
-  const int clampedY = std::clamp(targetY, 0, maxPixelY);
-
-  Scroll(clampedX / pixelsPerUnitX, clampedY / pixelsPerUnitY);
+  ScrollToPixel({targetX, targetY});
 }
 } // namespace Gambit::GUI
