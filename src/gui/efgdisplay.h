@@ -68,6 +68,11 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   HitResult m_hover;
   bool m_pendingInitialZoom{true};
 
+  // Set while a left-drag that began on empty canvas is panning the view, with the pointer's
+  // client position and the view's scroll position (in pixels) when it began.
+  bool m_panning{false};
+  wxPoint m_panStartPointer, m_panStartView;
+
   // Set for the duration of a node move/copy drag (see OnMouseMotion) to the node being
   // dragged; used only for live drag-over feedback, not for the drop itself.
   GameNode m_draggedNode;
@@ -106,6 +111,8 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void DismissNodeInfo();
   // Records p_hit as the hovered element and updates the cursor to match.
   void SetHover(const HitResult &p_hit);
+  // Shows p_text in the frame's status bar; an empty string clears it.
+  void ShowStatusHint(const wxString &p_text);
   void ClearHover() { SetHover({}); }
   // Forwards to m_outcomeEditor->BeginEdit(); lets OnLeftDoubleClick (efgnodemenu.cc) start
   // an outcome edit without needing OutcomeEditorPopup's complete type.
@@ -125,9 +132,13 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void OnMouseMotion(wxMouseEvent &);
   void OnLeaveWindow(wxMouseEvent &);
   void OnLeftClick(wxMouseEvent &);
+  void OnLeftUp(wxMouseEvent &);
+  void OnCaptureLost(wxMouseCaptureLostEvent &);
+  void EndPan();
   void OnRightClick(wxMouseEvent &);
   void OnLeftDoubleClick(wxMouseEvent &);
   void OnMagnify(wxMouseEvent &);
+  void OnMouseWheel(wxMouseEvent &);
   void OnNewMoveMenu(wxCommandEvent &);
   void OnReassignPlayerMenu(wxCommandEvent &);
   void OnHoverTimer(wxTimerEvent &);
@@ -154,6 +165,10 @@ class EfgDisplay final : public wxScrolledWindow, public GameView {
   void FocusNode(const GameNode &p_node, double p_xFrac = 0.5, double p_yFrac = 0.5);
 
   void ZoomByFactor(double p_factor, const wxPoint &p_clientPoint);
+  /// Scroll so the view's top-left is at the given pixel of the virtual canvas, clamped to it
+  void ScrollToPixel(const wxPoint &p_pixel);
+  /// The pixel of the virtual canvas at the view's top-left
+  wxPoint GetViewPixel() const;
 
 public:
   EfgDisplay(wxWindow *p_parent, const std::shared_ptr<GameDocument> &p_doc);

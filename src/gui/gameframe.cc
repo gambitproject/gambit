@@ -349,6 +349,20 @@ void GameFrame::OnUpdate()
 
   wxMenuBar *menuBar = GetMenuBar();
 
+  const auto undoName = wxString::FromUTF8(m_doc->GetUndoName());
+  const auto redoName = wxString::FromUTF8(m_doc->GetRedoName());
+  menuBar->SetLabel(wxID_UNDO,
+                    (undoName.empty() ? _("&Undo") : wxString::Format(_("&Undo %s"), undoName)) +
+                        "\tCtrl-Z");
+  menuBar->SetLabel(wxID_REDO,
+                    (redoName.empty() ? _("&Redo") : wxString::Format(_("&Redo %s"), redoName)) +
+                        "\tShift-Ctrl-Z");
+  GetToolBar()->SetToolShortHelp(wxID_UNDO, undoName.empty()
+                                                ? _("Undo the last change")
+                                                : wxString::Format(_("Undo %s"), undoName));
+  GetToolBar()->SetToolShortHelp(wxID_REDO, redoName.empty()
+                                                ? _("Redo the last undone change")
+                                                : wxString::Format(_("Redo %s"), redoName));
   menuBar->Enable(wxID_UNDO, m_doc->CanUndo());
   menuBar->Enable(wxID_REDO, m_doc->CanRedo());
   GetToolBar()->EnableTool(wxID_UNDO, m_doc->CanUndo());

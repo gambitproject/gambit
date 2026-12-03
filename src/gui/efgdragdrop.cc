@@ -180,20 +180,31 @@ static bool IsDescendantOf(const GameNode &p_node, const GameNode &p_ancestor)
   return false;
 }
 
+static wxString TreeDropRefusal(const GameNode &p_target, const GameNode &p_source)
+{
+  if (p_target == p_source) {
+    return _("Cannot drop a subtree onto itself");
+  }
+  if (!p_target->IsTerminal() &&
+      p_target->GetChildren().size() != p_source->GetChildren().size()) {
+    return wxString::Format(_("Can only join a node with the same number of actions (%d)"),
+                            static_cast<int>(p_source->GetChildren().size()));
+  }
+  return {};
+}
+
+static wxString OutcomeDropRefusal(const GameNode &p_target, const GameNode &p_source)
+{
+  if (p_target == p_source) {
+    return _("Cannot drop an outcome onto its own node");
+  }
+  return {};
+}
+
 bool EfgDisplay::CanDropTreeOn(const GameNode &p_target, const GameNode &p_source) const
 {
-  if (!p_target || !p_source || p_source->IsTerminal() || p_target == p_source) {
-    return false;
-  }
-  // Copying (but not moving -- see ShowTreeDropMenu) onto a node's own descendant is
-  // well-defined: CopyTree acts on the tree as it stood at the start of the operation, so
-  // it doesn't recurse. Whether *that* is available is exactly canCopyOrMoveTree below, so
-  // no separate exclusion is needed here.
-  const bool canCopyOrMoveTree = p_target->IsTerminal();
-  const bool canUseSameInfoset = (!p_target->IsTerminal() && p_target->GetChildren().size() ==
-                                                                 p_source->GetChildren().size()) ||
-                                 p_target->IsTerminal();
-  return canCopyOrMoveTree || canUseSameInfoset;
+  return p_target && p_source && !p_source->IsTerminal() &&
+         TreeDropRefusal(p_target, p_source).empty();
 }
 
 void EfgDisplay::SetDragOverNode(const GameNode &p_node, bool p_valid)
@@ -203,6 +214,17 @@ void EfgDisplay::SetDragOverNode(const GameNode &p_node, bool p_valid)
   }
   m_dragOverNode = p_node;
   m_dragOverValid = p_valid;
+
+  wxString refusal;
+  if (p_node && !p_valid) {
+    if (m_draggedNode) {
+      refusal = TreeDropRefusal(p_node, m_draggedNode);
+    }
+    else if (m_draggedOutcomeNode) {
+      refusal = OutcomeDropRefusal(p_node, m_draggedOutcomeNode);
+    }
+  }
+  ShowStatusHint(refusal);
   Refresh();
 }
 
@@ -301,7 +323,8 @@ bool EfgDisplay::ShowTreeDropMenu(const GameNode &p_targetNode, const GameNode &
 
 bool EfgDisplay::CanDropOutcomeOn(const GameNode &p_target, const GameNode &p_source) const
 {
-  return p_target && p_source && p_target != p_source && !p_source->GetOutcome()->IsNull();
+  return p_target && p_source && !p_source->GetOutcome()->IsNull() &&
+         OutcomeDropRefusal(p_target, p_source).empty();
 }
 
 bool EfgDisplay::ShowOutcomeDropMenu(const GameNode &p_targetNode, const GameNode &p_sourceNode,
@@ -408,6 +431,10 @@ wxString HoverHint(const HitResult &p_hit, const TreeStyle &p_style)
 void EfgDisplay::OnMouseMotion(wxMouseEvent &p_event)
 {
   using enum HitRegion;
+  if (m_panning) {
+    ScrollToPixel(m_panStartView - (p_event.GetPosition() - m_panStartPointer));
+    return;
+  }
   if (p_event.LeftIsDown() && p_event.Dragging()) {
     DismissNodeInfo();
     ClearHover();
@@ -484,11 +511,16 @@ void EfgDisplay::SetHover(const HitResult &p_hit)
   }
   m_hover = p_hit;
   SetCursor(HoverCursor(m_hover, m_doc->GetStyle()));
+  ShowStatusHint(HoverHint(m_hover, m_doc->GetStyle()));
+  Refresh();
+}
+
+void EfgDisplay::ShowStatusHint(const wxString &p_text)
+{
   if (auto *frame = dynamic_cast<wxFrame *>(wxGetTopLevelParent(this));
       frame && frame->GetStatusBar()) {
-    frame->SetStatusText(HoverHint(m_hover, m_doc->GetStyle()));
+    frame->SetStatusText(p_text);
   }
-  Refresh();
 }
 
 void EfgDisplay::DrawHoverHighlight(wxDC &p_dc) const

@@ -253,6 +253,9 @@ using GameEdit =
                  MoveOutcome, SetNodeOutcomeData, SetOutcomeData, SetContingencyOutcome,
                  RemoveContingencyOutcome, SetContingencyPayoff, SetTreeStyle>;
 
+/// Returns a short name for the kind of change `p_edit` makes, such as "Delete subtree"
+std::string EditName(const GameEdit &p_edit);
+
 /// Returns why `p_edit` cannot be made on `p_game`, or nothing if it can
 std::optional<std::string> CheckEdit(const Game &p_game, const GameEdit &p_edit);
 

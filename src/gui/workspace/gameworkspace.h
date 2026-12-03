@@ -99,9 +99,13 @@ public:
   /// @name Undo and redo
   //@{
   bool CanUndo() const { return !m_undoList.empty(); }
+  /// The name of the step `Undo` would reverse, such as "Delete subtree"; empty if there is none
+  std::string GetUndoName() const { return CanUndo() ? m_undoList.back().name : std::string(); }
   /// Restores the state before the most recent undoable step
   void Undo();
   bool CanRedo() const { return !m_redoList.empty(); }
+  /// The name of the step `Redo` would make again; empty if there is none
+  std::string GetRedoName() const { return CanRedo() ? m_redoList.back().name : std::string(); }
   /// Makes again the most recently undone step
   void Redo();
   /// Discards the undo history
@@ -126,7 +130,12 @@ private:
   TreeStyle m_style;
   AnalysisWorkspace m_analyses;
   std::vector<WorkspaceObserver *> m_observers;
-  std::vector<std::string> m_undoList, m_redoList;
+  // A state to return to, and the name of the edit that left it
+  struct UndoStep {
+    std::string snapshot;
+    std::string name;
+  };
+  std::vector<UndoStep> m_undoList, m_redoList;
   bool m_gameModified{false}, m_workspaceModified{false};
 
   std::string Snapshot() const;

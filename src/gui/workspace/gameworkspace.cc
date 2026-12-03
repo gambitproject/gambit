@@ -66,7 +66,7 @@ void GameWorkspace::Apply(const GameEdit &p_edit)
   if (modifications == None) {
     return;
   }
-  m_undoList.push_back(std::move(before));
+  m_undoList.push_back({.snapshot = std::move(before), .name = EditName(p_edit)});
   m_redoList.clear();
   if (HasModification(modifications, GameForm | GamePayoffs)) {
     m_analyses.ResetForGameChange();
@@ -95,8 +95,8 @@ void GameWorkspace::Undo()
   if (!CanUndo()) {
     throw std::logic_error("There is no step to undo");
   }
-  m_redoList.push_back(Snapshot());
-  Restore(m_undoList.back());
+  m_redoList.push_back({.snapshot = Snapshot(), .name = m_undoList.back().name});
+  Restore(m_undoList.back().snapshot);
   m_undoList.pop_back();
   m_gameModified = m_workspaceModified = true;
   Notify(All);
@@ -107,8 +107,8 @@ void GameWorkspace::Redo()
   if (!CanRedo()) {
     throw std::logic_error("There is no step to redo");
   }
-  m_undoList.push_back(Snapshot());
-  Restore(m_redoList.back());
+  m_undoList.push_back({.snapshot = Snapshot(), .name = m_redoList.back().name});
+  Restore(m_redoList.back().snapshot);
   m_redoList.pop_back();
   m_gameModified = m_workspaceModified = true;
   Notify(All);
