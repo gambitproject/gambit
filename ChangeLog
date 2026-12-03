@@ -1,4 +1,4 @@
-## [17.0.0-beta.5] - unreleased
+## [17.0.0-beta.5] - 2026-12-03
 
 ### Fixed
 - `logit_solve_lambda` correctly returns the centroid for `lam` = 0 (#1258)
