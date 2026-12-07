@@ -35,6 +35,13 @@ jobs:
           clang-format --version
           git ls-files 'src/*.c' 'src/*.cc' 'src/*.cpp' 'src/*.h' 'src/*.hh' 'src/*.hpp' 'src/*.imp' \
             | xargs clang-format --dry-run --Werror
+      - name: Numeric literals are brace-initialised, T{n} not static_cast<T>(n)
+        run: |
+          if git grep -nE 'static_cast<[[:alnum:]_:]+>\([[:space:]]*-?[0-9][[:alnum:]_.]*[[:space:]]*\)' \
+               -- 'src/*.c' 'src/*.cc' 'src/*.cpp' 'src/*.h'; then
+            echo "::error::Write a numeric literal n of type T as T{n} (or T value{n}; in a declaration), not static_cast<T>(n)."
+            exit 1
+          fi
 
   clang-tidy:
     runs-on: ubuntu-24.04

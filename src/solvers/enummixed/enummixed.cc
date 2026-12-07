@@ -68,7 +68,7 @@ EnumMixedStrategySolution<T>::BuildCliqueProfiles(size_t p_clique) const
   Array<MixedStrategyProfile<T>> profiles;
   for (size_t i = 1; i <= m_cliques1[p_clique].size(); i++) {
     for (size_t j = 1; j <= m_cliques2[p_clique].size(); j++) {
-      MixedStrategyProfile<T> profile(m_game->NewMixedStrategyProfile(static_cast<T>(0)));
+      MixedStrategyProfile<T> profile(m_game->NewMixedStrategyProfile(T{0}));
 
       for (size_t k = 1; k <= m_key1[m_cliques1[p_clique][i]].size(); k++) {
         profile[k] = m_key1[m_cliques1[p_clique][i]][k];
@@ -113,8 +113,8 @@ EnumMixedStrategySolveDetailed(const Game &p_game, const StrategyCallbackType<T>
   // Construct vectors b1, b2
   Vector<T> b1(1, p_game->GetPlayer(1)->GetStrategies().size());
   Vector<T> b2(1, p_game->GetPlayer(2)->GetStrategies().size());
-  b1 = static_cast<T>(-1);
-  b2 = static_cast<T>(-1);
+  b1 = T{-1};
+  b2 = T{-1};
 
   // enumerate vertices of A1 x + b1 <= 0 and A2 x + b2 <= 0
   const auto poly1 = EnumerateVertices(A1, b1, p_cancel);
@@ -152,8 +152,8 @@ EnumMixedStrategySolveDetailed(const Game &p_game, const StrategyCallbackType<T>
       }
 
       if (nash) {
-        MixedStrategyProfile<T> eqm(p_game->NewMixedStrategyProfile(static_cast<T>(0)));
-        eqm = static_cast<T>(0);
+        MixedStrategyProfile<T> eqm(p_game->NewMixedStrategyProfile(T{0}));
+        eqm = T{0};
         for (size_t k = 1; k <= p_game->GetPlayer(1)->GetStrategies().size(); k++) {
           if (bfs1.count(k)) {
             eqm[p_game->GetPlayer(1)->GetStrategy(k)] = -bfs1[k];

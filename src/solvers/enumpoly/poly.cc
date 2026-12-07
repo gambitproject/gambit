@@ -54,7 +54,7 @@ std::vector<Monomial<T>> Polynomial<T>::Adder(const std::vector<Monomial<T>> &p_
     }
     else {
       T merged = it1->Coef() + it2->Coef();
-      if (merged != static_cast<T>(0)) {
+      if (merged != T{0}) {
         answer.emplace_back(merged, e1); // more efficient than *it1 + *it2
       }
       ++it1;
@@ -194,14 +194,14 @@ template <class T> Polynomial<T> Polynomial<T>::pow(int exponent) const
   }
 
   if (exponent == 0) {
-    return Polynomial<T>(m_space, static_cast<T>(1));
+    return Polynomial<T>(m_space, T{1});
   }
   if (exponent == 1) {
     return *this;
   }
 
   Polynomial base(*this);
-  Polynomial result(m_space, static_cast<T>(1));
+  Polynomial result(m_space, T{1});
   while (exponent > 0) {
     if (exponent & 1) {
       result *= base;
@@ -218,7 +218,7 @@ template <class T>
 Polynomial<T> Polynomial<T>::TranslateOfMono(const Monomial<T> &m,
                                              const Vector<T> &new_origin) const
 {
-  Polynomial result(m_space, static_cast<T>(1));
+  Polynomial result(m_space, T{1});
 
   const auto &expv = m.ExpV();
   const int dim = GetDimension();
@@ -249,7 +249,7 @@ template <class T> Polynomial<T> Polynomial<T>::TranslateOfPoly(const Vector<T> 
 template <class T>
 Polynomial<T> Polynomial<T>::MonoInNewCoordinates(const Monomial<T> &m, const Matrix<T> &M) const
 {
-  Polynomial result(m_space, static_cast<T>(1));
+  Polynomial result(m_space, T{1});
   const auto &expv = m.ExpV();
   const int dim = GetDimension();
 
@@ -265,7 +265,7 @@ Polynomial<T> Polynomial<T>::MonoInNewCoordinates(const Monomial<T> &m, const Ma
     linearform.m_terms.reserve(GetDimension());
     for (int j = 1; j <= dim; ++j) {
       const T &coeff = M(var_index, j);
-      if (coeff != static_cast<T>(0)) {
+      if (coeff != T{0}) {
         linearform.m_terms.emplace_back(coeff, ExponentVector(m_space, j, 1));
       }
     }
@@ -287,11 +287,11 @@ template <class T> Polynomial<T> Polynomial<T>::PolyInNewCoordinates(const Matri
 
 template <class T> T Polynomial<T>::MaximalValueOfNonlinearPart(const T &radius) const
 {
-  T result = static_cast<T>(0);
+  T result{0};
 
   for (const auto &term : m_terms) {
     if (const int deg = term.TotalDegree(); deg > 1) {
-      T rpow = static_cast<T>(1);
+      T rpow{1};
       for (int k = 0; k < deg; ++k) {
         rpow *= radius;
       }

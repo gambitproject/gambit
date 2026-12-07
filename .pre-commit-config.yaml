@@ -21,3 +21,10 @@ repos:
     - id: clang-format
       files: ^src\/.*\.(c|cc|cpp|h|imp)$
       types_or: [c++, c]
+- repo: local
+  hooks:
+    - id: brace-init-literals
+      name: brace-initialise numeric literals, T{n} not static_cast<T>(n)
+      language: pygrep
+      entry: 'static_cast<[\w:]+>\(\s*-?\d[\w.]*\s*\)'
+      files: ^src\/.*\.(c|cc|cpp|h)$

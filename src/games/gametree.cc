@@ -137,7 +137,7 @@ TreeMixedStrategyProfileRep<T>::GetSequenceProbs(const TreeSequenceLayout &p_lay
   const auto game = this->m_support.GetGame();
   std::vector<std::vector<T>> seqProbs(p_layout.tree->numPlayers);
   for (size_t k = 0; k < seqProbs.size(); k++) {
-    seqProbs[k].assign(p_layout.numSequences[k], static_cast<T>(0));
+    seqProbs[k].assign(p_layout.numSequences[k], T{0});
     for (const auto &strategy : this->m_support.GetStrategies(game->GetPlayer(k + 1))) {
       const T &prob = this->m_probs.GetFlattened()[this->m_profileIndex.at(strategy)];
       for (const size_t sequence : p_layout.strategySequences[k][strategy->GetNumber() - 1]) {
@@ -163,12 +163,12 @@ static std::vector<T> AccumulateSequenceValues(const TreeSequenceLayout &p_layou
   const size_t numPlayers = tree.numPlayers;
   const size_t numNodes = tree.parent.size();
 
-  std::vector<T> ownValues(p_layout.numSequences[p_self], static_cast<T>(0));
+  std::vector<T> ownValues(p_layout.numSequences[p_self], T{0});
   if (p_pairValues != nullptr) {
     p_pairValues->resize(numPlayers);
     for (size_t j = 0; j < numPlayers; j++) {
       if (j != p_self) {
-        (*p_pairValues)[j].assign(ownValues.size() * p_layout.numSequences[j], static_cast<T>(0));
+        (*p_pairValues)[j].assign(ownValues.size() * p_layout.numSequences[j], T{0});
       }
     }
   }
@@ -177,7 +177,7 @@ static std::vector<T> AccumulateSequenceValues(const TreeSequenceLayout &p_layou
     chance[node] =
         (node == 0) ? numbers.chanceProb[0] : chance[tree.parent[node]] * numbers.chanceProb[node];
     const T &payoff = numbers.payoffs[node * numPlayers + p_self];
-    if (payoff == static_cast<T>(0) || chance[node] == static_cast<T>(0)) {
+    if (payoff == T{0} || chance[node] == T{0}) {
       continue;
     }
     const size_t *sequences = p_layout.nodeSequences.data() + node * numPlayers;
@@ -224,15 +224,14 @@ T TreeMixedStrategyProfileRep<T>::GetSequencePayoff(
   auto seqProbs = GetSequenceProbs(*layout);
   for (const auto &strategy : p_strategies) {
     const size_t player = strategy->GetPlayer()->GetNumber() - 1;
-    seqProbs[player].assign(layout->numSequences[player], static_cast<T>(0));
+    seqProbs[player].assign(layout->numSequences[player], T{0});
     for (const size_t sequence : layout->strategySequences[player][strategy->GetNumber() - 1]) {
-      seqProbs[player][sequence] = static_cast<T>(1);
+      seqProbs[player][sequence] = T{1};
     }
   }
   const size_t self = pl - 1;
   const auto ownValues = AccumulateSequenceValues<T>(*layout, seqProbs, self, nullptr);
-  return std::inner_product(ownValues.begin(), ownValues.end(), seqProbs[self].begin(),
-                            static_cast<T>(0));
+  return std::inner_product(ownValues.begin(), ownValues.end(), seqProbs[self].begin(), T{0});
 }
 
 // In a game without perfect recall, the payoff is computed from the realization-equivalent
@@ -249,7 +248,7 @@ T TreeMixedStrategyProfileRep<T>::GetBehaviorPayoff(
   T payoff = behavior.GetPayoff(behavior.GetGame()->GetPlayer(pl));
   for (size_t player = 1; player <= tmp.m_probs.GetShape().size(); player++) {
     const auto probs = std::as_const(tmp.m_probs).segment(player);
-    payoff *= std::accumulate(probs.begin(), probs.end(), static_cast<T>(0));
+    payoff *= std::accumulate(probs.begin(), probs.end(), T{0});
   }
   return payoff;
 }
@@ -270,7 +269,7 @@ T TreeMixedStrategyProfileRep<T>::GetPayoffDeriv(int pl, const GameStrategy &str
                                                  const GameStrategy &strategy2) const
 {
   if (strategy1->GetPlayer() == strategy2->GetPlayer()) {
-    return static_cast<T>(0);
+    return T{0};
   }
   return GetSequencePayoff(pl, {strategy1, strategy2});
 }
@@ -290,7 +289,7 @@ bool TreeMixedStrategyProfileRep<T>::GetPayoffDerivs(int pl, Vector<T> &p_values
   size_t row = 1;
   for (const auto &strategy :
        this->m_support.GetStrategies(this->m_support.GetGame()->GetPlayer(pl))) {
-    T value = static_cast<T>(0);
+    T value{0};
     for (const size_t sequence : ownSequences[strategy->GetNumber() - 1]) {
       value += ownValues[sequence];
     }
@@ -323,10 +322,10 @@ void TreeMixedStrategyProfileRep<T>::GetPayoffDerivBlock(int pl, Vector<T> &p_va
   const auto &ownSequences = layout.strategySequences[self];
   p_values = Vector<T>(strategies.size());
   p_derivs = Matrix<T>(strategies.size(), this->m_probs.GetFlattened().size());
-  p_derivs = static_cast<T>(0);
+  p_derivs = T{0};
   size_t row = 1;
   for (const auto &strategy : strategies) {
-    T value = static_cast<T>(0);
+    T value{0};
     for (const size_t sequence : ownSequences[strategy->GetNumber() - 1]) {
       value += ownValues[sequence];
     }
@@ -344,7 +343,7 @@ void TreeMixedStrategyProfileRep<T>::GetPayoffDerivBlock(int pl, Vector<T> &p_va
     for (const auto &other : this->m_support.GetStrategies(game->GetPlayer(j + 1))) {
       const auto &otherSequences = layout.strategySequences[j][other->GetNumber() - 1];
       for (size_t q = 0; q < numOwn; q++) {
-        T sum = static_cast<T>(0);
+        T sum{0};
         for (const size_t sequence : otherSequences) {
           sum += pairValues[j][q * numOther + sequence];
         }
@@ -353,7 +352,7 @@ void TreeMixedStrategyProfileRep<T>::GetPayoffDerivBlock(int pl, Vector<T> &p_va
       const int column = this->m_profileIndex.at(other);
       row = 1;
       for (const auto &strategy : strategies) {
-        T deriv = static_cast<T>(0);
+        T deriv{0};
         for (const size_t sequence : ownSequences[strategy->GetNumber() - 1]) {
           deriv += byOwnSequence[sequence];
         }

@@ -63,7 +63,7 @@ size_t ChildAt(const TreeLayout &p_layout, size_t p_node, size_t p_slot)
 template <class T> std::vector<T> OthersReachProbs(const DeviationProblem<T> &p_problem)
 {
   const auto &layout = p_problem.layout;
-  std::vector<T> reach(layout.parent.size(), static_cast<T>(1));
+  std::vector<T> reach(layout.parent.size(), T{1});
   for (size_t k = 1; k < reach.size(); k++) {
     const size_t parent = layout.parent[k];
     reach[k] =
@@ -87,9 +87,9 @@ size_t BestActionPosition(const DeviationProblem<T> &p_problem,
 {
   const auto &layout = p_problem.layout;
   size_t best = 0;
-  T bestValue = static_cast<T>(0);
+  T bestValue{0};
   for (size_t position = 0; position < layout.infosets[p_infoset].numActions; position++) {
-    T actionValue = static_cast<T>(0);
+    T actionValue{0};
     for (const size_t member : layout.infosets[p_infoset].members) {
       // the children of the information set's nodes have been evaluated
       // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
@@ -208,14 +208,14 @@ template <class T> T PureEnumerationBestResponse(const DeviationProblem<T> &p_pr
   std::vector<std::optional<size_t>> choice(layout.infosets.size());
   std::optional<T> best;
   std::vector<SearchFrame<T>> frames;
-  frames.push_back({{{0, static_cast<T>(1)}}, static_cast<T>(0), std::nullopt, 0, T{}, 0});
+  frames.push_back({{{0, T{1}}}, T{0}, std::nullopt, 0, T{}, 0});
   while (!frames.empty()) {
     auto &frame = frames.back();
     if (!frame.branchInfoset) {
       while (!frame.pending.empty()) {
         const auto [node, weight] = frame.pending.back();
         frame.pending.pop_back();
-        if (weight == static_cast<T>(0)) {
+        if (weight == T{0}) {
           continue;
         }
         frame.value += weight * Payoff(p_problem, node);
@@ -309,7 +309,7 @@ void MixedBehaviorProfile<T>::BehaviorStrat(const GamePlayer &player, const Game
 {
   for (const auto &child : p_node->GetChildren()) {
     if (p_node->GetPlayer() == player) {
-      if (map_nvals[p_node] > static_cast<T>(0) && map_nvals[child] > static_cast<T>(0)) {
+      if (map_nvals[p_node] > T{0} && map_nvals[child] > T{0}) {
         (*this)[child->GetPriorAction()] = map_nvals[child] / map_nvals[p_node];
       }
     }
@@ -331,18 +331,18 @@ void MixedBehaviorProfile<T>::RealizationProbs(const MixedStrategyProfile<T> &mp
       if (node->GetPlayer() == player) {
         if (actions.contains(node->m_infoset) &&
             std::cmp_equal(actions.at(node->GetInfoset().get()), i)) {
-          prob = static_cast<T>(1);
+          prob = T{1};
         }
         else {
-          prob = static_cast<T>(0);
+          prob = T{0};
         }
       }
       else if (GetSupport().Contains(node->GetInfoset()->GetAction(i))) {
         const int num_actions = GetSupport().GetActions(node->GetInfoset()).size();
-        prob = static_cast<T>(1) / static_cast<T>(num_actions);
+        prob = T{1} / static_cast<T>(num_actions);
       }
       else {
-        prob = static_cast<T>(0);
+        prob = T{0};
       }
     }
     else {
@@ -372,7 +372,7 @@ MixedBehaviorProfile<T>::MixedBehaviorProfile(const MixedStrategyProfile<T> &p_p
   for (const auto &infoset : p_profile.GetGame()->GetInfosets()) {
     for (const auto &action : infoset->GetActions()) {
       m_profileIndex[action] = index;
-      m_probs[index++] = static_cast<T>(0);
+      m_probs[index++] = T{0};
     }
   }
   InitializeLayout();
@@ -385,13 +385,13 @@ MixedBehaviorProfile<T>::MixedBehaviorProfile(const MixedStrategyProfile<T> &p_p
   for (const auto &player : game->GetPlayers()) {
     std::map<GameNode, T> map_nvals, map_bvals;
     for (const auto &strategy : support.GetStrategies(player)) {
-      if (p_profile[strategy] > static_cast<T>(0)) {
+      if (p_profile[strategy] > T{0}) {
         const auto &actions = strategy->m_behav;
         map_bvals[root->shared_from_this()] = p_profile[strategy];
         RealizationProbs(p_profile, player, actions, root, map_nvals, map_bvals);
       }
     }
-    map_nvals[root->shared_from_this()] = static_cast<T>(1);
+    map_nvals[root->shared_from_this()] = T{1};
     BehaviorStrat(player, m_support.GetGame()->GetRoot(), map_nvals, map_bvals);
   }
 }
@@ -594,7 +594,7 @@ template <class T> T MixedBehaviorProfile<T>::GetAgentLiapValue() const
     for (const auto &action : m_support.GetActions(infoset)) {
       value += sqr(std::max(m_cache.m_actionValues[entry.firstAction + action->GetNumber() - 1] -
                                 m_cache.m_infosetValues[*index],
-                            static_cast<T>(0)));
+                            T{0}));
     }
   }
   return value;
@@ -735,11 +735,11 @@ template <class T> T MixedBehaviorProfile<T>::GetMaxRegret() const
         "Player regret is not defined for a behavior profile of a game with absent-mindedness");
   }
   const bool perfectRecall = game->IsPerfectRecall();
-  std::vector<T> actionProb(m_layout->parent.size(), static_cast<T>(1));
+  std::vector<T> actionProb(m_layout->parent.size(), T{1});
   for (size_t k = 1; k < actionProb.size(); k++) {
     actionProb[k] = LayoutActionProb(k);
   }
-  T maxRegret = static_cast<T>(0);
+  T maxRegret{0};
   for (const auto &player : game->GetPlayers()) {
     // the players of the game are not chance and belong to the game
     // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
@@ -770,14 +770,14 @@ template <class T> void MixedBehaviorProfile<T>::ComputeRealizationProbs() const
   const auto &layout = *m_layout;
   const size_t numNodes = layout.parent.size();
   auto &realiz = m_cache.m_realizProbs;
-  realiz.assign(numNodes, static_cast<T>(0));
-  realiz[0] = static_cast<T>(1);
+  realiz.assign(numNodes, T{0});
+  realiz[0] = T{1};
   for (size_t k = 1; k < numNodes; k++) {
     realiz[k] = realiz[layout.parent[k]] * LayoutActionProb(k);
   }
 
   auto &infosetProbs = m_cache.m_infosetProbs;
-  infosetProbs.assign(layout.infosets.size(), static_cast<T>(0));
+  infosetProbs.assign(layout.infosets.size(), T{0});
   for (size_t i = 0; i < layout.infosets.size(); i++) {
     for (const size_t member : layout.infosets[i].members) {
       infosetProbs[i] += realiz[member];
@@ -796,10 +796,10 @@ template <class T> void MixedBehaviorProfile<T>::ComputeBeliefs() const
   // may sum to above 1; for a non-absent-minded infoset the frontier is all members and this is
   // the standard Selten (1975) normalization.
   const auto &layout = *m_layout;
-  m_cache.m_beliefs.assign(layout.parent.size(), static_cast<T>(0));
+  m_cache.m_beliefs.assign(layout.parent.size(), T{0});
   for (size_t i = 0; i < layout.numPersonalInfosets; i++) {
     const T infosetProb = m_cache.m_infosetProbs[i];
-    if (infosetProb == static_cast<T>(0)) {
+    if (infosetProb == T{0}) {
       continue;
     }
     for (const size_t member : layout.infosets[i].members) {
@@ -820,7 +820,7 @@ template <class T> void MixedBehaviorProfile<T>::ComputeNodeValues() const
   for (size_t k = layout.parent.size(); k-- > 0;) {
     const size_t node = k * numPlayers;
     for (size_t pl = 0; pl < numPlayers; pl++) {
-      values[node + pl] = static_cast<T>(0);
+      values[node + pl] = T{0};
     }
     for (size_t pl = 0; pl < numPlayers; pl++) {
       values[node + pl] += payoffs[node + pl];
@@ -839,13 +839,13 @@ template <class T> void MixedBehaviorProfile<T>::ComputeActionValues() const
 {
   const auto &layout = *m_layout;
   const size_t numPlayers = layout.numPlayers;
-  m_cache.m_actionValues.assign(layout.numActions + 1, static_cast<T>(0));
+  m_cache.m_actionValues.assign(layout.numActions + 1, T{0});
 
   for (size_t i = 0; i < layout.numPersonalInfosets; i++) {
     const auto &infoset = layout.infosets[i];
     for (const size_t member : infoset.members) {
       const T belief = m_cache.m_beliefs[member];
-      if (belief == static_cast<T>(0)) {
+      if (belief == T{0}) {
         continue;
       }
       for (size_t j = 0; j < layout.numChildren[member]; j++) {
@@ -860,15 +860,15 @@ template <class T> void MixedBehaviorProfile<T>::ComputeActionValues() const
 template <class T> void MixedBehaviorProfile<T>::ComputeActionRegrets() const
 {
   const auto &layout = *m_layout;
-  m_cache.m_infosetValues.assign(layout.infosets.size(), static_cast<T>(0));
-  m_cache.m_regret.assign(layout.numActions + 1, static_cast<T>(0));
+  m_cache.m_infosetValues.assign(layout.infosets.size(), T{0});
+  m_cache.m_regret.assign(layout.numActions + 1, T{0});
   const auto &values = m_cache.m_actionValues;
 
   for (size_t i = 0; i < layout.numPersonalInfosets; i++) {
     const auto &infoset = layout.infosets[i];
     const size_t first = infoset.firstAction;
     const size_t last = first + infoset.numActions;
-    T infosetValue = static_cast<T>(0);
+    T infosetValue{0};
     for (size_t a = first; a < last; a++) {
       infosetValue += LayoutProfileProb(a) * values[a];
     }
@@ -878,7 +878,7 @@ template <class T> void MixedBehaviorProfile<T>::ComputeActionRegrets() const
       brpayoff = std::max(brpayoff, values[a]);
     }
     for (size_t a = first; a < last; a++) {
-      m_cache.m_regret[a] = std::max(brpayoff - values[a], static_cast<T>(0));
+      m_cache.m_regret[a] = std::max(brpayoff - values[a], T{0});
     }
   }
 }
@@ -892,7 +892,7 @@ template <class T> void MixedBehaviorProfile<T>::DiffActionValues(Matrix<T> &p_d
   Gambit::DiffActionValues(
       layout, m_cache.m_beliefs, m_cache.m_nodeValues, m_cache.m_actionValues,
       [this](size_t p_from, size_t p_to) {
-        T prob = static_cast<T>(1);
+        T prob{1};
         for (size_t k = p_to; k != p_from; k = m_layout->parent[k]) {
           prob *= LayoutActionProb(k);
         }
@@ -902,7 +902,7 @@ template <class T> void MixedBehaviorProfile<T>::DiffActionValues(Matrix<T> &p_d
 
   const size_t length = m_probs.size();
   p_derivs = Matrix<T>(length, length);
-  p_derivs = static_cast<T>(0);
+  p_derivs = T{0};
   for (size_t a = 1; a <= layout.numActions; a++) {
     const int row = m_layoutProfileIndex[a];
     if (row < 0) {

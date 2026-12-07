@@ -144,7 +144,7 @@ template <class T> class Monomial {
 
   static T int_power(T base, int exp)
   {
-    T result = static_cast<T>(1);
+    T result{1};
     while (exp > 0) {
       if (exp & 1) {
         result *= base;
@@ -162,7 +162,7 @@ public:
     if (!exps.GetSpace()) {
       throw std::logic_error("Monomial must be defined with respect to a space");
     }
-    if (x == static_cast<T>(0)) {
+    if (x == T{0}) {
       exps.ToZero();
     }
   }
@@ -180,7 +180,7 @@ public:
   auto begin() const noexcept { return exps.begin(); }
   auto end() const noexcept { return exps.end(); }
 
-  bool IsZero() const { return coef == static_cast<T>(0); }
+  bool IsZero() const { return coef == T{0}; }
   bool operator==(const Monomial &y) const { return (coef == y.coef && exps == y.exps); }
   Monomial operator*(const Monomial &y) const
   {
@@ -254,7 +254,7 @@ public:
   // A constant polynomial
   explicit Polynomial(const std::shared_ptr<VariableSpace> &p, const T &constant) : m_space(p)
   {
-    if (constant != static_cast<T>(0)) {
+    if (constant != T{0}) {
       m_terms.push_back(Monomial<T>(p, constant));
     }
   }
@@ -265,7 +265,7 @@ public:
   explicit Polynomial(const std::shared_ptr<VariableSpace> &p, const int var_no, const int exp)
     : m_space(p)
   {
-    m_terms.push_back(Monomial<T>(static_cast<T>(1), ExponentVector(p, var_no, exp)));
+    m_terms.push_back(Monomial<T>(T{1}, ExponentVector(p, var_no, exp)));
   }
   // Constructs a polynomial with single monomial
   explicit Polynomial(const Monomial<T> &mono) : m_space(mono.GetSpace())
@@ -335,10 +335,10 @@ public:
   }
   Polynomial operator/(const T &val) const
   {
-    if (val == static_cast<T>(0)) {
+    if (val == T{0}) {
       throw ZeroDivideException();
     }
-    return (*this) * (static_cast<T>(1) / val);
+    return (*this) * (T{1} / val);
   }
   Polynomial operator/(const Polynomial &den) const { return DivideByPolynomial(den); }
 
@@ -378,10 +378,7 @@ public:
   }
 
   Polynomial LeadingCoefficient(int varnumber) const;
-  T NumLeadCoeff() const
-  {
-    return (m_terms.size() == 1) ? m_terms.front().Coef() : static_cast<T>(0);
-  }
+  T NumLeadCoeff() const { return (m_terms.size() == 1) ? m_terms.front().Coef() : T{0}; }
   bool IsMultiaffine() const
   {
     return std::all_of(m_terms.begin(), m_terms.end(),
@@ -390,7 +387,7 @@ public:
   T Evaluate(const Vector<T> &values) const
   {
     return std::accumulate(
-        m_terms.begin(), m_terms.end(), static_cast<T>(0),
+        m_terms.begin(), m_terms.end(), T{0},
         [&values](const T &v, const Monomial<T> &m) { return v + m.Evaluate(values); });
   }
   Polynomial PartialDerivative(int varnumber) const;

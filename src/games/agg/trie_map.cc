@@ -120,9 +120,9 @@ void trie_map<V>::multiply(const trie_map<V> &t1, const trie_map<V> &t2, size_t 
   v.first.resize(keylen);
   reset();
   for (p1 = t1.begin(); p1 != t1.end(); ++p1) {
-    if ((*p1).second > static_cast<V>(0)) {
+    if ((*p1).second > V{0}) {
       for (p2 = t2.begin(); p2 != t2.end(); ++p2) {
-        if ((*p2).second > static_cast<V>(0)) {
+        if ((*p2).second > V{0}) {
           for (i = 0; i < keylen; ++i) {
             v.first[i] = (*(f[i]))((*p1).first[i], (*p2).first[i]);
           }
@@ -154,9 +154,9 @@ void trie_map<V>::multiply(const trie_map<V> &other, size_t keylen, std::vector<
   TrieNode<V> *ptr;
 
   for (p1 = data2.begin(); p1 != data2.end(); ++p1) {
-    if ((*p1).second > static_cast<V>(0.0)) {
+    if ((*p1).second > V{0.0}) {
       for (auto p2 = other.begin(); p2 != other.end(); ++p2) {
-        if ((*p2).second > static_cast<V>(0.0)) {
+        if ((*p2).second > V{0.0}) {
           ptr = root;
           for (i = 0; i < keylen; ++i) {
             v.first[i] = (*(f[i]))((*p1).first[i], (*p2).first[i]);
@@ -189,15 +189,15 @@ void trie_map<V>::square(trie_map<V> &dest, size_t keylen, std::vector<projtype>
   v.first.resize(keylen);
   dest.reset();
   for (auto p1 = begin(); p1 != end(); ++p1) {
-    if ((*p1).second > static_cast<V>(0)) {
+    if ((*p1).second > V{0}) {
       for (auto p2 = p1; p2 != end(); ++p2) {
-        if ((*p2).second > static_cast<V>(0)) {
+        if ((*p2).second > V{0}) {
           for (size_t i = 0; i < keylen; ++i) {
             v.first[i] = (*(f[i]))((*p1).first[i], (*p2).first[i]);
           }
           v.second = (*p1).second * (*p2).second;
           if (p1 != p2) {
-            v.second *= static_cast<V>(2);
+            v.second *= V{2};
           }
           dest += v;
         }
@@ -215,15 +215,15 @@ template <class V> void trie_map<V>::square(size_t keylen, std::vector<projtype>
   data2 = data;
   reset();
   for (p1 = data2.begin(); p1 != end(); ++p1) {
-    if ((*p1).second > static_cast<V>(0)) {
+    if ((*p1).second > V{0}) {
       for (p2 = p1; p2 != data2.end(); ++p2) {
-        if ((*p2).second > static_cast<V>(0)) {
+        if ((*p2).second > V{0}) {
           for (size_t i = 0; i < keylen; ++i) {
             v.first[i] = (*(f[i]))((*p1).first[i], (*p2).first[i]);
           }
           v.second = (*p1).second * (*p2).second;
           if (p1 != p2) {
-            v.second *= static_cast<V>(2);
+            v.second *= V{2};
           }
           (*this) += v;
         }
@@ -259,7 +259,7 @@ template <class V> V trie_map<V>::inner_prod(trie_map<V> &other, V init /*= (V) 
 {
   V result(std::move(init));
   for (auto p = begin(); p != end(); ++p) {
-    if ((*p).second > static_cast<V>(0)) {
+    if ((*p).second > V{0}) {
       const auto p2 = other.find((*p).first);
       if (p2 == other.end()) {
         if (p->second > static_cast<V>(THRESH)) {
@@ -287,7 +287,7 @@ V trie_map<V>::inner_prod(const std::vector<int> &x, size_t keylen, std::vector<
   static iterator p2;
   // V s(-1);
   for (auto p = begin(); p != end(); ++p) {
-    if ((*p).second > static_cast<V>(0)) {
+    if ((*p).second > V{0}) {
       value_type y = *p;
       for (size_t i = 0; i < keylen; ++i) {
         y.first[i] = (*(f[i]))(y.first[i], x[i]);
@@ -427,8 +427,8 @@ template <class V> void trie_map<V>::div_helper_mul::add(const std::vector<int> 
         << std::endl;
     throw std::runtime_error(str.str());
   }
-  if (ptr->val->second < static_cast<V>(0)) {
-    ptr->val->second = static_cast<V>(0);
+  if (ptr->val->second < V{0}) {
+    ptr->val->second = V{0};
   }
 }
 
@@ -438,10 +438,10 @@ template <class V> void trie_map<V>::div_helper_mul::operator()(iterator p)
     return;
   }
   const size_t keylen = p->first.size();
-  V null_prob(static_cast<V>(1) - denom[pivot]);
+  V null_prob(V{1} - denom[pivot]);
   // V th(THRESH);
   for (size_t i = pivot + 1; i < keylen; ++i) {
-    if (denom[i] > static_cast<V>(0)) {
+    if (denom[i] > V{0}) {
       p->first[i]++;
       add(p->first, -denom[i] * p->second);
       p->first[i]--;
@@ -449,7 +449,7 @@ template <class V> void trie_map<V>::div_helper_mul::operator()(iterator p)
     }
   }
 
-  if (null_prob > static_cast<V>(0)) {
+  if (null_prob > V{0}) {
     add(p->first, -null_prob * p->second);
   }
 }

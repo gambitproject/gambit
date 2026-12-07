@@ -62,7 +62,7 @@ template <class T> Matrix<T> Make_A2(const Matrix<T> &p_payoffs)
 template <class T> Vector<T> Make_b1(const Game &p_game)
 {
   Vector<T> b1(1, p_game->GetPlayer(1)->GetStrategies().size());
-  b1 = -static_cast<T>(1);
+  b1 = -T{1};
   return b1;
 }
 
@@ -71,7 +71,7 @@ template <class T> Vector<T> Make_b2(const Game &p_game)
   Vector<T> b2(p_game->GetPlayer(1)->GetStrategies().size() + 1,
                p_game->GetPlayer(1)->GetStrategies().size() +
                    p_game->GetPlayer(2)->GetStrategies().size());
-  b2 = -static_cast<T>(1);
+  b2 = -T{1};
   return b2;
 }
 
@@ -138,17 +138,17 @@ NashLcpStrategySolver<T>::OnBFS(const Game &p_game, linalg::LHTableau<T> &p_tabl
   }
   p_solution.push_back(cbfs);
 
-  MixedStrategyProfile<T> profile(p_game->NewMixedStrategyProfile(static_cast<T>(0.0)));
+  MixedStrategyProfile<T> profile(p_game->NewMixedStrategyProfile(T{0.0}));
   const int n1 = p_game->GetPlayer(1)->GetStrategies().size();
   const int n2 = p_game->GetPlayer(2)->GetStrategies().size();
-  T sum = static_cast<T>(0);
+  T sum{0};
 
   for (int j = 1; j <= n1; j++) {
     if (cbfs.count(j)) {
       sum += cbfs[j];
     }
   }
-  if (sum == static_cast<T>(0)) {
+  if (sum == T{0}) {
     // This is the trivial CBFS.
     return SearchResult::PruneBranch;
   }
@@ -159,11 +159,11 @@ NashLcpStrategySolver<T>::OnBFS(const Game &p_game, linalg::LHTableau<T> &p_tabl
       profile[strategy] = cbfs[j] / sum;
     }
     else {
-      profile[strategy] = static_cast<T>(0);
+      profile[strategy] = T{0};
     }
   }
 
-  sum = static_cast<T>(0);
+  sum = T{0};
   for (int j = 1; j <= n2; j++) {
     if (cbfs.count(n1 + j)) {
       sum += cbfs[n1 + j];
@@ -176,7 +176,7 @@ NashLcpStrategySolver<T>::OnBFS(const Game &p_game, linalg::LHTableau<T> &p_tabl
       profile[strategy] = cbfs[n1 + j] / sum;
     }
     else {
-      profile[strategy] = static_cast<T>(0);
+      profile[strategy] = T{0};
     }
   }
 
