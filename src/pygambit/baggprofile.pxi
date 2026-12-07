@@ -600,20 +600,6 @@ class BAGGMixedBehaviorProfileDouble(BAGGMixedBehaviorProfile):
     """
     profile = cython.declare(shared_ptr[c_MixedStrategyProfile[double]])
 
-    def _payoff_deriv_block_discrepancy(self, removed: list[tuple[str, str, str]]) -> float:
-        # Private, for testing: the largest discrepancy between the agent-form payoff
-        # derivative blocks and the same quantities computed one at a time, on the support
-        # without the actions `removed`, given as (player, information set, action) labels.
-        cdef stdvector[c_GameStrategy] handles
-        for player, infoset, action in removed:
-            handles.push_back(self._strategy(player, infoset, action))
-        return PayoffDerivBlockDiscrepancy(deref(self.profile), handles)
-
-    def _payoff_deriv_finite_difference_discrepancy(self, step: float) -> float:
-        # Private, for testing: the largest discrepancy between the agent-form partial
-        # derivatives of payoffs and central differences of the payoffs with the given step.
-        return PayoffDerivFiniteDifferenceDiscrepancy(deref(self.profile), step)
-
     @staticmethod
     @cython.cfunc
     def wrap(

@@ -916,6 +916,27 @@ template <class T> void MixedBehaviorProfile<T>::DiffActionValues(Matrix<T> &p_d
   }
 }
 
+template <class T>
+T MixedBehaviorProfile<T>::GetAgentNormalFormLiapValue(Vector<T> &p_gradient) const
+{
+  CheckVersion();
+  const auto &layout = *m_layout;
+  std::vector<T> probs(layout.numActions + 1, T{0});
+  for (size_t a = 1; a <= layout.numActions; a++) {
+    probs[a] = LayoutProfileProb(a);
+  }
+  std::vector<T> gradient;
+  const T value = Gambit::AgentLiapValue(layout, probs, gradient);
+  p_gradient = Vector<T>(m_probs.size());
+  p_gradient = T{0};
+  for (size_t a = 1; a <= layout.numActions; a++) {
+    if (const int index = m_layoutProfileIndex[a]; index >= 0) {
+      p_gradient[index] = gradient[a];
+    }
+  }
+  return value;
+}
+
 template <class T> bool MixedBehaviorProfile<T>::IsDefinedAt(const GameInfoset &p_infoset) const
 {
   CheckVersion();

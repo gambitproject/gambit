@@ -59,77 +59,47 @@ private:
 
   bool Gradient(const Vector<double> &, Vector<double> &) const override;
 
-  double PenalizedLiapValue(const MixedBehaviorProfile<double> &p_profile) const;
+  double PenalizedLiapValue(const Vector<double> &x, Vector<double> &p_gradient) const;
 };
 
-inline double sum_infoset_probs(const MixedBehaviorProfile<double> &p_profile,
-                                const GameInfoset &p_infoset)
+double AgentLyapunovFunction::PenalizedLiapValue(const Vector<double> &x,
+                                                 Vector<double> &p_gradient) const
 {
-  return sum_function(p_infoset->GetActions(),
-                      [&p_profile](const auto &action) { return p_profile[action]; });
-}
-
-namespace {
-
-// The value to the infoset's owner of taking `p_action` at the infoset, weighted by the
-// probability of reaching each member node.
-double UnconditionalActionValue(const MixedBehaviorProfile<double> &p_profile,
-                                const GameAction &p_action)
-{
-  const auto infoset = p_action->GetInfoset();
-  const auto player = infoset->GetPlayer();
-  return sum_function(infoset->GetMembers(), [&](const auto &node) -> double {
-    return p_profile.GetRealizProb(node) * p_profile.GetPayoff(player, node->GetChild(p_action));
-  });
-}
-
-} // namespace
-
-double
-AgentLyapunovFunction::PenalizedLiapValue(const MixedBehaviorProfile<double> &p_profile) const
-{
-  double value = 0.0;
-  // Lyapunov function of the agent normal form.
-  for (const auto &infoset : p_profile.GetGame()->GetInfosets()) {
-    std::vector<double> actionValues;
-    double infosetValue = 0.0;
-    for (const auto &action : infoset->GetActions()) {
-      actionValues.push_back(UnconditionalActionValue(p_profile, action));
-      infosetValue += p_profile[action] * actionValues.back();
-    }
-    value += sum_function(actionValues, [&](double v) -> double {
-      return sqr(std::max(m_scale * (v - infosetValue), 0.0));
-    });
-  }
+  m_profile = x;
+  // Lyapunov function of the agent normal form, with payoffs scaled by m_scale
+  const double scale2 = m_scale * m_scale;
+  double value = scale2 * m_profile.GetAgentNormalFormLiapValue(p_gradient);
+  p_gradient *= scale2;
   // Penalty function for non-negativity constraint for each action
-  for (const auto &element : static_cast<const Vector<double> &>(p_profile)) {
-    value += m_penalty * sqr(std::min(element, 0.0));
+  for (size_t i = 1; i <= x.size(); i++) {
+    value += m_penalty * sqr(std::min(x[i], 0.0));
+    p_gradient[i] += 2.0 * m_penalty * std::min(x[i], 0.0);
   }
-  // Penalty function for sum-to-one constraint for each action
-  value += sum_function(p_profile.GetGame()->GetInfosets(), [&](const auto &infoset) -> double {
-    return m_penalty * sqr(sum_infoset_probs(m_profile, infoset) - 1.0);
-  });
+  // Penalty function for sum-to-one constraint for each information set
+  size_t first = 1;
+  for (const auto numActions : m_shape) {
+    double total = -1.0;
+    for (size_t i = first; i < first + numActions; i++) {
+      total += x[i];
+    }
+    value += m_penalty * sqr(total);
+    for (size_t i = first; i < first + numActions; i++) {
+      p_gradient[i] += 2.0 * m_penalty * total;
+    }
+    first += numActions;
+  }
   return value;
 }
 
 double AgentLyapunovFunction::Value(const Vector<double> &x) const
 {
-  m_profile = x;
-  return PenalizedLiapValue(m_profile);
+  Vector<double> gradient;
+  return PenalizedLiapValue(x, gradient);
 }
 
 bool AgentLyapunovFunction::Gradient(const Vector<double> &x, Vector<double> &grad) const
 {
-  const double DELTA = .00001;
-  m_profile = x;
-  for (size_t i = 1; i <= x.size(); i++) {
-    m_profile[i] += DELTA;
-    double value = PenalizedLiapValue(m_profile);
-    m_profile[i] -= 2.0 * DELTA;
-    value -= PenalizedLiapValue(m_profile);
-    m_profile[i] += DELTA;
-    grad[i] = value / (2.0 * DELTA);
-  }
+  PenalizedLiapValue(x, grad);
   Project(grad, m_shape);
   return true;
 }
