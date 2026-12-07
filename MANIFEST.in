@@ -1,6 +1,6 @@
 recursive-include src/core *.cc *.h
-recursive-include src/games *.cc *.h *.imp
-recursive-include src/solvers *.cc *.h *.imp
+recursive-include src/games *.cc *.h
+recursive-include src/solvers *.cc *.h
 include build_support/catalog.toml
 include build_support/catalog_release.py
 include src/pygambit/_catalog_fetch.py
