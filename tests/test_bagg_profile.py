@@ -419,16 +419,15 @@ def test_liap_values_zero_at_equilibrium(game, rational):
     assert profile.agent_liap_value() == 0
 
 
+@pytest.mark.parametrize("strategies", STRATEGY_SETS, ids=STRATEGY_IDS)
+def test_agent_liap_value_is_liap_value(game, strategies):
+    profile = _set(game.mixed_behavior_profile(rational=True), strategies)
+    assert profile.agent_liap_value() == profile.liap_value()
+
+
 @pytest.mark.parametrize("strategies", STRATEGY_SETS[1:], ids=STRATEGY_IDS[1:])
 def test_liap_values_match_definitions(game, strategies):
     profile = _set(game.mixed_behavior_profile(rational=True), strategies)
-    expected_agent = sum(
-        r**2
-        for player in PLAYERS
-        for type_ in TYPES
-        for _, r in profile.action_values[player][type_]
-        for r in [max(r - profile.infoset_values[player][type_], 0)]
-    )
     expected = sum(
         (profile.infoset_probs[player][type_] * max(v - profile.infoset_values[player][type_], 0))
         ** 2
@@ -436,6 +435,6 @@ def test_liap_values_match_definitions(game, strategies):
         for type_ in TYPES
         for _, v in profile.action_values[player][type_]
     )
-    assert profile.agent_liap_value() == expected_agent
+    assert profile.agent_liap_value() == expected
     assert profile.liap_value() == expected
     assert (profile.liap_value() == 0) == (profile.max_regret() == 0)

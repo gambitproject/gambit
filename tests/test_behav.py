@@ -1797,14 +1797,14 @@ def test_node_value_consistency(game: gbt.Game, rational_flag: bool):
             "29",
         ),
         # uniform (non-Nash):
-        (games.create_stripped_down_poker_efg(), None, True, "15/8"),
-        (games.create_stripped_down_poker_efg(), None, False, 1.875),
+        (games.create_stripped_down_poker_efg(), None, True, "15/32"),
+        (games.create_stripped_down_poker_efg(), None, False, 0.46875),
         # mixed Nash equilibrium (only rational tested):
         (games.create_stripped_down_poker_efg(), ["1", "0", "1/3", "2/3", "2/3", "1/3"], True, 0),
         # non-Nash pure profile:
         # Raise at 1:1, Raise at 1:2, Meet at 2:1
-        (games.create_stripped_down_poker_efg(), ["1", "0", "1", "0", "1", "0"], True, 1),
-        (games.create_stripped_down_poker_efg(), [1.0, 0.0, 1.0, 0.0, 1.0, 0.0], False, 1.0),
+        (games.create_stripped_down_poker_efg(), ["1", "0", "1", "0", "1", "0"], True, "1/4"),
+        (games.create_stripped_down_poker_efg(), [1.0, 0.0, 1.0, 0.0, 1.0, 0.0], False, 0.25),
     ],
 )
 def test_agent_liap_value_reference(
@@ -1819,6 +1819,31 @@ def test_agent_liap_value_reference(
     assert profile.agent_liap_value() == (
         gbt.Rational(expected_value) if rational_flag else expected_value
     )
+
+
+@pytest.mark.parametrize("rational_flag", [True, False])
+def test_agent_liap_value_zero_at_agent_equilibrium_with_unreached_infoset(rational_flag: bool):
+    """(Exit, Bad) in the exit-or-continue game is an agent Nash equilibrium which leaves the
+    second information set unreached, so the value is zero there."""
+    game = games.read_from_file("equilibria/exit_or_continue.efg")
+    profile = game.mixed_behavior_profile(rational=rational_flag)
+    _set_action_probs(profile, [1, 0, 0, 1], rational_flag)
+    assert profile.agent_liap_value() == 0
+    assert profile.agent_max_regret() == 0
+
+
+@pytest.mark.parametrize("rational_flag", [True, False])
+def test_agent_liap_value_weights_regret_by_reach_probability(rational_flag: bool):
+    """Each information set contributes its squared reach-weighted regrets, not its squared
+    conditional regrets."""
+    game = games.read_from_file("equilibria/exit_or_continue.efg")
+    profile = game.mixed_behavior_profile(rational=rational_flag)
+    _set_action_probs(profile, [0.5, 0.5, 0, 1], rational_flag)
+    # I1: U(Exit) = 1, U(Continue) = 0.5 * 0 = 0, U(sigma) = 0.5; positive regret only for Exit,
+    #     (1 - 0.5)^2 = 1/4.
+    # I2, reached with probability 1/2: U(Good) = 1, U(Bad) = 0, U(sigma) = 0; positive regret
+    #     only for Good, 1 (the conditional regret is 2, which would give 4).
+    assert profile.agent_liap_value() == (gbt.Rational("5/4") if rational_flag else 1.25)
 
 
 @pytest.mark.parametrize(

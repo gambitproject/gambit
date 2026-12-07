@@ -443,19 +443,17 @@ class BAGGMixedBehaviorProfile:
         })
 
     def agent_liap_value(self) -> ProfileDType:
-        """Returns the Lyapunov value (see :cite:p:`McK91`) of the profile, computed
-        from the regrets conditional on each type.
+        """Returns the agent Lyapunov value (see :cite:p:`McK91`) of the profile.
 
         The agent Lyapunov value is a non-negative number which is zero exactly at
-        Nash equilibria of the Bayesian game (for types with positive prior).
+        agent Nash equilibria.
 
         See Also
         --------
         agent_max_regret
         liap_value
         """
-        self._check_validity()
-        return self._agent_liap_value()
+        return self.liap_value()
 
     def liap_value(self) -> ProfileDType:
         """Returns the Lyapunov value (see :cite:p:`McK91`) of the profile, computed
@@ -579,9 +577,6 @@ class BAGGMixedBehaviorProfile:
         """The regret of `action` for `player`, conditional on being of type `infoset`."""
         raise NotImplementedError
 
-    def _agent_liap_value(self) -> ProfileDType:
-        raise NotImplementedError
-
     def _copy(self) -> BAGGMixedBehaviorProfile:
         raise NotImplementedError
 
@@ -648,9 +643,6 @@ class BAGGMixedBehaviorProfileDouble(BAGGMixedBehaviorProfile):
 
     def _agent_action_regret(self, player: str, infoset: str, action: str) -> float:
         return deref(self.profile).GetRegret(self._strategy(player, infoset, action))
-
-    def _agent_liap_value(self) -> float:
-        return deref(self.profile).GetLiapValue()
 
     def __eq__(self, other: typing.Any) -> bool:
         return (
@@ -738,9 +730,6 @@ class BAGGMixedBehaviorProfileRational(BAGGMixedBehaviorProfile):
         return rat_to_py(
             deref(self.profile).GetRegret(self._strategy(player, infoset, action))
         )
-
-    def _agent_liap_value(self) -> Rational:
-        return rat_to_py(deref(self.profile).GetLiapValue())
 
     def __eq__(self, other: typing.Any) -> bool:
         return (

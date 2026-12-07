@@ -1,5 +1,8 @@
 ## [17.0.0-beta.6] - unreleased
 
+### Fixed
+- `MixedBehaviorProfile.agent_liap_value` is now the correct Lyapunov function of the agent normal form.
+
 ### Changed
 - Extensive form canvas now responds to pointer context: highlights on hover, context menus offer operations
   relevant to the object being hovered over.
