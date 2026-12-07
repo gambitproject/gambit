@@ -582,22 +582,8 @@ template <class T> T MixedBehaviorProfile<T>::GetLiapValue() const
 
 template <class T> T MixedBehaviorProfile<T>::GetAgentLiapValue() const
 {
-  CheckVersion();
-  EnsureRegrets();
-  T value{0};
-  for (const auto &infoset : m_support.GetGame()->GetInfosets()) {
-    const auto index = InfosetIndex(infoset);
-    if (!index || GetInfosetProb(infoset) == T{0}) {
-      continue;
-    }
-    const auto &entry = m_layout->infosets[*index];
-    for (const auto &action : m_support.GetActions(infoset)) {
-      value += sqr(std::max(m_cache.m_actionValues[entry.firstAction + action->GetNumber() - 1] -
-                                m_cache.m_infosetValues[*index],
-                            T{0}));
-    }
-  }
-  return value;
+  Vector<T> gradient;
+  return GetAgentNormalFormLiapValue(gradient);
 }
 
 template <class T> const T &MixedBehaviorProfile<T>::GetRealizProb(const GameNode &node) const

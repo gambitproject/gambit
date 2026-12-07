@@ -961,10 +961,15 @@ class MixedBehaviorProfile:
         return self._agent_max_regret()
 
     def agent_liap_value(self) -> ProfileDType:
-        """Returns the Lyapunov value (see :cite:p:`McK91`) of the strategy profile.
+        """Returns the agent Lyapunov value (see :cite:p:`McK91`) of the profile.
 
         The agent Lyapunov value is a non-negative number which is zero exactly at
         agent Nash equilibria.
+
+        .. versionchanged:: 17.0.0
+
+           Corrected the definition of the agent Lyapunov value for information sets which
+           are not reached by the profile.
 
         .. versionchanged:: 16.5.0
 
