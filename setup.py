@@ -43,7 +43,7 @@ cppgambit_core = (
     "cppgambit_core",
     {
         "sources": glob.glob("src/core/*.cc"),
-        "obj_deps": {"": glob.glob("src/core/*.h") + glob.glob("src/core/*.imp")},
+        "obj_deps": {"": glob.glob("src/core/*.h")},
         "include_dirs": cppgambit_include_dirs,
         "cflags": cppgambit_cflags,
     }
@@ -55,8 +55,8 @@ cppgambit_games = (
         "sources": glob.glob("src/games/*.cc") + glob.glob("src/games/agg/*.cc"),
         "obj_deps": {
             "": (
-                glob.glob("src/core/*.h") + glob.glob("src/core/*.imp") +
-                glob.glob("src/games/*.h") + glob.glob("src/games/*.imp") +
+                glob.glob("src/core/*.h") +
+                glob.glob("src/games/*.h") +
                 glob.glob("src/games/agg/*.h")
             )
         },
@@ -125,7 +125,7 @@ cppgambit_enumpoly = solver_library_config("cppgambit_enumpoly", ["nashsupport",
 cppgambit_depends = [
     fn
     for pattern in ("src/core/*", "src/games/*", "src/games/agg/*", "src/solvers/*/*")
-    for ext in (".cc", ".h", ".imp")
+    for ext in (".cc", ".h")
     for fn in glob.glob(pattern + ext)
 ]
 
