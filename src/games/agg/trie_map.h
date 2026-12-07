@@ -181,11 +181,11 @@ public:
              std::vector<projtype> &f);
 
   // inner product
-  V inner_prod(trie_map<V> &other, V init = static_cast<V>(0)) const;
+  V inner_prod(trie_map<V> &other, V init = V{0}) const;
 
   // first apply the action x, then inner prod
   V inner_prod(const std::vector<int> &x, size_t keylen, std::vector<projtype> &f,
-               trie_map<V> &other, V init = static_cast<V>(0)) const;
+               trie_map<V> &other, V init = V{0}) const;
 
   // polynomial division
   trie_map<V> &operator/=(const std::vector<V> &denom);

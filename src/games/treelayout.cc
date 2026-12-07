@@ -108,7 +108,7 @@ template <class T> TreeLayout::Numbers<T> TreeLayout::BuildNumbers() const
 {
   Numbers<T> numbers;
   const size_t numNodes = parent.size();
-  numbers.chanceProb.resize(numNodes, static_cast<T>(1));
+  numbers.chanceProb.resize(numNodes, T{1});
   numbers.payoffs.resize(numNodes * numPlayers);
   for (size_t k = 0; k < numNodes; k++) {
     if (const auto &chanceAction = m_chanceActions[k]) {

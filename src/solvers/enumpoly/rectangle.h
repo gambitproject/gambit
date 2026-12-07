@@ -57,14 +57,13 @@ public:
     return lower_bd <= p_interval.lower_bd && p_interval.upper_bd <= upper_bd;
   }
   T Length() const { return upper_bd - lower_bd; }
-  T Midpoint() const { return (upper_bd + lower_bd) / static_cast<T>(2); }
+  T Midpoint() const { return (upper_bd + lower_bd) / T{2}; }
   Interval<T> LeftHalf() const { return {LowerBound(), Midpoint()}; }
   Interval<T> RightHalf() const { return {Midpoint(), UpperBound()}; }
 
   Interval<T> SameCenterDoubleLength() const
   {
-    return {static_cast<T>(2) * LowerBound() - Midpoint(),
-            static_cast<T>(2) * UpperBound() - Midpoint()};
+    return {T{2} * LowerBound() - Midpoint(), T{2} * UpperBound() - Midpoint()};
   }
 };
 
@@ -161,10 +160,10 @@ public:
   T MaxSideLength() const
   {
     return std::accumulate(
-        sides.begin(), sides.end(), static_cast<T>(0),
+        sides.begin(), sides.end(), T{0},
         [](const T &v, const Interval<T> &side) { return std::max(v, side.Length()); });
   }
-  bool Contains(const Vector<T> &point, const T &eps = static_cast<T>(0)) const
+  bool Contains(const Vector<T> &point, const T &eps = T{0}) const
   {
     return std::equal(sides.begin(), sides.end(), point.begin(),
                       [&](const Interval<T> &side, const T &v) {

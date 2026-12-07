@@ -147,8 +147,7 @@ public:
     if (!is_conformable(v)) {
       throw DimensionException();
     }
-    return std::inner_product(m_data.cbegin(), m_data.cend(), v.m_data.cbegin(),
-                              static_cast<T>(0));
+    return std::inner_product(m_data.cbegin(), m_data.cend(), v.m_data.cbegin(), T{0});
   }
 
   Vector operator/(const T &c) const

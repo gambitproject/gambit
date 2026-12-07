@@ -204,10 +204,10 @@ void SolveLP(const Matrix<T> &A, const Vector<T> &b, const Vector<T> &c, int neq
   const auto &cbfs = result.bfs;
 
   for (size_t i = 1; i <= A.NumColumns(); i++) {
-    p_primal[i] = (cbfs.count(i)) ? cbfs[i] : static_cast<T>(0);
+    p_primal[i] = (cbfs.count(i)) ? cbfs[i] : T{0};
   }
   for (size_t i = 1; i <= A.NumRows(); i++) {
-    p_dual[i] = (cbfs.count(-i)) ? cbfs[-i] : static_cast<T>(0);
+    p_dual[i] = (cbfs.count(-i)) ? cbfs[-i] : T{0};
   }
 }
 
@@ -273,22 +273,22 @@ LpStrategyResult<T> LpStrategySolve(const Game &p_game,
       profile->SetStrategy(p_game->GetPlayer(1)->GetStrategy(j));
       A(i, j) = static_cast<T>(minpay - profile->GetPayoff(p_game->GetPlayer(1)));
     }
-    A(i, m + 1) = static_cast<T>(1);
+    A(i, m + 1) = T{1};
   }
   for (int j = 1; j <= m; j++) {
-    A(k + 1, j) = static_cast<T>(1);
+    A(k + 1, j) = T{1};
   }
-  A(k + 1, m + 1) = static_cast<T>(0);
+  A(k + 1, m + 1) = T{0};
 
-  b = static_cast<T>(0);
-  b[k + 1] = static_cast<T>(1);
-  c = static_cast<T>(0);
-  c[m + 1] = static_cast<T>(1);
+  b = T{0};
+  b[k + 1] = T{1};
+  c = T{0};
+  c[m + 1] = T{1};
 
   Array<T> primal(A.NumColumns()), dual(A.NumRows());
   SolveLP(A, b, c, 1, primal, dual, p_cancel);
 
-  MixedStrategyProfile<T> eqm(p_game->NewMixedStrategyProfile(static_cast<T>(0)));
+  MixedStrategyProfile<T> eqm(p_game->NewMixedStrategyProfile(T{0}));
   for (int j = 1; j <= m; j++) {
     eqm[p_game->GetPlayer(1)->GetStrategy(j)] = primal[j];
   }

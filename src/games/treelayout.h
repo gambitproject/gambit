@@ -124,7 +124,7 @@ void DiffActionValues(const TreeLayout &p_layout, const std::vector<T> &p_belief
   //    mu(h) Pr(n b | h a) v_i(n b).
   // Both are accumulated by visiting each node together with the actions taken above it.
   const size_t numPlayers = p_layout.numPlayers;
-  p_derivs = static_cast<T>(0);
+  p_derivs = T{0};
   std::vector<size_t> above; // nodes reached by the personal actions taken above a node
   for (size_t n = 0; n < p_layout.parent.size(); n++) {
     const int info = p_layout.infoset[n];

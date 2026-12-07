@@ -42,7 +42,7 @@ template <class T>
 T PolynomialDerivatives<T>::ValueOfPartialOfRootPoly(const int coord, const Vector<T> &p) const
 {
   if (m_treeroot.data.Degree() <= 0) {
-    return static_cast<T>(0);
+    return T{0};
   }
   return std::next(m_treeroot.children.begin(), coord - 1)->data.Evaluate(p);
 }
@@ -52,7 +52,7 @@ T PolynomialDerivatives<T>::MaximalNonconstantContribution(const Node &n, const 
                                                            const Vector<T> &halvesoflengths,
                                                            Vector<int> &wrtos) const
 {
-  T answer = static_cast<T>(0);
+  T answer{0};
   int i = 1;
   for (const auto &child : n.children) {
     wrtos[i]++;
@@ -95,8 +95,7 @@ template <class T> bool PolynomialDerivatives<T>::PolyHasNoRootsIn(const Rectang
 template <class T>
 bool PolynomialDerivatives<T>::MultiaffinePolyHasNoRootsIn(const Rectangle<T> &r) const
 {
-  T sign = (m_treeroot.data.Evaluate(r.Center()) > static_cast<T>(0)) ? static_cast<T>(1)
-                                                                      : static_cast<T>(-1);
+  T sign = (m_treeroot.data.Evaluate(r.Center()) > T{0}) ? T{1} : T{-1};
 
   Array<int> zeros(GetDimension());
   std::ranges::fill(zeros, 0);
@@ -110,7 +109,7 @@ bool PolynomialDerivatives<T>::MultiaffinePolyHasNoRootsIn(const Rectangle<T> &r
     for (int i = 1; i <= GetDimension(); i++) {
       point[i] = (topbottoms[i] == 0) ? r.Side(i).LowerBound() : r.Side(i).UpperBound();
     }
-    if (sign * m_treeroot.data.Evaluate(point) <= static_cast<T>(0)) {
+    if (sign * m_treeroot.data.Evaluate(point) <= T{0}) {
       return false;
     }
   }
@@ -122,7 +121,7 @@ bool PolynomialDerivatives<T>::MultiaffinePolyEverywhereNegativeIn(const Rectang
 {
   if (GetDimension() == 0) {
     const Vector<T> point(GetDimension());
-    return m_treeroot.data.Evaluate(point) < static_cast<T>(0);
+    return m_treeroot.data.Evaluate(point) < T{0};
   }
 
   Array<int> zeros(GetDimension());
@@ -137,7 +136,7 @@ bool PolynomialDerivatives<T>::MultiaffinePolyEverywhereNegativeIn(const Rectang
     for (int i = 1; i <= GetDimension(); i++) {
       point[i] = (topbottoms[i] == 0) ? r.Side(i).LowerBound() : r.Side(i).UpperBound();
     }
-    if (m_treeroot.data.Evaluate(point) >= static_cast<T>(0)) {
+    if (m_treeroot.data.Evaluate(point) >= T{0}) {
       return false;
     }
   }
@@ -152,11 +151,10 @@ bool PolynomialDerivatives<T>::PolyEverywhereNegativeIn(const Rectangle<T> &r) c
   }
   const auto center = r.Center();
   T constant = m_treeroot.data.Evaluate(center);
-  if (constant >= static_cast<T>(0)) {
+  if (constant >= T{0}) {
     return false;
   }
-  return (MaximalNonconstantContribution(center, r.SideLengths() / 2) + constant <
-          static_cast<T>(0));
+  return (MaximalNonconstantContribution(center, r.SideLengths() / 2) + constant < T{0});
 }
 
 template <class T>

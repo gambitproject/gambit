@@ -324,7 +324,7 @@ public:
   std::size_t size() const
   {
     const auto outer = (m_owner.get()->*OuterMemFn)();
-    return std::accumulate(outer.begin(), outer.end(), static_cast<std::size_t>(0),
+    return std::accumulate(outer.begin(), outer.end(), std::size_t{0},
                            [](std::size_t acc, const auto &element) {
                              return acc + (element.get()->*InnerMemFn)().size();
                            });
@@ -357,7 +357,7 @@ public:
   std::size_t extent_product() const
   {
     const auto outer = (m_owner.get()->*OuterMemFn)();
-    return std::accumulate(outer.begin(), outer.end(), static_cast<std::size_t>(1),
+    return std::accumulate(outer.begin(), outer.end(), std::size_t{1},
                            [](std::size_t acc, const auto &element) {
                              return acc * (element.get()->*InnerMemFn)().size();
                            });

@@ -107,7 +107,7 @@ template <class T> T NextEntry(std::istringstream &p_text)
 template <class T>
 MixedStrategyProfile<T> TextToMixedProfile(const Game &p_game, const std::string &p_text)
 {
-  MixedStrategyProfile<T> profile(p_game->NewMixedStrategyProfile(static_cast<T>(0)));
+  MixedStrategyProfile<T> profile(p_game->NewMixedStrategyProfile(T{0}));
   std::istringstream text(p_text);
   for (size_t i = 1; i <= profile.MixedProfileLength(); i++) {
     profile[i] = NextEntry<T>(text);

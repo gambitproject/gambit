@@ -60,7 +60,7 @@ MixedStrategyProfileRep<T>::MixedStrategyProfileRep(const StrategySupportProfile
 template <class T> void MixedStrategyProfileRep<T>::SetCentroid()
 {
   for (const auto &player : m_support.GetGame()->GetPlayers()) {
-    T center = static_cast<T>(1) / static_cast<T>(m_support.GetStrategies(player).size());
+    T center = T{1} / static_cast<T>(m_support.GetStrategies(player).size());
     for (const auto &strategy : m_support.GetStrategies(player)) {
       (*this)[strategy] = center;
     }
@@ -72,11 +72,11 @@ std::unique_ptr<MixedStrategyProfileRep<T>> MixedStrategyProfileRep<T>::Normaliz
 {
   auto norm = Copy();
   for (const auto &player : m_support.GetGame()->GetPlayers()) {
-    T sum = static_cast<T>(0);
+    T sum{0};
     for (const auto &strategy : m_support.GetStrategies(player)) {
       sum += (*this)[strategy];
     }
-    if (sum == static_cast<T>(0)) {
+    if (sum == T{0}) {
       continue;
     }
     for (const auto &strategy : m_support.GetStrategies(player)) {
@@ -123,7 +123,7 @@ MixedStrategyProfile<T>::MixedStrategyProfile(const MixedBehaviorProfile<T> &p_p
   const auto *efg = dynamic_cast<GameTreeRep *>(p_profile.GetGame().operator->());
   for (const auto &player : efg->m_players) {
     for (const auto &strategy : player->m_strategies) {
-      auto prob = static_cast<T>(1);
+      T prob{1};
       for (const auto &infoset : player->m_infosets) {
         if (strategy->m_behav.contains(infoset.get()) && strategy->m_behav.at(infoset.get()) > 0) {
           prob *= p_profile[infoset->GetAction(strategy->m_behav.at(infoset.get()))];
@@ -165,8 +165,7 @@ template <class T> MixedStrategyProfile<T> MixedStrategyProfile<T>::ToFullSuppor
 
   for (const auto &player : m_rep->GetSupport().GetGame()->GetPlayers()) {
     for (const auto &strategy : player->GetStrategies()) {
-      full[strategy] =
-          (m_rep->GetSupport().Contains(strategy)) ? (*m_rep)[strategy] : static_cast<T>(0);
+      full[strategy] = (m_rep->GetSupport().Contains(strategy)) ? (*m_rep)[strategy] : T{0};
     }
   }
   return full;
@@ -217,12 +216,11 @@ template <class T> T MixedStrategyProfile<T>::GetLiapValue() const
   CheckVersion();
   ComputePayoffs();
 
-  auto liapValue = static_cast<T>(0);
+  T liapValue{0};
   for (const auto &p : m_cache.m_payoffs) {
     const auto &values = m_cache.m_strategyValues.at(p.first);
-    liapValue += sum_function(values, [&](const auto &v) {
-      return sqr(std::max(v.second - p.second, static_cast<T>(0)));
-    });
+    liapValue += sum_function(
+        values, [&](const auto &v) { return sqr(std::max(v.second - p.second, T{0})); });
   }
   return liapValue;
 }

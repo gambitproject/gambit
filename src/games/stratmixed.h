@@ -83,9 +83,9 @@ public:
   void SetStrategy(const GameStrategy &p_strategy)
   {
     for (const auto &s : m_support.GetStrategies(p_strategy->GetPlayer())) {
-      (*this)[s] = static_cast<T>(0);
+      (*this)[s] = T{0};
     }
-    (*this)[p_strategy] = static_cast<T>(1);
+    (*this)[p_strategy] = T{1};
     OnProfileChanged();
   }
   const Vector<T> &GetProbVector() const { return m_probs.GetFlattened(); }
