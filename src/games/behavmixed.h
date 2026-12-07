@@ -312,6 +312,16 @@ public:
   ///             log probability of action b.
   void DiffActionValues(Matrix<T> &p_derivs) const;
 
+  /// @brief Computes the Lyapunov function of the agent normal form and its gradient
+  /// @details The agent normal form has one player for each information set, paid the
+  ///          ex-ante payoff of its owner.  The function is evaluated at the probabilities in
+  ///          the profile as they are, without normalization, and actions outside the support
+  ///          have probability zero.  Assumes the game has perfect recall.
+  /// @param[out] p_gradient Resized to the length of the profile; the partial derivatives of
+  ///             the value with respect to the probabilities in the profile.
+  /// @returns The value of the Lyapunov function
+  T GetAgentNormalFormLiapValue(Vector<T> &p_gradient) const;
+
   /// @brief Returns the mixed strategy profile equivalent to this profile
   /// @throw UndefinedException if the game has absent-minded information sets
   MixedStrategyProfile<T> ToMixedProfile() const;

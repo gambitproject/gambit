@@ -3,6 +3,9 @@
 ### Changed
 - Extensive form canvas now responds to pointer context: highlights on hover, context menus offer operations
   relevant to the object being hovered over.
+- `liap_agent_solve` computes the gradient of the agent normal form's Lyapunov
+  function analytically rather than by finite differences.
+
 
 ## [17.0.0-beta.5] - 2026-12-03
 
