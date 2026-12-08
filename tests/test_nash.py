@@ -3986,6 +3986,32 @@ _COMPONENT_GAMES = {
         [1, 1],
     ),
     "constant_4x4": ([[1] * 4] * 4, [[1] * 4] * 4, [1]),
+    # A path of three polytopes, the middle one covered by the other two
+    "covered_path": ([[1, 1, 0], [0, 1, 1]], [[1, 1, 0], [0, 1, 1]], [3]),
+    # Two polytopes meeting at a vertex, each containing non-maximal polytopes
+    "cross": (
+        [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
+        [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
+        [2],
+    ),
+    # One polytope whose five player 1 vertices are all mixed
+    "mixed_polytope_5x6": (
+        [
+            [1, 0, 1, 0, 0, 0],
+            [1, 0, 0, 1, 0, 0],
+            [1, 0, 0, 0, 1, 0],
+            [1, 0, 0, 0, 0, 1],
+            [1, 1, 0, 0, 0, 0],
+        ],
+        [
+            [2, 9, 0, 0, 0, 0],
+            [2, 0, 9, 0, 0, 0],
+            [2, 0, 0, 9, 0, 0],
+            [2, 0, 0, 0, 9, 0],
+            [2, 0, 0, 0, 0, 9],
+        ],
+        [1],
+    ),
 }
 
 
@@ -4041,32 +4067,94 @@ def test_enummixed_solve_components_three_strategy_polytope():
     assert sizes == [1, 3]
 
 
-def test_enummixed_solve_components_exact_values():
-    """Components of a game with two components, one made of two polytopes that share a vertex."""
-    p1, p2, _ = _COMPONENT_GAMES["two_components"]
+# Exact components of some games in `_COMPONENT_GAMES`.  Each polytope is a pair (S1, S2) of
+# sets of extreme strategies, as vectors of probabilities; its vertices are the pairs in S1 x S2.
+_EXACT_COMPONENTS = {
+    # Each vertex of the middle polytope is also a vertex of another polytope in the same component
+    "covered_path": [
+        [
+            ({(1, 0)}, {(1, 0, 0), (0, 1, 0)}),
+            ({(1, 0), (0, 1)}, {(0, 1, 0)}),
+            ({(0, 1)}, {(0, 1, 0), (0, 0, 1)}),
+        ],
+    ],
+    # Smallest case in which the enumeration could wrongly report a non-maximal polytope, e.g.
+    # {(1, 0, 0)} x {(1, 0, 0), (0, 0, 1)}
+    "cross": [
+        [
+            ({(1, 0, 0)}, {(1, 0, 0), (0, 1, 0), (0, 0, 1)}),
+            ({(1, 0, 0), (0, 1, 0), (0, 0, 1)}, {(1, 0, 0)}),
+        ],
+    ],
+    # Two components; a mixed extreme strategy
+    "two_components": [
+        [
+            ({(1, 0, 0)}, {(1, 0, 0)}),
+        ],
+        [
+            ({(0, 1, 0), (0, 0, 1)}, {(0, 0, 1)}),
+            ({(0, 0, 1)}, {(0, 0, 1), (Q(1, 3), 0, Q(2, 3))}),
+        ],
+    ],
+    # All of player 1's extreme strategies are mixed
+    "mixed_polytope_5x6": [
+        [
+            (
+                {
+                    (Q(1, 9), Q(2, 9), Q(2, 9), Q(2, 9), Q(2, 9)),
+                    (Q(2, 9), Q(1, 9), Q(2, 9), Q(2, 9), Q(2, 9)),
+                    (Q(2, 9), Q(2, 9), Q(1, 9), Q(2, 9), Q(2, 9)),
+                    (Q(2, 9), Q(2, 9), Q(2, 9), Q(1, 9), Q(2, 9)),
+                    (Q(2, 9), Q(2, 9), Q(2, 9), Q(2, 9), Q(1, 9)),
+                },
+                {(1, 0, 0, 0, 0, 0)},
+            ),
+        ],
+    ],
+}
+
+
+def _strategy_key(probs, rational):
+    """A hashable key for a mixed strategy given by its probabilities: exact if `rational`,
+    otherwise rounded so that floating-point results compare equal to the exact values."""
+    return tuple(Q(p) if rational else round(float(p), 9) for p in probs)
+
+
+def _product_components(result, rational):
+    """The components of `result`, each as a set of polytopes (S1, S2) of strategy keys.
+    Fails unless the vertices of each polytope are exactly the pairs in S1 x S2, each once."""
+    components = set()
+    for component in result.components:
+        polytopes = set()
+        for polytope in component.polytopes:
+            vertices = [
+                tuple(_strategy_key([prob for _, prob in player], rational) for player in vertex)
+                for vertex in polytope.vertices
+            ]
+            s1 = frozenset(v1 for v1, _ in vertices)
+            s2 = frozenset(v2 for _, v2 in vertices)
+            assert len(vertices) == len(set(vertices)) == len(s1) * len(s2)
+            polytopes.add((s1, s2))
+        components.add(frozenset(polytopes))
+    return components
+
+
+@pytest.mark.parametrize("rational", [True, False])
+@pytest.mark.parametrize("name", list(_EXACT_COMPONENTS))
+def test_enummixed_solve_components_exact_products(name, rational):
+    """The components reported for each game in `_EXACT_COMPONENTS` are exactly as listed,
+    and each polytope has as its vertices exactly the product of its two strategy sets."""
+    p1, p2, _ = _COMPONENT_GAMES[name]
     game = gbt.StrategicGame.from_arrays(p1, p2)
-    result = gbt.nash.enummixed_solve(game, rational=True, components=True)
-
-    def profile(x, y):
-        return (
-            tuple(zip("123", x, strict=True)),
-            tuple(zip("123", y, strict=True)),
+    result = gbt.nash.enummixed_solve(game, rational=rational, components=True)
+    expected = {
+        frozenset(
+            (
+                frozenset(_strategy_key(s, rational) for s in s1),
+                frozenset(_strategy_key(s, rational) for s in s2),
+            )
+            for s1, s2 in component
         )
-
-    zero, one = Q(0), Q(1)
-    pure1 = profile([one, zero, zero], [one, zero, zero])
-    s3s3 = profile([zero, zero, one], [zero, zero, one])
-    s2s3 = profile([zero, one, zero], [zero, zero, one])
-    s3mix = profile([zero, zero, one], [Q(1, 3), zero, Q(2, 3)])
-
-    def exact(component):
-        return frozenset(
-            tuple(tuple((str(s), q) for s, q in player) for player in v)
-            for polytope in component.polytopes
-            for v in polytope.vertices
-        )
-
-    assert {exact(c) for c in result.components} == {
-        frozenset({pure1}),
-        frozenset({s3s3, s2s3, s3mix}),
+        for component in _EXACT_COMPONENTS[name]
     }
+    assert _product_components(result, rational) == expected
