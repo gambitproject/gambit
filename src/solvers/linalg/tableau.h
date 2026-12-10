@@ -317,7 +317,6 @@ public:
   //@{
   void Refactor();
   void SetConst(const Vector<double> &bnew);
-  bool IsLexMin();
   /// Basic feasible solution over both row-indexed (slack) and column-indexed variables
   BFS<double> GetFullBFS() const;
   /// Basic feasible solution restricted to column-indexed (structural) variables
@@ -369,7 +368,6 @@ public:
   /// Solve y M = c
   void SolveT(const Vector<Rational> &c, Vector<Rational> &y);
 
-  bool IsLexMin();
   void GetBasisVector(Vector<Rational> &out) const;
   /// Basic feasible solution over both row-indexed (slack) and column-indexed variables
   BFS<Rational> GetFullBFS() const;

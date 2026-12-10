@@ -2,6 +2,7 @@
 
 import dataclasses
 import functools
+import threading
 import typing
 
 import pytest
@@ -3883,6 +3884,8 @@ def test_enummixed_solve_components_structure(rational):
     assert isinstance(polytope, gbt.nash.NashPolytope)
     assert polytope.vertices == res.equilibria
     assert component.vertices == res.equilibria
+    for player in game.get_players():
+        assert polytope[player] == [res.equilibria[0][player]]
 
 
 def test_enummixed_solve_components_groups_polytopes_sharing_a_vertex():
@@ -3910,3 +3913,300 @@ def test_enummixed_solve_components_groups_polytopes_sharing_a_vertex():
     # vertex, reproduces the full set of extreme equilibria.
     assert len(component.vertices) == len(res.equilibria)
     assert all(eq in component.vertices for eq in res.equilibria)
+
+
+def _profile_key(profile, digits=9):
+    return tuple(
+        tuple((str(strategy), round(float(prob), digits)) for strategy, prob in player)
+        for player in profile
+    )
+
+
+def _check_components(result):
+    """Assert the properties of `enummixed_solve(..., components=True)` that do not depend on
+    the order in which components, polytopes or vertices are reported."""
+    equilibria = {_profile_key(eq) for eq in result.equilibria}
+    assert len(equilibria) == len(result.equilibria)
+    # The extreme equilibria as a bipartite graph between the players' strategies
+    strategies1 = {eq[:1] for eq in equilibria}
+    strategies2 = {eq[1:] for eq in equilibria}
+
+    def strategies(polytope):
+        players = result.game.get_players()
+        assert list(polytope.factors) == players
+        s1, s2 = ([_profile_key([s]) for s in polytope[player]] for player in players)
+        assert len(set(s1)) == len(s1)
+        assert len(set(s2)) == len(s2)
+        # A polytope's vertices are the product of its players' polytopes' vertices
+        keys = [_profile_key(v) for v in polytope.vertices]
+        assert keys == [a + b for a in s1 for b in s2]
+        assert set(keys) <= equilibria
+        # Maximality: no other extreme equilibrium strategy can be added to either factor
+        for x in strategies1 - set(s1):
+            assert not all(x + y in equilibria for y in s2)
+        for y in strategies2 - set(s2):
+            assert not all(x + y in equilibria for x in s1)
+        return set(s1), set(s2)
+
+    owners: dict = {}
+    for index, component in enumerate(result.components):
+        sets = [strategies(polytope) for polytope in component.polytopes]
+        assert len({(frozenset(s1), frozenset(s2)) for s1, s2 in sets}) == len(sets)
+        for key in {_profile_key(v) for p in component.polytopes for v in p.vertices}:
+            owners.setdefault(key, set()).add(index)
+        # Connectedness: polytopes are linked through shared strategies
+        reached, frontier = {0}, [0]
+        while frontier:
+            i = frontier.pop()
+            for j, (b1, b2) in enumerate(sets):
+                if j not in reached and (sets[i][0] & b1 or sets[i][1] & b2):
+                    reached.add(j)
+                    frontier.append(j)
+        assert reached == set(range(len(sets)))
+    # Every extreme equilibrium lies in exactly one component
+    assert set(owners) == equilibria
+    assert all(len(indices) == 1 for indices in owners.values())
+
+    # Different components share no strategy of either player
+    per_component = []
+    for component in result.components:
+        s1, s2 = set(), set()
+        for polytope in component.polytopes:
+            p1, p2 = strategies(polytope)
+            s1 |= p1
+            s2 |= p2
+        per_component.append((s1, s2))
+    for i, (a1, a2) in enumerate(per_component):
+        for b1, b2 in per_component[i + 1 :]:
+            assert not (a1 & b1) and not (a2 & b2)
+
+
+_COMPONENT_GAMES = {
+    "matching_pennies": ([[1, -1], [-1, 1]], [[-1, 1], [1, -1]], [1]),
+    "shared_vertex": (
+        [[1, 0, -2], [0, 2, -2], [1, 2, 0]],
+        [[-1, -1, -2], [0, -2, -1], [0, -1, 0]],
+        [2],
+    ),
+    # Two components, one of which has two polytopes
+    "two_components": (
+        [[2, -1, 0], [-1, -1, 1], [0, -2, 1]],
+        [[2, -2, -1], [0, -2, 0], [2, 1, 2]],
+        [1, 2],
+    ),
+    # A polytope of three vertices (one player has three strategies)
+    "three_vertex_polytope": (
+        [[1, 2, -2], [-1, 2, 1], [0, 1, -2]],
+        [[1, -2, 0], [2, 2, 2], [1, -1, -1]],
+        [1, 1],
+    ),
+    "constant_4x4": ([[1] * 4] * 4, [[1] * 4] * 4, [1]),
+    # Player 2 is indifferent among all strategies against (0, 1/2, 1/2), a vertex with
+    # more tight constraints than dimensions, and so reached from more than one basis
+    "degenerate_vertex": (
+        [[0, 0, 1], [1, 0, -1], [1, -1, 0]],
+        [[1, 0, 0], [0, -1, 1], [0, 1, -1]],
+        [1],
+    ),
+    # A path of three polytopes, the middle one covered by the other two
+    "covered_path": ([[1, 1, 0], [0, 1, 1]], [[1, 1, 0], [0, 1, 1]], [3]),
+    # Two polytopes meeting at a vertex, each containing non-maximal polytopes
+    "cross": (
+        [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
+        [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
+        [2],
+    ),
+    # One polytope whose five player 1 vertices are all mixed
+    "mixed_polytope_5x6": (
+        [
+            [1, 0, 1, 0, 0, 0],
+            [1, 0, 0, 1, 0, 0],
+            [1, 0, 0, 0, 1, 0],
+            [1, 0, 0, 0, 0, 1],
+            [1, 1, 0, 0, 0, 0],
+        ],
+        [
+            [2, 9, 0, 0, 0, 0],
+            [2, 0, 9, 0, 0, 0],
+            [2, 0, 0, 9, 0, 0],
+            [2, 0, 0, 0, 9, 0],
+            [2, 0, 0, 0, 0, 9],
+        ],
+        [1],
+    ),
+}
+
+
+@pytest.mark.parametrize("rational", [True, False])
+def test_enummixed_solve_components_polytope_factors(rational):
+    """In a game in which every profile is an equilibrium, the set of equilibria is a single
+    polytope, and each player's factor has that player's pure strategies as its vertices."""
+    game = gbt.StrategicGame.from_arrays([[1] * 3] * 3, [[1] * 3] * 3)
+    res = gbt.nash.enummixed_solve(game, rational=rational, components=True)
+    (component,) = res.components
+    (polytope,) = component.polytopes
+    for player in game.get_players():
+        strategies = game.get_strategies(player)
+        assert sorted(
+            [label for label, prob in vertex if prob == 1] for vertex in polytope[player]
+        ) == [[label] for label in strategies]
+    assert len(polytope.vertices) == 9
+    with pytest.raises(KeyError):
+        polytope["nobody"]
+
+
+@pytest.mark.parametrize("rational", [True, False])
+@pytest.mark.parametrize("name", list(_COMPONENT_GAMES))
+def test_enummixed_solve_components_invariants(name, rational):
+    p1, p2, polytopes_per_component = _COMPONENT_GAMES[name]
+    game = gbt.StrategicGame.from_arrays(p1, p2)
+    result = gbt.nash.enummixed_solve(game, rational=rational, components=True)
+    _check_components(result)
+    assert sorted(len(c.polytopes) for c in result.components) == sorted(polytopes_per_component)
+
+
+@pytest.mark.parametrize("rational", [True, False])
+@pytest.mark.parametrize("name", list(_COMPONENT_GAMES))
+def test_enummixed_solve_components_in_small_thread_stack(name, rational):
+    """Computing the components must not need a large thread stack."""
+    p1, p2, _ = _COMPONENT_GAMES[name]
+    game = gbt.StrategicGame.from_arrays(p1, p2)
+    outcome = {}
+
+    def solve():
+        try:
+            outcome["result"] = gbt.nash.enummixed_solve(game, rational=rational, components=True)
+        except BaseException as error:  # noqa: BLE001
+            outcome["error"] = error
+
+    previous = threading.stack_size(512 * 1024)
+    try:
+        thread = threading.Thread(target=solve)
+        thread.start()
+    finally:
+        threading.stack_size(previous)
+    thread.join()
+    assert "error" not in outcome
+    _check_components(outcome["result"])
+
+
+@pytest.mark.parametrize("rational", [True, False])
+def test_enummixed_solve_reports_degenerate_vertex_once(rational):
+    p1, p2, _ = _COMPONENT_GAMES["degenerate_vertex"]
+    game = gbt.StrategicGame.from_arrays(p1, p2)
+    result = gbt.nash.enummixed_solve(game, rational=rational, components=True)
+    assert len(result.equilibria) == 2
+    (component,) = result.components
+    (polytope,) = component.polytopes
+    assert len(polytope["1"]) == 1
+    assert len(polytope["2"]) == 2
+
+
+def test_enummixed_solve_components_constant_game_is_one_polytope():
+    game = gbt.StrategicGame.from_arrays([[1] * 4] * 4, [[1] * 4] * 4)
+    result = gbt.nash.enummixed_solve(game, rational=True, components=True)
+    assert len(result.components) == 1
+    assert len(result.components[0].polytopes) == 1
+    assert len(result.components[0].polytopes[0].vertices) == 16
+    assert len(result.equilibria) == 16
+
+
+def test_enummixed_solve_components_three_strategy_polytope():
+    p1, p2, _ = _COMPONENT_GAMES["three_vertex_polytope"]
+    game = gbt.StrategicGame.from_arrays(p1, p2)
+    result = gbt.nash.enummixed_solve(game, rational=True, components=True)
+    sizes = sorted(len(p.vertices) for c in result.components for p in c.polytopes)
+    assert sizes == [1, 3]
+
+
+# Exact components of some games in `_COMPONENT_GAMES`.  Each polytope is a pair (S1, S2) of
+# sets of extreme strategies, as vectors of probabilities; its vertices are the pairs in S1 x S2.
+_EXACT_COMPONENTS = {
+    # Each vertex of the middle polytope is also a vertex of another polytope in the same component
+    "covered_path": [
+        [
+            ({(1, 0)}, {(1, 0, 0), (0, 1, 0)}),
+            ({(1, 0), (0, 1)}, {(0, 1, 0)}),
+            ({(0, 1)}, {(0, 1, 0), (0, 0, 1)}),
+        ],
+    ],
+    # Smallest case in which the enumeration could wrongly report a non-maximal polytope, e.g.
+    # {(1, 0, 0)} x {(1, 0, 0), (0, 0, 1)}
+    "cross": [
+        [
+            ({(1, 0, 0)}, {(1, 0, 0), (0, 1, 0), (0, 0, 1)}),
+            ({(1, 0, 0), (0, 1, 0), (0, 0, 1)}, {(1, 0, 0)}),
+        ],
+    ],
+    # Two components; a mixed extreme strategy
+    "two_components": [
+        [
+            ({(1, 0, 0)}, {(1, 0, 0)}),
+        ],
+        [
+            ({(0, 1, 0), (0, 0, 1)}, {(0, 0, 1)}),
+            ({(0, 0, 1)}, {(0, 0, 1), (Q(1, 3), 0, Q(2, 3))}),
+        ],
+    ],
+    # All of player 1's extreme strategies are mixed
+    "mixed_polytope_5x6": [
+        [
+            (
+                {
+                    (Q(1, 9), Q(2, 9), Q(2, 9), Q(2, 9), Q(2, 9)),
+                    (Q(2, 9), Q(1, 9), Q(2, 9), Q(2, 9), Q(2, 9)),
+                    (Q(2, 9), Q(2, 9), Q(1, 9), Q(2, 9), Q(2, 9)),
+                    (Q(2, 9), Q(2, 9), Q(2, 9), Q(1, 9), Q(2, 9)),
+                    (Q(2, 9), Q(2, 9), Q(2, 9), Q(2, 9), Q(1, 9)),
+                },
+                {(1, 0, 0, 0, 0, 0)},
+            ),
+        ],
+    ],
+}
+
+
+def _strategy_key(probs, rational):
+    """A hashable key for a mixed strategy given by its probabilities: exact if `rational`,
+    otherwise rounded so that floating-point results compare equal to the exact values."""
+    return tuple(Q(p) if rational else round(float(p), 9) for p in probs)
+
+
+def _product_components(result, rational):
+    """The components of `result`, each as a set of polytopes (S1, S2) of strategy keys.
+    Fails unless the vertices of each polytope are exactly the pairs in S1 x S2, each once."""
+    components = set()
+    for component in result.components:
+        polytopes = set()
+        for polytope in component.polytopes:
+            vertices = [
+                tuple(_strategy_key([prob for _, prob in player], rational) for player in vertex)
+                for vertex in polytope.vertices
+            ]
+            s1 = frozenset(v1 for v1, _ in vertices)
+            s2 = frozenset(v2 for _, v2 in vertices)
+            assert len(vertices) == len(set(vertices)) == len(s1) * len(s2)
+            polytopes.add((s1, s2))
+        components.add(frozenset(polytopes))
+    return components
+
+
+@pytest.mark.parametrize("rational", [True, False])
+@pytest.mark.parametrize("name", list(_EXACT_COMPONENTS))
+def test_enummixed_solve_components_exact_products(name, rational):
+    """The components reported for each game in `_EXACT_COMPONENTS` are exactly as listed,
+    and each polytope has as its vertices exactly the product of its two strategy sets."""
+    p1, p2, _ = _COMPONENT_GAMES[name]
+    game = gbt.StrategicGame.from_arrays(p1, p2)
+    result = gbt.nash.enummixed_solve(game, rational=rational, components=True)
+    expected = {
+        frozenset(
+            (
+                frozenset(_strategy_key(s, rational) for s in s1),
+                frozenset(_strategy_key(s, rational) for s in s2),
+            )
+            for s1, s2 in component
+        )
+        for component in _EXACT_COMPONENTS[name]
+    }
+    assert _product_components(result, rational) == expected

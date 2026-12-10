@@ -809,10 +809,21 @@ cdef extern from "solvers/logit/logit.h":
 
 
 cdef extern from "nash.h":
-    pair[
-        c_EnumMixedStrategyResult[T],
-        stdlist[stdlist[stdlist[c_MixedStrategyProfile[T]]]]
-    ] EnumMixedStrategySolveComponentsWrapper[T](
+    cdef cppclass c_MixedStrategyData "MixedStrategyData"[T]:
+        stdvector[T] probs
+    cdef cppclass c_StrategyPolytopeData "StrategyPolytopeData"[T]:
+        string player
+        stdlist[c_MixedStrategyData[T]] vertices
+    cdef cppclass c_NashPolytopeData "NashPolytopeData"[T]:
+        stdlist[c_StrategyPolytopeData[T]] factors
+        stdlist[c_MixedStrategyProfile[T]] vertices
+    cdef cppclass c_NashComponentData "NashComponentData"[T]:
+        stdlist[c_NashPolytopeData[T]] polytopes
+    cdef cppclass c_EnumMixedStrategyComponentsResult "EnumMixedStrategyComponentsResult"[T]:
+        c_EnumMixedStrategyResult[T] result
+        stdlist[c_NashComponentData[T]] components
+
+    c_EnumMixedStrategyComponentsResult[T] EnumMixedStrategySolveComponentsWrapper[T](
             c_Game, StrategyCallbackType[T]
     ) except +RuntimeError
     pair[

@@ -27,24 +27,60 @@
 using namespace std;
 using namespace Gambit;
 
+// The components of the set of equilibria in types Cython can copy: Gambit's Vector refuses
+// assignment between vectors of different sizes, which Cython's loops over containers rely on.
+
+template <class T> struct MixedStrategyData {
+  std::vector<T> probs;
+};
+
+template <class T> struct StrategyPolytopeData {
+  std::string player;
+  std::list<MixedStrategyData<T>> vertices;
+};
+
+template <class T> struct NashPolytopeData {
+  std::list<StrategyPolytopeData<T>> factors;
+  std::list<MixedStrategyProfile<T>> vertices;
+};
+
+template <class T> struct NashComponentData {
+  std::list<NashPolytopeData<T>> polytopes;
+};
+
+template <class T> struct EnumMixedStrategyComponentsResult {
+  Nash::EnumMixedStrategyResult<T> result;
+  std::list<NashComponentData<T>> components;
+};
+
+template <class T> NashPolytopeData<T> ToNashPolytopeData(const Nash::NashPolytope<T> &p_polytope)
+{
+  NashPolytopeData<T> data{.factors = {}, .vertices = p_polytope.GetVertices()};
+  for (const auto &factor : p_polytope.factors) {
+    auto &factorData =
+        data.factors.emplace_back(StrategyPolytopeData<T>{factor.player->GetLabel(), {}});
+    for (const auto &vertex : factor.vertices) {
+      factorData.vertices.push_back({.probs = {vertex.begin(), vertex.end()}});
+    }
+  }
+  return data;
+}
+
 template <class T>
-std::pair<Nash::EnumMixedStrategyResult<T>,
-          std::list<std::list<std::list<MixedStrategyProfile<T>>>>>
-EnumMixedStrategySolveComponentsWrapper(
+EnumMixedStrategyComponentsResult<T> EnumMixedStrategySolveComponentsWrapper(
     const Game &p_game,
     Nash::StrategyCallbackType<T> p_onEquilibrium = Nash::NullStrategyCallback<T>)
 {
   auto solution = Nash::EnumMixedStrategySolveDetailed<T>(p_game, p_onEquilibrium);
-  std::list<std::list<std::list<MixedStrategyProfile<T>>>> components;
-  for (auto &component : solution->GetComponents()) {
-    std::list<std::list<MixedStrategyProfile<T>>> polytopes;
-    for (auto &polytope : component) {
-      polytopes.emplace_back(polytope.begin(), polytope.end());
+  EnumMixedStrategyComponentsResult<T> data{
+      .result = {solution->GetExtremeEquilibria(), solution->success}, .components = {}};
+  for (const auto &component : solution->GetComponents()) {
+    auto &componentData = data.components.emplace_back();
+    for (const auto &polytope : component.polytopes) {
+      componentData.polytopes.push_back(ToNashPolytopeData(polytope));
     }
-    components.emplace_back(std::move(polytopes));
   }
-  return {Nash::EnumMixedStrategyResult<T>{solution->GetExtremeEquilibria(), solution->success},
-          components};
+  return data;
 }
 
 inline std::pair<std::list<LogitQREMixedBehaviorProfile>, std::vector<TracePathStats>>

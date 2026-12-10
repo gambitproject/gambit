@@ -47,11 +47,40 @@ template <class T> void Deeper(VertexEnumerationState<T> &state)
   state.visits[state.depth] += 1;
 }
 
+/// Whether the basis of `tab` is the lexicographically smallest basis of its vertex.
+///
+/// A basis is lex-min when no degenerate pivot (one in a row whose basic variable is zero)
+/// can bring in a variable with a smaller label than the one it would replace.  Such a
+/// pivot keeps the vertex and is feasible whatever the sign of the pivot entry, so any
+/// nonzero entry disqualifies the basis.  Avis and Fukuda (1992) show that each vertex has
+/// exactly one lex-min basis, so reporting only lex-min bases reports each vertex once.
+template <class T> bool IsLexMin(LPTableau<T> &tab)
+{
+  Vector<T> solution(tab.MinRow(), tab.MaxRow());
+  tab.GetBasisVector(solution);
+  Vector<T> column(tab.MinRow(), tab.MaxRow());
+  for (int i = tab.MinRow(); i <= tab.MaxRow(); i++) {
+    if (!tab.IsEqZero(solution[i])) {
+      continue;
+    }
+    for (int j = -tab.MaxRow(); j < tab.GetLabel(i); j++) {
+      if (j == 0 || tab.IsMember(j)) {
+        continue;
+      }
+      tab.SolveColumn(j, column);
+      if (!tab.IsEqZero(column[i])) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 template <class T> void Search(VertexEnumerationState<T> &state, LPTableau<T> &tab)
 {
   state.cancel.Check();
   Deeper(state);
-  if (tab.IsLexMin()) {
+  if (IsLexMin(tab)) {
     state.vertexList.push_back(tab.GetFullBFS());
     state.dualVertexList.push_back(tab.GetDualBFS());
   }

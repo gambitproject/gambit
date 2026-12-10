@@ -26,7 +26,7 @@ import dataclasses
 import typing
 
 if typing.TYPE_CHECKING:
-    from .gambit import MixedStrategyProfile
+    from .gambit import MixedStrategy, MixedStrategyProfile
 
 
 @dataclasses.dataclass(frozen=True)
@@ -39,11 +39,29 @@ class NashPolytope:
 
     Attributes
     ----------
+    factors : dict of str to list of MixedStrategy
+        For each player's label, the vertices of that player's polytope.
     vertices : list of MixedStrategyProfile
-        The extreme equilibria of this polytope.
+        The extreme equilibria of this polytope: one profile for each choice of a vertex
+        of each player's polytope.
     """
 
+    factors: dict[str, list[MixedStrategy]]
     vertices: list[MixedStrategyProfile]
+
+    def __getitem__(self, player: str) -> list[MixedStrategy]:
+        """Returns the vertices of the polytope of mixed strategies of the player with
+        label `player`.
+
+        Raises
+        ------
+        KeyError
+            If no player in the game has the label `player`.
+        """
+        try:
+            return self.factors[player]
+        except KeyError:
+            raise KeyError(f"no player with label '{player}'") from None
 
 
 @dataclasses.dataclass(frozen=True)

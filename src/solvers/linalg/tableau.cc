@@ -116,23 +116,6 @@ void Tableau<double>::SolveT(const Vector<double> &c, Vector<double> &y)
   m_luDecomposition.SolveT(c, y);
 }
 
-bool Tableau<double>::IsLexMin()
-{
-  for (int i = MinRow(); i <= MaxRow(); i++) {
-    if (IsEqZero(m_solution[i])) {
-      for (int j = -MaxRow(); j < GetLabel(i); j++) {
-        if (j != 0) {
-          SolveColumn(j, m_scratchColumn);
-          if (IsLtZero(m_scratchColumn[i])) {
-            return false;
-          }
-        }
-      }
-    }
-  }
-  return true;
-}
-
 BFS<double> Tableau<double>::GetFullBFS() const
 {
   Vector<double> sol(m_basis.GetFirst(), m_basis.GetLast());
@@ -470,23 +453,6 @@ void Tableau<Rational>::SolveT(const Vector<Rational> &c, Vector<Rational> &y)
 {
   // Here we do y = c * V, where V = M inverse
   y = (c * ComputeInverse()) / static_cast<Rational>(abs(m_pivotDenominator));
-}
-
-bool Tableau<Rational>::IsLexMin()
-{
-  for (int i = MinRow(); i <= MaxRow(); i++) {
-    if (IsEqZero(m_solution[i])) {
-      for (int j = -MaxRow(); j < GetLabel(i); j++) {
-        if (j != 0) {
-          SolveColumn(j, m_scratchColumn);
-          if (IsLtZero(m_scratchColumn[i])) {
-            return false;
-          }
-        }
-      }
-    }
-  }
-  return true;
 }
 
 void Tableau<Rational>::GetBasisVector(Vector<Rational> &out) const
