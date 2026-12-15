@@ -94,6 +94,7 @@ public:
 
   // builtin Integer functions that must be friends
 
+  /// The floating-point number nearest to x / y
   friend double ratio(const Integer &x, const Integer &y);
 
   friend Integer gcd(const Integer &, const Integer &);
@@ -115,8 +116,6 @@ public:
   friend void mul(const Integer &x, long y, Integer &dest);
 
   // coercion & conversion
-
-  double as_double() const;
 
   friend std::ostream &operator<<(std::ostream &s, const Integer &y);
 

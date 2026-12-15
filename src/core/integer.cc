@@ -34,6 +34,9 @@ Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
   Thanks to the creators of the algorithms.
 */
 
+#include <bit>
+#include <cmath>
+#include <cstdint>
 #include <limits>
 #include <stdexcept>
 #include <utility>
@@ -75,7 +78,6 @@ static std::string Itoa(const IntegerRep *x, int base = 10, int width = 0);
 static std::string cvtItoa(const IntegerRep *x, std::string fmt, int &fmtlen, int base,
                            int showbase, int width, int align_right, char fillchar, char Xcase,
                            int showpos);
-static double Itodouble(const IntegerRep *);
 
 long lg(unsigned long x)
 {
@@ -402,84 +404,43 @@ IntegerRep *Icopy_one(IntegerRep *old, int newsgn)
   return old;
 }
 
-double Itodouble(const IntegerRep *rep)
+static long bit_length(const IntegerRep *rep)
 {
-  double d = 0.0;
-  constexpr double bound = std::numeric_limits<double>::max() / 2.0;
-  for (int i = rep->len - 1; i >= 0; --i) {
-    auto a = static_cast<unsigned short>(I_RADIX >> 1);
-    while (a != 0) {
-      if (d >= bound) {
-        return (rep->sgn == I_NEGATIVE) ? -std::numeric_limits<double>::infinity()
-                                        : std::numeric_limits<double>::infinity();
-      }
-      d *= 2.0;
-      if (rep->s[i] & a) {
-        d += 1.0;
-      }
-      a >>= 1;
-    }
-  }
-  if (rep->sgn == I_NEGATIVE) {
-    return -d;
-  }
-  else {
-    return d;
-  }
+  return (rep->len == 0)
+             ? 0
+             : static_cast<long>(rep->len - 1) * I_SHIFT + std::bit_width(rep->s[rep->len - 1]);
 }
 
-// see whether op double() will work-
-// have to actually try it in order to find out
-// since otherwise might trigger fp exception
-
-// real division of num / den
-
-// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 double ratio(const Integer &num, const Integer &den)
 {
+  if (sign(num) == 0) {
+    return 0.0;
+  }
+
+  constexpr long quotient_bits = 62;
+  const long shift = quotient_bits - (bit_length(num.rep) - bit_length(den.rep));
+  Integer n(num), d(den);
+  n.abs();
+  d.abs();
+  if (shift > 0) {
+    n <<= shift;
+  }
+  else {
+    d <<= -shift;
+  }
   Integer q, r;
-  divide(num, den, q, r);
-  const double d1 = q.as_double();
+  divide(n, d, q, r);
 
-  if (d1 >= std::numeric_limits<double>::max() || d1 <= -std::numeric_limits<double>::max() ||
-      sign(r) == 0) {
-    return d1;
+  std::uint64_t bits = 0;
+  for (int i = q.rep->len - 1; i >= 0; --i) {
+    bits = (bits << I_SHIFT) | q.rep->s[i];
   }
-  else // use as much precision as available for fractional part
-  {
-    double d2 = 0.0;
-    double d3 = 0.0;
-    int cont = 1;
-    for (int i = den.rep->len - 1; i >= 0 && cont; --i) {
-      auto a = static_cast<unsigned short>(I_RADIX >> 1);
-      while (a != 0) {
-        if (d2 + 1.0 == d2) // out of precision when we get here
-        {
-          cont = 0;
-          break;
-        }
-
-        d2 *= 2.0;
-        if (den.rep->s[i] & a) {
-          d2 += 1.0;
-        }
-
-        if (std::cmp_less(i, r.rep->len)) {
-          d3 *= 2.0;
-          if (r.rep->s[i] & a) {
-            d3 += 1.0;
-          }
-        }
-
-        a >>= 1;
-      }
-    }
-
-    if (sign(r) < 0) {
-      d3 = -d3;
-    }
-    return d1 + d3 / d2;
+  if (sign(r) != 0) {
+    // Marks the quotient as inexact, so that a value just above a midpoint is not seen as a tie
+    bits |= 1;
   }
+  const double value = std::ldexp(static_cast<double>(bits), static_cast<int>(-shift));
+  return (sign(num) == sign(den)) ? value : -value;
 }
 
 // comparison functions
@@ -1548,8 +1509,6 @@ Integer::Integer(const Integer &y) : rep(Icopy(nullptr, y.rep)) {}
 Integer::Integer(Integer &&y) noexcept : rep(y.rep) { y.rep = &ZeroRep; }
 
 Integer::~Integer() { Ifree(rep); }
-
-double Integer::as_double() const { return Itodouble(rep); }
 
 Integer &Integer::operator=(Integer &&y) noexcept
 {
