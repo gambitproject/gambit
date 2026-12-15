@@ -2,6 +2,7 @@
 
 ### Fixed
 - `MixedBehaviorProfile.agent_liap_value` is now the correct Lyapunov function of the agent normal form.
+- Conversion of rational numbers to floating point is now accurate for numbers of small magnitude.  (#1276)
 
 ### Changed
 - Extensive form canvas now responds to pointer context: highlights on hover, context menus offer operations
