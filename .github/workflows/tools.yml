@@ -40,13 +40,13 @@ jobs:
           sudo make install
 
   macos:
-    name: macOS (wxWidgets 3.3)
+    name: macOS (wxWidgets 3.4)
     runs-on: macos-15
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     steps:
       - uses: actions/checkout@v7
       - name: Install dependencies
-        run: brew install automake autoconf wxwidgets@3.3
+        run: brew install automake autoconf wxwidgets
       - run: aclocal
       - run: automake --add-missing
       - run: autoconf
@@ -54,7 +54,7 @@ jobs:
       - run: make
 
   windows:
-    name: Windows (wxWidgets 3.2)
+    name: Windows (wxWidgets 3.4)
     runs-on: windows-latest
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     defaults:
@@ -66,11 +66,11 @@ jobs:
         with:
           msystem: UCRT64
           install: mingw-w64-ucrt-x86_64-toolchain make automake autoconf curl unzip
-      - run: pacman -S --noconfirm mingw-w64-ucrt-x86_64-wxwidgets3.2
+      - run: pacman -S --noconfirm mingw-w64-ucrt-x86_64-wxwidgets3.4
       - run: aclocal
       - run: automake --add-missing
       - run: autoconf
-      - run: ./configure --with-wx-config=wx-config-3.2
+      - run: ./configure --with-wx-config=wx-config-3.4
       - run: make -j 4
       - name: Build .msi installer
         run: |
