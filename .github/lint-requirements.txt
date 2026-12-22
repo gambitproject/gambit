@@ -1,2 +1,2 @@
 clang-tidy==23.1.7
-clang-format==23.1.5
+clang-format==23.1.8
