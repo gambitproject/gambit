@@ -110,7 +110,7 @@ On macOS, install it with ``xcode-select --install``.
 
       .. code-block:: bash
 
-         pacman -S --needed mingw-w64-ucrt-x86_64-wxwidgets3.2 curl unzip
+         pacman -S --needed mingw-w64-ucrt-x86_64-wxwidgets3.4 curl unzip
 
 
 
@@ -202,6 +202,6 @@ by ``make dist`` include the release, so building from one needs no network.
 Supported wxWidgets versions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The GUI requires wxWidgets 3.2 or later.  Official macOS binaries use the latest stable 3.2.x;
-continuous integration also tests the latest 3.3.x (Homebrew's ``wxwidgets@3.3``), but releases
-do not yet use it.
+The GUI requires wxWidgets 3.2 or later.  Official macOS and Windows binaries use the latest
+stable 3.4.x.  Continuous integration builds against 3.4 on macOS and Windows and against 3.2 on
+Linux.

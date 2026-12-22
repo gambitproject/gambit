@@ -13,14 +13,14 @@ permissions:
 
 jobs:
   macos:
-    name: macOS DMG (wxWidgets 3.2)
+    name: macOS DMG (wxWidgets 3.4)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
-      - name: Find latest wxWidgets 3.2.x release
+      - name: Find latest wxWidgets 3.4.x release
         run: |
-            version=$(git ls-remote --tags --refs https://github.com/wxWidgets/wxWidgets 'v3.2.*' \
-              | sed 's|.*refs/tags/v||' | grep -E '^3\.2\.[0-9]+$' | sort -V | tail -1)
+            version=$(git ls-remote --tags --refs https://github.com/wxWidgets/wxWidgets 'v3.4.*' \
+              | sed 's|.*refs/tags/v||' | grep -E '^3\.4\.[0-9]+$' | sort -V | tail -1)
             test -n "${version}"
             echo "Using wxWidgets ${version}"
             echo "WX_VERSION=${version}" >> "$GITHUB_ENV"
