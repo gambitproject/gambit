@@ -1,5 +1,5 @@
 EFG 2 R "General Bayesian game, two stages" { "Player 1" "Player 2" }
-""
+"Each player privately learns a type, then the players move simultaneously in two stages. The draw of Player 2's type is a single event."
 
 c "" 1 "(0,1)" { "1G" 1/2 "1B" 1/2 } 0
 c "" 2 "(0,2)" { "2g" 1/2 "2b" 1/2 } 0
@@ -65,7 +65,7 @@ t "" 6 "Outcome 6" { 0, 10 }
 p "" 2 10 "(2,10)" { "h" "l" } 0
 t "" 7 "Outcome 7" { 2, 4 }
 t "" 8 "Outcome 8" { 4, 0 }
-c "" 3 "(0,3)" { "2g" 1/2 "2b" 1/2 } 0
+c "" 2 "(0,2)" { "2g" 1/2 "2b" 1/2 } 0
 p "" 1 6 "(1,2)" { "H" "L" } 0
 p "" 2 1 "(2,1)" { "h" "l" } 0
 p "" 1 7 "(1,7)" { "H" "L" } 9 "Outcome 9" { 4, 2 }

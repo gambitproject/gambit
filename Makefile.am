@@ -58,7 +58,6 @@ EXTRA_DIST = \
 	contrib/games/badgame1.efg \
 	contrib/games/badgame2.efg \
 	contrib/games/bayes1a.efg \
-	contrib/games/bayes2a.efg \
 	contrib/games/caro2.efg \
 	contrib/games/coord2ts.efg \
 	contrib/games/cs.efg \
