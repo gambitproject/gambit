@@ -1300,15 +1300,8 @@ Rational GameTreeRep::GetPlayerMaxPayoff(const GamePlayer &p_player) const
 
 bool GameTreeRep::IsPerfectRecall() const
 {
-  EnsureOwnPriorActions();
-
-  if (GetRoot()->IsTerminal()) {
-    return true;
-  }
-
-  return std::all_of(m_ownPriorActionInfo->infoset_map.cbegin(),
-                     m_ownPriorActionInfo->infoset_map.cend(),
-                     [](const auto &pair) { return pair.second.size() <= 1; });
+  return std::ranges::all_of(m_players,
+                             [this](const auto &player) { return HasPerfectRecall(player); });
 }
 
 bool GameTreeRep::HasPerfectRecall(const GamePlayer &p_player) const
@@ -1318,7 +1311,6 @@ bool GameTreeRep::HasPerfectRecall(const GamePlayer &p_player) const
   }
   EnsureOwnPriorActions();
 
-  // Restriction of the check in IsPerfectRecall() to the information sets belonging to p_player.
   return std::all_of(m_ownPriorActionInfo->infoset_map.cbegin(),
                      m_ownPriorActionInfo->infoset_map.cend(),
                      [player = p_player.get()](const auto &pair) {

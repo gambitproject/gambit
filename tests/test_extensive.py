@@ -63,6 +63,7 @@ def test_game_set_players_label(players: list):
     # Games with perfect recall from files (game_input is a string)
     (gbt.catalog.load("journals/ijgt/selten1975/fig2"), True),
     (games.create_stripped_down_poker_efg(), True),
+    ("chance/bayesian_game_two_stages.efg", True),
     # Games with perfect recall from generated games (game_input is a gbt.Game object)
     # - Centipede games
     (games.Centipede.get_test_data(N=4, m0=2, m1=7)[0], True),
@@ -104,6 +105,7 @@ def test_is_perfect_recall(game_input, expected_result: bool):
     ("imperfect_recall/forgotten_information.efg", {"Player 1": True, "Player 2": False}),
     ("absent_mindedness/rsf_counterexample.efg", {"Player 1": False, "Player 2": True}),
     (games.create_stripped_down_poker_efg(), {"Professor": True, "Student": True}),
+    ("chance/bayesian_game_two_stages.efg", {"Player 1": True, "Player 2": True}),
     ("imperfect_recall/gilboa1997_fig2_two_players.efg", {"Player 1": False, "Player 2": True}),
     ("agg/2x2.agg", {"1": True, "2": True}),
 ])
