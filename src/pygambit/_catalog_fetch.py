@@ -136,7 +136,11 @@ def _download(url: str, target: Path) -> None:
             if isinstance(e, (OSError, http.client.HTTPException)):
                 raise CatalogError(f"could not download {url}: {e}") from None
             raise
-    Path(tmp.name).replace(target)
+    try:
+        Path(tmp.name).replace(target)
+    except OSError as e:
+        Path(tmp.name).unlink(missing_ok=True)
+        raise CatalogError(f"could not save {url} as {target}: {e}") from None
 
 
 def _is_unpacked(target: Path) -> bool:
