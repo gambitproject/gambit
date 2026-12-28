@@ -305,15 +305,9 @@ bool StrategySupportProfile::Overwhelms(const GameStrategy &s, const GameStrateg
   Rational sMin = (*iter)->GetStrategyValue(s);
   Rational tMax = (*iter)->GetStrategyValue(t);
 
-  while (iter != cont.end()) {
-    if ((*iter)->GetStrategyValue(s) < sMin) {
-      sMin = (*iter)->GetStrategyValue(s);
-    }
-
-    if ((*iter)->GetStrategyValue(t) > tMax) {
-      tMax = (*iter)->GetStrategyValue(t);
-    }
-
+  for (; iter != cont.end(); ++iter) {
+    sMin = std::min(sMin, (*iter)->GetStrategyValue(s));
+    tMax = std::max(tMax, (*iter)->GetStrategyValue(t));
     if (sMin < tMax || (sMin == tMax && p_strict)) {
       return false;
     }
