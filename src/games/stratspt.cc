@@ -231,8 +231,7 @@ Iterator find_minimal_elements(Iterator first, Iterator last, Comparator greater
 {
   auto min = first, dis = std::prev(last);
   while (min <= dis) {
-    const auto pp = std::adjacent_find(first, last, greater);
-    if (pp < min) {
+    if (std::any_of(first, min, [&](const auto &x) { return greater(x, *dis); })) {
       dis--;
     }
     else {

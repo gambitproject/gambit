@@ -122,12 +122,33 @@ def test_restrict():
     assert len(restricted.get_strategies("Player 2")) == 2
 
 
-def test_undominated():
-    game = gbt.catalog.load("journals/ijgt/selten1975/fig2")
-    profile = gbt.supports.undominated_strategies_solve(game)
-    while True:
-        new_profile = gbt.supports.undominated_strategies_solve(profile)
-        if new_profile == profile:
-            break
-        profile = new_profile
-    assert profile == game.strategy_support_profile(lambda player, label: label == "1")
+@pytest.mark.parametrize(
+    "slug,strict,rounds",
+    [
+        (
+            "journals/ijgt/selten1975/fig2",
+            False,
+            [
+                {"Player 1": ["1", "3"], "Player 2": ["1", "2"]},
+                {"Player 1": ["1", "3"], "Player 2": ["1"]},
+                {"Player 1": ["1"], "Player 2": ["1"]},
+            ],
+        ),
+        (
+            "journals/ijgt/brandtsholt1993/game2",
+            True,
+            [{"Player 1": ["1", "2", "3", "4"], "Player 2": ["1", "4", "5", "6", "7"]}],
+        ),
+        (
+            "journals/ijgt/brandtsholt1993/game2",
+            False,
+            [{"Player 1": ["1", "2", "3", "4"], "Player 2": ["4", "6", "7"]}],
+        ),
+    ],
+)
+def test_undominated(slug, strict, rounds):
+    game = gbt.catalog.load(slug)
+    profile = game
+    for expected in [*rounds, rounds[-1]]:
+        profile = gbt.supports.undominated_strategies_solve(profile, strict=strict)
+        assert {player: list(profile[player]) for player in game.get_players()} == expected
