@@ -260,3 +260,51 @@ def test_read_efg_node_labels_survive_round_trip():
     text = g.to_efg()
     assert '"root"' in text and '"x"' in text
     assert _parse_efg(text).to_efg() == text
+
+
+_ESCAPED_TEXTS = [
+    pytest.param(r"$\alpha$", id="backslash"),
+    pytest.param(r"\\", id="consecutive-backslashes"),
+    pytest.param("a\\", id="trailing-backslash"),
+    pytest.param('a"b', id="quote"),
+    pytest.param(r"a\"b", id="backslash-then-quote"),
+    pytest.param(r'"\"', id="only-quotes-and-backslash"),
+]
+
+
+@pytest.mark.parametrize("text", _ESCAPED_TEXTS)
+def test_efg_backslashes_and_quotes_survive_round_trip(text):
+    g = _parse_efg(LEGACY_EFG_HEADER + 't "" 1 "" { 1, -1 }\nt "" 2 "" { 2, -2 }\n')
+    g.title = text
+    g.description = text
+    g.relabel_players({"A": text})
+    g.relabel_actions(gbt.H.path(), {"l": text})
+    serialized = g.to_efg()
+    result = _parse_efg(serialized)
+    assert result.title == text
+    assert result.description == text
+    assert result.get_players() == [text, "B"]
+    assert result.get_actions(gbt.H.path()) == [text, "r"]
+    assert result.to_efg() == serialized
+
+
+@pytest.mark.parametrize("text", _ESCAPED_TEXTS)
+def test_nfg_backslashes_and_quotes_survive_round_trip(text):
+    g = _parse_nfg('NFG 1 R "t" { "A" "B" } { { "1" "2" } { "1" "2" } }\n""' + _NFG_PAYOFF_BODY)
+    g.title = text
+    g.description = text
+    g.relabel_players({"A": text})
+    g.relabel_strategies("B", {"1": text})
+    serialized = g.to_nfg()
+    result = _parse_nfg(serialized)
+    assert result.title == text
+    assert result.description == text
+    assert result.get_players() == [text, "B"]
+    assert result.get_strategies("B") == [text, "2"]
+    assert result.to_nfg() == serialized
+
+
+def test_read_unescaped_backslash_is_kept():
+    g = _parse_nfg(r'NFG 1 R "$\alpha$" { "\beta" "B" } { 2 1 } "" 1 2 3 4')
+    assert g.title == r"$\alpha$"
+    assert g.get_players() == [r"\beta", "B"]

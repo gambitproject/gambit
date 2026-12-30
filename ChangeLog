@@ -6,6 +6,7 @@
 - Correct regression in `Game.is_perfect_recall` to consider only personal players and not chance events.  (#1283)
 - Correct regression inside `undominated_strategies_solve` which was computing the partial ordering of
   strategies incorrectly (#1284)
+- Correctly round-trip titles and labels with backslashes in .efg and .nfg files (#1292)
 
 ### Changed
 - Extensive form canvas now responds to pointer context: highlights on hover, context menus offer operations
