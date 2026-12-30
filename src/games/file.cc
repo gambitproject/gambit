@@ -239,8 +239,8 @@ GameFileToken GameFileLexer::GetNextToken()
   }
 
   else if (c == '"') {
-    // We need to do a little magic here, since escaped quotes inside
-    // the string are treated as quotes (not end-of-string)
+    // Inside the string, \" and \\ stand for a quote and a backslash; a backslash
+    // before any other character is an ordinary character.
     UnreadChar();
     char a;
 
@@ -261,18 +261,19 @@ GameFileToken GameFileLexer::GetNextToken()
         if (m_file.eof() || !m_file.good()) {
           OnParseError("End of file encountered when reading string label");
         }
-        if (lastslash && a == '"') {
-          m_lastText += '"';
+        if (lastslash) {
+          if (a != '"' && a != '\\') {
+            m_lastText += '\\';
+          }
+          m_lastText += a;
+          lastslash = false;
         }
-        else if (lastslash) {
-          m_lastText += '\\';
+        else if (a == '\\') {
+          lastslash = true;
+        }
+        else {
           m_lastText += a;
         }
-        else if (a != '\\') {
-          m_lastText += a;
-        }
-
-        lastslash = (a == '\\');
         ReadChar(a);
       }
     }
